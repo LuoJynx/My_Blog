@@ -1,0 +1,368 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+
+const facts = [
+  { label: '所在地', value: SITE.location },
+  { label: '职业', value: SITE.role },
+  { label: '在写', value: '设计、工程与长期主义' },
+  { label: '联系', value: SITE.email },
+];
+
+const timeline = [
+  {
+    year: '2026',
+    title: '开始认真写博客',
+    body: '把散落在各种笔记里的判断整理成文章，要求每一篇都有一个可被反驳的断言。',
+  },
+  {
+    year: '2024',
+    title: '转向设计工程',
+    body: '从纯前端转向同时负责界面设计与实现，开始用系统的视角看组件、令牌与动效。',
+  },
+  {
+    year: '2021',
+    title: '第一次做设计系统',
+    body: '为一个小团队搭建设计令牌与组件库，第一次体会到"约束"比"自由度"更有价值。',
+  },
+  {
+    year: '2019',
+    title: '写第一行生产代码',
+    body: '从静态页面开始，逐渐理解浏览器、排版与可访问性之间的关系。',
+  },
+];
+
+const stack = [
+  'TypeScript',
+  'Astro',
+  'React',
+  'CSS',
+  'Figma',
+  'Node.js',
+  'PostgreSQL',
+  'Git',
+];
+---
+
+<BaseLayout title={`关于我 · ${SITE.name}`} description={`${SITE.author}，${SITE.role}。关于这个博客和我的工作方式。`}>
+  <div class="container">
+    <header class="page-head">
+      <h1 class="page-title">关于我</h1>
+    </header>
+
+    <section class="intro">
+      <div class="intro__main">
+        <p class="intro__statement">
+          我做界面设计，也写实现它的代码。这个博客是我把两者对齐的地方。
+        </p>
+        <p>
+          我关心的问题是：为什么有些界面让人一眼就知道该做什么，而另一些需要说明书。答案通常不在功能列表里，而在层级、间距、措辞与反馈这些细节中。
+        </p>
+        <p>
+          所以这里的文章大多是关于"怎么做决定"的——为什么这个标题要收紧字距、为什么这个动效应该被删掉、为什么内容应该先是纯文本再是数据库。
+        </p>
+      </div>
+
+      <aside class="intro__side">
+        <div class="profile">
+          <div class="profile__avatar" aria-hidden="true">{SITE.author.slice(0, 1)}</div>
+          <div>
+            <div class="profile__name">{SITE.author}</div>
+            <div class="profile__role">{SITE.role} · {SITE.location}</div>
+          </div>
+        </div>
+
+        <dl class="facts">
+          {
+            facts.map((fact) => (
+              <div class="facts__row">
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </aside>
+    </section>
+
+    <section class="block">
+      <h2 class="block__title">现在</h2>
+      <div class="now-list">
+        <div class="now-item">
+          <span class="now-item__label">在做</span>
+          <p>维护一个内部设计系统，重点是把设计决策写成代码里的令牌与约束，而不是文档里的规范。</p>
+        </div>
+        <div class="now-item">
+          <span class="now-item__label">在学</span>
+          <p>中文排版。行高、字距、标点避头尾，这些看起来微小的参数决定了长文能不能读下去。</p>
+        </div>
+        <div class="now-item">
+          <span class="now-item__label">在写</span>
+          <p>每月两到三篇。不追热点，只写已经想清楚、且能给出具体做法的事。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="block__title">时间线</h2>
+      <ol class="timeline" role="list">
+        {
+          timeline.map((item) => (
+            <li class="timeline__item">
+              <span class="timeline__year">{item.year}</span>
+              <div>
+                <h3 class="timeline__title">{item.title}</h3>
+                <p class="timeline__body">{item.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 class="block__title">常用工具</h2>
+      <div class="chip-list">
+        {stack.map((item) => <span class="chip">{item}</span>)}
+      </div>
+    </section>
+
+    <section class="block">
+      <blockquote class="closing">
+        我相信好的界面是被删出来的，好的文章是被改出来的，好的系统是被约束出来的。
+        <cite>—— 也是这个博客反复在讲的事</cite>
+      </blockquote>
+    </section>
+
+    <section class="block block--cta">
+      <p>如果你想聊聊设计系统、排版，或者只是指出文中的错误，欢迎来信。</p>
+      <a class="btn btn--primary" href="/contact">写信给我 <span class="arrow" aria-hidden="true">→</span></a>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 72px);
+    padding-block: 12px 20px;
+  }
+
+  .intro__statement {
+    font-size: var(--type-title2);
+    line-height: 1.4;
+    letter-spacing: var(--tracking-title2);
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 26px;
+    text-wrap: balance;
+  }
+
+  .intro__main p + p {
+    margin-top: 16px;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--text-secondary);
+  }
+
+  .intro__side {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 24px;
+    border: 0.5px solid var(--separator);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    align-self: start;
+  }
+
+  .profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .profile__avatar {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(150deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #ffffff));
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .profile__name {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: var(--tracking-body);
+  }
+
+  .profile__role {
+    margin-top: 2px;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+  }
+
+  .facts {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .facts__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-top: 0.5px solid var(--separator);
+    font-size: var(--type-subhead);
+  }
+
+  .facts dt {
+    color: var(--text-tertiary);
+    white-space: nowrap;
+  }
+
+  .facts dd {
+    color: var(--text);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .block {
+    padding-block: clamp(40px, 6vw, 64px);
+    border-top: 0.5px solid var(--separator);
+  }
+
+  .block--cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .block--cta p {
+    font-size: 1.0625rem;
+    color: var(--text-secondary);
+    max-width: 44ch;
+  }
+
+  .block__title {
+    font-size: var(--type-caption);
+    font-weight: 500;
+    letter-spacing: var(--tracking-footnote);
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 26px;
+  }
+
+  .now-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .now-item {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    gap: 20px;
+    padding: 18px 0;
+    border-top: 0.5px solid var(--separator);
+  }
+
+  .now-item:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .now-item__label {
+    font-size: var(--type-subhead);
+    color: var(--text-tertiary);
+  }
+
+  .now-item p {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text);
+    max-width: 62ch;
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    list-style: none;
+  }
+
+  .timeline__item {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    gap: 20px;
+    padding: 20px 0;
+    border-top: 0.5px solid var(--separator);
+  }
+
+  .timeline__item:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .timeline__year {
+    font-size: var(--type-subhead);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-tertiary);
+  }
+
+  .timeline__title {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: var(--tracking-body);
+  }
+
+  .timeline__body {
+    margin-top: 6px;
+    font-size: var(--type-subhead);
+    line-height: 1.7;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+  .closing {
+    max-width: 40ch;
+    font-size: var(--type-title3);
+    line-height: 1.5;
+    letter-spacing: var(--tracking-title3);
+    font-weight: 500;
+    color: var(--text);
+    padding-left: 22px;
+    border-left: 2px solid var(--accent);
+  }
+
+  .closing cite {
+    display: block;
+    margin-top: 14px;
+    font-size: var(--type-subhead);
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text-tertiary);
+  }
+
+  @media (max-width: 860px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+
+    .now-item,
+    .timeline__item {
+      grid-template-columns: 72px 1fr;
+      gap: 14px;
+    }
+  }
+</style>

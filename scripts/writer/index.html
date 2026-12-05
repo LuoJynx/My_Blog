@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>写作台 · 边际</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="sidebar__head">
+          <div class="wordmark">边际<span>写作台</span></div>
+          <button class="btn btn--primary btn--block" id="new" type="button">＋ 新建文章</button>
+        </div>
+
+        <ul class="post-list" id="list" role="list"></ul>
+
+        <div class="sidebar__foot">
+          <p>本地服务 · 127.0.0.1</p>
+          <p>直接写入 <code>src/content/posts</code></p>
+        </div>
+      </aside>
+
+      <main class="editor">
+        <header class="bar">
+          <div class="bar__path" id="path">未选择文章</div>
+          <div class="bar__actions">
+            <button class="btn btn--ghost" id="toggle-preview" type="button">预览</button>
+            <a class="btn btn--ghost" id="preview-link" target="_blank" rel="noopener" hidden>在站点中打开</a>
+            <button class="btn btn--primary" id="save" type="button">保存</button>
+          </div>
+        </header>
+
+        <div class="fields">
+          <label class="field field--title">
+            <span>标题</span>
+            <input id="title" type="text" placeholder="至少写一个能说明问题的标题" />
+          </label>
+
+          <label class="field">
+            <span>URL 片段</span>
+            <input id="slug" type="text" placeholder="my-first-post" spellcheck="false" />
+          </label>
+
+          <label class="field">
+            <span>日期</span>
+            <input id="date" type="date" />
+          </label>
+
+          <label class="field field--wide">
+            <span>摘要</span>
+            <input id="description" type="text" placeholder="一句话说明这篇文章解决什么问题" />
+          </label>
+
+          <label class="field field--wide">
+            <span>标签（逗号分隔）</span>
+            <input id="tags" type="text" placeholder="设计, 工程" />
+          </label>
+
+          <label class="check"><input id="featured" type="checkbox" /> 首页精选</label>
+          <label class="check"><input id="draft" type="checkbox" /> 草稿</label>
+        </div>
+
+        <div class="panes" id="panes">
+          <textarea
+            id="body"
+            class="pane pane--editor"
+            placeholder="用 Markdown 写作。支持标题、列表、引用、代码块与表格。"
+            spellcheck="false"
+          ></textarea>
+          <div class="pane pane--preview" id="preview"></div>
+        </div>
+
+        <footer class="status">
+          <span id="status">就绪</span>
+          <span id="count">0 字</span>
+        </footer>
+      </main>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

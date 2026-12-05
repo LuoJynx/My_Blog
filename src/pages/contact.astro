@@ -1,0 +1,314 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+
+/**
+ * 联系方式来自 src/data/settings.json（后台「站点信息」可改）：
+ * contact.email / contact.phone / contact.wechat 与 social 列表。
+ * 留空的项不会出现在页面上。
+ */
+type Channel = {
+  label: string;
+  value: string;
+  href?: string;
+  note?: string;
+};
+
+/** 邮箱已在页首作为主入口，渠道列表里不再重复 */
+const channels: Channel[] = [];
+
+if (SITE.phone) {
+  channels.push({
+    label: '电话',
+    value: SITE.phone,
+    href: `tel:${SITE.phone.replace(/\s/g, '')}`,
+    note: '工作时间拨打',
+  });
+}
+
+if (SITE.wechat) {
+  channels.push({ label: '微信', value: SITE.wechat, note: '添加时请注明来意' });
+}
+
+for (const item of SITE.social) {
+  if (!item.href.startsWith('http')) continue;
+  channels.push({
+    label: item.label,
+    value: item.handle || item.href.replace(/^https?:\/\//, ''),
+    href: item.href,
+  });
+}
+
+const hasEndpoint = Boolean(SITE.formEndpoint);
+---
+
+<BaseLayout title={`联系 · ${SITE.name}`} description={`联系 ${SITE.author}：邮件、社交账号与留言表单。`}>
+  <div class="container">
+    <header class="page-head">
+      <h1 class="page-title">联系</h1>
+      <p class="page-lede">
+        对文章有疑问、发现错误，或者想聊设计系统与排版，都欢迎直接写信。我回复得不算快，但每封都会看。
+      </p>
+    </header>
+
+    <div class="contact-grid">
+      <section aria-labelledby="channels-title">
+        <h2 id="channels-title" class="col-label">直接联系</h2>
+
+        <a class="email-link" href={`mailto:${SITE.email}`}>
+          {SITE.email}
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <p class="email-note">最可靠的方式，通常两天内回复。</p>
+
+        <ul class="channel-list" role="list" hidden={channels.length === 0}>
+          {
+            channels.map((channel) => (
+              <li>
+                {channel.href ? (
+                  <a class="channel" href={channel.href}>
+                    <span class="channel__label">{channel.label}</span>
+                    <span class="channel__value">{channel.value}</span>
+                    {channel.note && <span class="channel__note">{channel.note}</span>}
+                  </a>
+                ) : (
+                  <div class="channel channel--static">
+                    <span class="channel__label">{channel.label}</span>
+                    <span class="channel__value">{channel.value}</span>
+                    {channel.note && <span class="channel__note">{channel.note}</span>}
+                  </div>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+
+        {
+          SITE.availability && (
+            <div class="availability">
+              <span class="availability__dot" aria-hidden="true" />
+              {SITE.availability}
+            </div>
+          )
+        }
+      </section>
+
+      <section aria-labelledby="form-title">
+        <h2 id="form-title" class="col-label">留言</h2>
+
+        <form
+          class="contact-form"
+          id="contact-form"
+          method="post"
+          action={hasEndpoint ? SITE.formEndpoint : `mailto:${SITE.email}`}
+          data-endpoint={SITE.formEndpoint}
+          data-email={SITE.email}
+        >
+          <div class="field">
+            <label for="name">称呼</label>
+            <input id="name" name="name" type="text" autocomplete="name" placeholder="怎么称呼你" required />
+          </div>
+
+          <div class="field">
+            <label for="email">邮箱</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="用于回复你"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="message">内容</label>
+            <textarea
+              id="message"
+              name="message"
+              placeholder="想聊什么？如果是文章里的问题，注明标题会更快。"
+              required
+            ></textarea>
+          </div>
+
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="honeypot" aria-hidden="true" />
+
+          <div class="form-actions">
+            <button class="btn btn--primary" type="submit">发送</button>
+            <span class="form-note" id="form-status">
+              {hasEndpoint ? '提交后将由表单服务转发到我的邮箱。' : SITE.formNote}
+            </span>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(32px, 6vw, 80px);
+    padding-block: 8px clamp(40px, 6vw, 72px);
+  }
+
+  .col-label {
+    font-size: var(--type-caption);
+    font-weight: 500;
+    letter-spacing: var(--tracking-footnote);
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 22px;
+  }
+
+  .email-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: var(--type-title1);
+    font-weight: 600;
+    letter-spacing: var(--tracking-title1);
+    color: var(--text);
+    overflow-wrap: anywhere;
+    transition: color var(--dur-fast) var(--ease-standard);
+  }
+
+  .email-link:hover {
+    color: var(--accent);
+  }
+
+  .email-link .arrow {
+    font-size: 1.25rem;
+    color: var(--text-tertiary);
+    transition: transform var(--dur) var(--ease-out);
+  }
+
+  .email-link:hover .arrow {
+    transform: translateX(4px);
+  }
+
+  .email-note {
+    margin-top: var(--sp-2);
+    font-size: var(--type-footnote);
+    color: var(--text-secondary);
+  }
+
+  .channel-list {
+    margin-top: var(--sp-8);
+    list-style: none;
+  }
+
+  .channel {
+    display: grid;
+    grid-template-columns: 82px 1fr;
+    gap: 4px 16px;
+    padding: 15px 0;
+    border-top: 0.5px solid var(--separator);
+    transition: opacity var(--dur-fast) var(--ease-standard);
+  }
+
+  .channel-list li:last-child .channel {
+    border-bottom: 0.5px solid var(--separator);
+  }
+
+  .channel:hover {
+    opacity: 0.72;
+  }
+
+  .channel--static:hover {
+    opacity: 1;
+  }
+
+  .channel__label {
+    font-size: var(--type-subhead);
+    color: var(--text-tertiary);
+  }
+
+  .channel__value {
+    font-size: var(--type-subhead);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .channel__note {
+    grid-column: 2;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+  }
+
+  .availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 28px;
+    padding: 9px 14px;
+    border-radius: var(--r-pill);
+    background: var(--surface-2);
+    font-size: var(--type-caption);
+    color: var(--text-secondary);
+  }
+
+  .availability__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34c759;
+    box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.16);
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: clamp(22px, 3vw, 30px);
+    border: 0.5px solid var(--separator);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 4px;
+  }
+
+  .honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  @media (max-width: 860px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const status = document.getElementById('form-status');
+
+  if (form && !form.dataset.endpoint) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const data = new FormData(form);
+      const name = String(data.get('name') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim();
+      const message = String(data.get('message') ?? '').trim();
+      const to = form.dataset.email ?? '';
+
+      const subject = encodeURIComponent(`来自博客的联系：${name}`);
+      const body = encodeURIComponent(`${message}\n\n—\n${name}\n${email}`);
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+
+      if (status) status.textContent = '已打开邮件客户端，请确认后发送。';
+    });
+  }
+</script>

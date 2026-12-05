@@ -1,0 +1,231 @@
+---
+/**
+ * 内容后台入口。
+ *
+ * 之所以做成路由而不是 public/admin/index.html：
+ * public 下的静态文件在开发服务器里不会自动做目录索引，
+ * /admin 与 /admin/ 都会 404，只有 /admin/index.html 能打开。
+ * 做成页面后，开发、预览、生产三处的路径行为一致。
+ */
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>内容后台 · 边际</title>
+    <style is:global>
+      :root {
+        color-scheme: light dark;
+        --bg: #fbfbfd;
+        --surface: #ffffff;
+        --text: #1c1c1e;
+        --secondary: #48484a;
+        --tertiary: #636366;
+        --separator: rgba(0, 0, 0, 0.1);
+        --accent: #007aff;
+        --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei',
+          sans-serif;
+        --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #000;
+          --surface: #1c1c1e;
+          --text: #f5f5f7;
+          --secondary: #a1a1a6;
+          --tertiary: #8e8e93;
+          --separator: rgba(255, 255, 255, 0.14);
+          --accent: #0a84ff;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      body {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 32px 20px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.6;
+      }
+
+      .card {
+        width: min(560px, 100%);
+        padding: 34px;
+        border: 1px solid var(--separator);
+        border-radius: 22px;
+        background: var(--surface);
+      }
+
+      h1 {
+        font-size: 1.375rem;
+        font-weight: 600;
+        letter-spacing: -0.012em;
+      }
+
+      p {
+        margin-top: 12px;
+        font-size: 0.9375rem;
+        color: var(--secondary);
+      }
+
+      ol {
+        margin: 22px 0 0;
+        padding-left: 1.2em;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 0.9375rem;
+      }
+
+      li::marker {
+        color: var(--tertiary);
+      }
+
+      code {
+        padding: 0.15em 0.4em;
+        border-radius: 6px;
+        background: rgba(127, 127, 127, 0.14);
+        font-family: var(--mono);
+        font-size: 0.86em;
+        overflow-wrap: anywhere;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .note {
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid var(--separator);
+        font-size: 0.8125rem;
+        color: var(--tertiary);
+      }
+
+      .loader {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.9375rem;
+        color: var(--secondary);
+      }
+
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--separator);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .spinner {
+          animation-duration: 3s;
+        }
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="loader" id="loading">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>正在加载内容后台…</span>
+    </div>
+
+    <main class="card" id="setup" hidden>
+      <h1>还差一步：绑定你的仓库</h1>
+      <p>
+        这个后台是纯静态页面，本身不存任何数据——它通过 GitHub API 把 Markdown 提交到你的仓库，
+        由提交触发重新构建。所以在登录前需要先告诉它仓库地址。
+      </p>
+
+      <ol>
+        <li>
+          打开 <code>public/admin/config.yml</code>，把 <code>repo: your-name/your-blog</code>
+          改成你的 GitHub 仓库，例如 <code>jin/my-blog</code>。
+        </li>
+        <li>
+          把该文件里的 <code>site_url</code>、<code>display_url</code> 改成你的正式域名。
+        </li>
+        <li>
+          在 Netlify 部署一次（它免费提供 GitHub OAuth 网关）；若用 Vercel 或 GitHub Pages，
+          需要在 <code>config.yml</code> 里补 <code>base_url</code> 指向一个 OAuth 代理。
+        </li>
+        <li>提交并重新部署，然后刷新本页，会出现 GitHub 登录按钮。</li>
+      </ol>
+
+      <p class="note">
+        字段定义、图片目录、草稿流程都在同一份 <code>config.yml</code> 里，改字段不需要动代码。
+        完整步骤见仓库根目录 <code>README.md</code> 的「启用在线后台」。
+      </p>
+    </main>
+
+    <script type="module">
+      const loading = document.getElementById('loading');
+      const setup = document.getElementById('setup');
+
+      const showSetup = () => {
+        loading.hidden = true;
+        setup.hidden = false;
+      };
+
+      const boot = async () => {
+        let configText = '';
+        try {
+          // 用绝对路径：/admin 与 /admin/ 两种写法都能取到
+          const response = await fetch('/admin/config.yml', { cache: 'no-store' });
+          configText = await response.text();
+        } catch {
+          showSetup();
+          return;
+        }
+
+        // 仓库地址仍是占位符时，直接给出配置指引，避免出现无法登录的界面
+        if (/repo:\s*your-name\/your-blog/.test(configText)) {
+          showSetup();
+          return;
+        }
+
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js';
+        script.onerror = () => {
+          loading.innerHTML =
+            '<span style="color:var(--secondary)">无法加载 CMS 资源（需要联网访问 unpkg.com）。请检查网络后刷新。</span>';
+        };
+        script.onload = () => {
+          loading.hidden = true;
+        };
+        document.body.appendChild(script);
+      };
+
+      boot();
+    </script>
+  </body>
+</html>

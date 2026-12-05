@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { collectTags, getPosts } from '../../utils/posts';
+
+const posts = await getPosts();
+const tags = collectTags(posts);
+---
+
+<BaseLayout title="标签" description="按话题浏览全部文章。">
+  <div class="container">
+    <header class="page-head">
+      <h1 class="page-title">标签</h1>
+      <p class="page-lede">
+        {tags.length} 个话题，覆盖设计、工程与写作。标签不做层级，一篇文章可以同时属于多个话题。
+      </p>
+    </header>
+
+    <div class="tag-grid">
+      {
+        tags.map((tag) => (
+          <a class="tag-card" href={`/tags/${encodeURIComponent(tag.name)}`}>
+            <span class="tag-card__name">#{tag.name}</span>
+            <span class="tag-card__count">{tag.count} 篇</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="archive-foot">
+      <span class="stat-text">共 {posts.length} 篇文章</span>
+      <a class="btn btn--quiet" href="/posts">按时间浏览 →</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .archive-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 36px;
+    padding-top: 22px;
+    border-top: 0.5px solid var(--separator);
+  }
+</style>

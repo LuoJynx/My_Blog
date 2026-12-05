@@ -1,0 +1,58 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{
+  items.length > 1 && (
+    <aside class="toc" aria-label="文章目录">
+      <span class="toc__label">本文目录</span>
+      <nav class="toc__list">
+        {items.map((heading) => (
+          <a class="toc__link" href={`#${heading.slug}`} data-depth={heading.depth}>
+            {heading.text}
+          </a>
+        ))}
+      </nav>
+    </aside>
+  )
+}
+
+<script>
+  // 滚动高亮：只在标题进入视口上半部分时切换，避免抖动
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc__link'));
+  if (links.length) {
+    const targets = links
+      .map((link) => {
+        const id = link.getAttribute('href')?.slice(1);
+        const el = id ? document.getElementById(id) : null;
+        return el ? { link, el } : null;
+      })
+      .filter((item): item is { link: HTMLAnchorElement; el: HTMLElement } => item !== null);
+
+    const setActive = (id: string) => {
+      links.forEach((link) => {
+        link.dataset.active = String(link.getAttribute('href') === `#${id}`);
+      });
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible[0]) setActive(visible[0].target.id);
+        },
+        { rootMargin: '-72px 0px -66% 0px', threshold: [0, 1] }
+      );
+      targets.forEach(({ el }) => observer.observe(el));
+    }
+  }
+</script>

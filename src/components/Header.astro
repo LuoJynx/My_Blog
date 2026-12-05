@@ -1,0 +1,114 @@
+---
+import { SITE } from '../consts';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+
+const navItems = SITE.nav;
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="/" aria-label={`${SITE.name}首页`}>
+      <span class="brand__mark">{SITE.name}</span>
+      <span class="brand__en">{SITE.nameEn}</span>
+    </a>
+
+    <nav class="nav" aria-label="主导航">
+      {
+        navItems.map((item) => (
+          <a
+            class="nav__link"
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <ThemeToggle />
+
+      <button class="icon-btn" type="button" data-search-open aria-label="搜索文章">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="8.75" cy="8.75" r="5.75" stroke="currentColor" stroke-width="1.5" />
+          <path d="M13.2 13.2 17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <button
+        class="icon-btn menu-btn"
+        id="menu-btn"
+        type="button"
+        aria-label="打开菜单"
+        aria-expanded="false"
+        aria-controls="menu-sheet"
+      >
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="sheet" id="menu-sheet" data-open="false" aria-label="站点菜单">
+  <nav aria-label="移动端导航">
+      {
+        navItems.map((item) => (
+          <a class="sheet__link" href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        ))
+      }
+  </nav>
+  <div class="sheet__meta">
+    <p>{SITE.email}</p>
+    <p style="margin-top:8px">
+      {
+        SITE.social.map((item, index) => (
+          <>
+            {index > 0 && ' · '}
+            <a href={item.href}>{item.label}</a>
+          </>
+        ))
+      }
+    </p>
+  </div>
+</div>
+
+<script>
+  const menuBtn = document.getElementById('menu-btn');
+  const sheet = document.getElementById('menu-sheet');
+
+  const closeIcon = `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  const openIcon = `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+
+  const setMenu = (open: boolean) => {
+    if (!sheet || !menuBtn) return;
+    sheet.dataset.open = String(open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+    menuBtn.innerHTML = open ? closeIcon : openIcon;
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+
+  menuBtn?.addEventListener('click', () => {
+    setMenu(sheet?.dataset.open !== 'true');
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && sheet?.dataset.open === 'true') {
+      setMenu(false);
+    }
+  });
+
+  // 视口变宽时收起菜单，避免布局错位
+  window.matchMedia('(min-width: 861px)').addEventListener('change', (event) => {
+    if (event.matches && sheet?.dataset.open === 'true') setMenu(false);
+  });
+</script>

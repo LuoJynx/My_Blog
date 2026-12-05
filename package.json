@@ -1,0 +1,24 @@
+{
+  "name": "marginalia-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "一个遵循 Apple HIG 视觉语言的个人博客，纯静态产物，内容以 Markdown 为唯一真源。",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "write": "node scripts/write-server.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.12",
+    "@astrojs/sitemap": "^3.6.0",
+    "astro": "^5.14.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.3"
+  }
+}

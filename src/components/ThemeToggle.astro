@@ -1,0 +1,260 @@
+---
+/**
+ * 昼夜切换按钮。
+ * 视觉参考 Xiumuzaidiao/Day-night-toggle-button 的 4.0 场景化按钮：
+ * 天空背景、发光太阳、带陨石坑的月亮、星星与云。
+ * 尺寸按页头高度缩放为 64×32，触屏热区 44×44。
+ */
+---
+
+<button
+  class="theme-switch"
+  id="theme-toggle"
+  type="button"
+  aria-label="切换到深色外观"
+  aria-pressed="false"
+>
+  <span class="theme-switch__sky" aria-hidden="true">
+    <span class="theme-switch__stars">
+      <i></i><i></i><i></i>
+    </span>
+    <span class="theme-switch__cloud"></span>
+    <span class="theme-switch__knob">
+      <span class="theme-switch__crater"></span>
+      <span class="theme-switch__crater"></span>
+    </span>
+  </span>
+</button>
+
+<style>
+  .theme-switch {
+    display: inline-grid;
+    place-items: center;
+    width: 64px;
+    height: 32px;
+    padding: 0;
+    border-radius: 999px;
+    background: none;
+    flex-shrink: 0;
+  }
+
+  .theme-switch__sky {
+    position: relative;
+    display: block;
+    width: 64px;
+    height: 32px;
+    overflow: hidden;
+    border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 5px rgba(0, 0, 0, 0.22),
+      0 0 0 0.5px var(--separator-strong);
+    transition: background 500ms var(--ease-standard);
+  }
+
+  /* 白天：天空蓝 */
+  :global(html[data-theme='light']) .theme-switch__sky {
+    background: linear-gradient(180deg, #9acff4 0%, #4a8bc7 100%);
+  }
+
+  /* 夜晚：深空蓝 */
+  :global(html[data-theme='dark']) .theme-switch__sky {
+    background: linear-gradient(180deg, #1b2340 0%, #0b0f1c 100%);
+  }
+
+  /* 云：白天可见，入夜下沉淡出 */
+  .theme-switch__cloud {
+    position: absolute;
+    left: 34px;
+    bottom: 5px;
+    width: 18px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    filter: blur(0.3px);
+    transition: opacity 400ms var(--ease-standard), transform 600ms var(--ease-out);
+  }
+
+  .theme-switch__cloud::before,
+  .theme-switch__cloud::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: inherit;
+  }
+
+  .theme-switch__cloud::before {
+    left: 3px;
+    top: -4px;
+    width: 9px;
+    height: 9px;
+  }
+
+  .theme-switch__cloud::after {
+    right: 3px;
+    top: -3px;
+    width: 7px;
+    height: 7px;
+  }
+
+  :global(html[data-theme='dark']) .theme-switch__cloud {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  /* 星星：入夜浮出，轻微呼吸 */
+  .theme-switch__stars {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 400ms var(--ease-standard) 120ms;
+  }
+
+  .theme-switch__stars i {
+    position: absolute;
+    width: 1.5px;
+    height: 1.5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 3px rgba(255, 255, 255, 0.8);
+    animation: twinkle 3.2s ease-in-out infinite alternate;
+  }
+
+  .theme-switch__stars i:nth-child(1) {
+    top: 7px;
+    left: 10px;
+    animation-delay: 0s;
+  }
+
+  .theme-switch__stars i:nth-child(2) {
+    top: 13px;
+    left: 17px;
+    animation-delay: 0.7s;
+  }
+
+  .theme-switch__stars i:nth-child(3) {
+    top: 6px;
+    left: 22px;
+    animation-delay: 1.3s;
+  }
+
+  :global(html[data-theme='dark']) .theme-switch__stars {
+    opacity: 1;
+  }
+
+  @keyframes twinkle {
+    from {
+      opacity: 0.45;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
+
+  /* 滑块：白天是太阳，夜晚是月亮 */
+  .theme-switch__knob {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #ffe680 0%, #ffc323 68%, #e8a400 100%);
+    box-shadow: 0 0 7px rgba(255, 195, 35, 0.6), inset -2px -3px 4px rgba(160, 105, 0, 0.32);
+    transition: transform 600ms cubic-bezier(0.56, 1.35, 0.52, 1), background 500ms var(--ease-standard),
+      box-shadow 500ms var(--ease-standard);
+  }
+
+  :global(html[data-theme='dark']) .theme-switch__knob {
+    transform: translateX(32px);
+    background: radial-gradient(circle at 34% 30%, #f4f6fa 0%, #cfd4de 62%, #a8aeba 100%);
+    box-shadow: 0 0 8px rgba(206, 216, 236, 0.45), inset -3px -3px 5px rgba(70, 80, 100, 0.4);
+  }
+
+  .theme-switch__crater {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(120, 130, 150, 0.45);
+    opacity: 0;
+    transition: opacity 400ms var(--ease-standard) 160ms;
+  }
+
+  .theme-switch__crater:nth-child(1) {
+    top: 6px;
+    left: 6px;
+    width: 5px;
+    height: 5px;
+  }
+
+  .theme-switch__crater:nth-child(2) {
+    top: 14px;
+    left: 13px;
+    width: 4px;
+    height: 4px;
+  }
+
+  :global(html[data-theme='dark']) .theme-switch__crater {
+    opacity: 1;
+  }
+
+  .theme-switch:active .theme-switch__knob {
+    width: 26px;
+  }
+
+  /* 触屏：热区扩到 44，视觉尺寸不变 */
+  @media (pointer: coarse) {
+    .theme-switch {
+      width: 72px;
+      height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-switch__stars i {
+      animation: none;
+      opacity: 0.9;
+    }
+  }
+</style>
+
+<script>
+  const KEY = 'marginalia-theme';
+  const root = document.documentElement;
+  const toggle = document.getElementById('theme-toggle');
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const readStored = (): string | null => {
+    try {
+      return localStorage.getItem(KEY);
+    } catch {
+      return null;
+    }
+  };
+
+  const apply = (theme: 'light' | 'dark') => {
+    root.dataset.theme = theme;
+    if (!toggle) return;
+    toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+    toggle.setAttribute('aria-label', theme === 'dark' ? '切换到浅色外观' : '切换到深色外观');
+
+    const meta = document.getElementById('theme-color');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#fbfbfd');
+  };
+
+  apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  toggle?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    apply(next);
+    try {
+      localStorage.setItem(KEY, next);
+    } catch {
+      /* 隐私模式下忽略 */
+    }
+  });
+
+  // 未手动选择时，跟随系统变化
+  media.addEventListener('change', (event) => {
+    if (!readStored()) apply(event.matches ? 'dark' : 'light');
+  });
+</script>

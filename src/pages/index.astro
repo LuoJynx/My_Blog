@@ -1,0 +1,164 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostRow from '../components/PostRow.astro';
+import { SITE } from '../consts';
+import { collectTags, formatMonthDay, getPosts, readingTime, slugOf } from '../utils/posts';
+
+const posts = await getPosts();
+const featured = posts.find((post) => post.data.featured) ?? posts[0];
+const others = posts.filter((post) => post.id !== featured?.id).slice(0, 6);
+const tags = collectTags(posts).slice(0, 8);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: SITE.name,
+  description: SITE.description,
+  url: SITE.url,
+  author: { '@type': 'Person', name: SITE.author },
+  blogPost: posts.slice(0, 5).map((post) => ({
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    datePublished: post.data.date.toISOString(),
+    url: `${SITE.url}/posts/${slugOf(post)}`,
+  })),
+};
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="container hero__inner">
+      <p class="eyebrow">设计 · 工程 · 写作</p>
+
+      <h1 class="hero__title">
+        记录那些<br />没被写下的<em>细节</em>。
+      </h1>
+
+      <p class="hero__lede">
+        我是 {SITE.author}，{SITE.role}。这里存放关于界面设计、前端工程与长期写作的思考——不追热点，只写想清楚了的事。
+      </p>
+
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="/posts">
+          阅读文章
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="btn btn--ghost" href="/about">了解作者</a>
+      </div>
+    </div>
+  </section>
+
+  {
+    featured && (
+      <section class="container" aria-labelledby="featured-title">
+        <div class="section-head">
+          <h2 id="featured-title">精选</h2>
+          <span class="stat-text">
+            {formatMonthDay(featured.data.date)} · {readingTime(featured.body)} 分钟阅读
+          </span>
+        </div>
+
+        <a class="feature" href={`/posts/${slugOf(featured)}`}>
+          <div class="feature__body">
+            <div class="chip-list">
+              {featured.data.tags.slice(0, 3).map((tag) => (
+                <span class="chip chip--accent">{tag}</span>
+              ))}
+            </div>
+
+            <h3 class="feature__title">{featured.data.title}</h3>
+            <p class="feature__desc">{featured.data.description}</p>
+
+            <div class="feature__foot">
+              <span>阅读全文</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </div>
+          </div>
+
+          <div class="feature__panel">
+            <span class="feature__mark" aria-hidden="true">“</span>
+            <p class="feature__quote">
+              「好设计不是加法，<br />是一次次删减之后的剩余。」
+            </p>
+          </div>
+        </a>
+      </section>
+    )
+  }
+
+  <section class="section container" aria-labelledby="latest-title">
+    <div class="section-head">
+      <h2 id="latest-title">最新文章</h2>
+      <a class="section-head__link" href="/posts">查看全部 →</a>
+    </div>
+
+    <div class="post-list">
+      {others.map((post) => <PostRow post={post} />)}
+    </div>
+  </section>
+
+  {
+    tags.length > 0 && (
+      <section class="container" aria-labelledby="topics-title">
+        <div class="section-head">
+          <h2 id="topics-title">常写的话题</h2>
+          <a class="section-head__link" href="/tags">全部标签 →</a>
+        </div>
+        <div class="chip-list">
+          {tags.map((tag) => (
+            <a class="chip" href={`/tags/${encodeURIComponent(tag.name)}`}>
+              {tag.name}
+              <span style="color:var(--text-tertiary)">{tag.count}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section container">
+    <div class="cta">
+      <div class="cta__text">
+        <h2>订阅新文章</h2>
+        <p>用 RSS 订阅，不需要邮箱，也不会被算法决定你看到什么。也可以直接写信。</p>
+      </div>
+      <div class="cta__actions">
+        <a class="btn btn--primary" href="/rss.xml">订阅 RSS</a>
+        <a class="btn btn--ghost" href="/contact">写信给我</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-6);
+    padding: var(--sp-8);
+    border: 0.5px solid var(--separator);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+
+  .cta h2 {
+    font-size: var(--type-title2);
+    letter-spacing: var(--tracking-title2);
+  }
+
+  .cta p {
+    margin-top: var(--sp-2);
+    max-width: 42ch;
+    font-size: var(--type-subhead);
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+  }
+</style>

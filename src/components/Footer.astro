@@ -1,0 +1,82 @@
+---
+import { SITE } from '../consts';
+
+const year = new Date().getFullYear();
+const yearLabel =
+  year > SITE.startYear ? `${SITE.startYear}–${year}` : String(SITE.startYear);
+
+const copyright =
+  SITE.footer.copyright?.trim() || `© ${yearLabel} ${SITE.author} · 保留所有权利`;
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/">
+          <span class="brand__mark">{SITE.name}</span>
+          <span class="brand__en">{SITE.nameEn}</span>
+        </a>
+        <p>{SITE.description}</p>
+      </div>
+
+      <div class="footer-col">
+        <h3>浏览</h3>
+        <ul role="list">
+          {SITE.nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </div>
+
+      <div class="footer-col footer-contact">
+        <h3>{SITE.footer.contactHeading}</h3>
+
+        <a class="footer-contact__btn" href={SITE.footer.contactHref}>
+          {SITE.footer.contactLabel}
+        </a>
+
+        <ul role="list">
+          {SITE.social.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>{copyright}</span>
+      <span>{SITE.footer.note}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-contact__btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    margin-bottom: var(--sp-3);
+    padding: 0 var(--sp-4);
+    border: 1px solid var(--separator-strong);
+    border-radius: var(--r-pill);
+    font-size: var(--type-footnote);
+    font-weight: 600;
+    letter-spacing: var(--tracking-footnote);
+    color: var(--text);
+    transition: background-color var(--dur-fast) var(--ease-standard),
+      border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .footer-contact__btn:hover {
+    background: var(--surface);
+    border-color: var(--text-tertiary);
+  }
+
+  .footer-contact ul li a {
+    overflow-wrap: anywhere;
+  }
+
+  @media (pointer: coarse) {
+    .footer-contact__btn {
+      min-height: 44px;
+    }
+  }
+</style>

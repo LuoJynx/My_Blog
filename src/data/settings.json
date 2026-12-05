@@ -18,11 +18,17 @@
     "formNote": "静态站点没有后端，提交会打开你的邮件客户端并预填内容。"
   },
   "footer": {
-    "contactHeading": "保持联系",
+    "contactHeading": "联系",
     "contactLabel": "写信给我",
     "contactHref": "/contact",
     "note": "文字以 CC BY-NC 4.0 授权 · 由 Astro 构建",
     "copyright": ""
   },
-  "social": []
+  "social": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/jinproart",
+      "handle": ""
+    }
+  ]
 }

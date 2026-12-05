@@ -7,7 +7,7 @@
 # 注意：本文件是 YAML，注释只能用 #，不要写 /** */ 之类的块注释。
 backend:
   name: github
-  repo: LuoJynx/marginalia-blog
+  repo: LuoJynx/My_Blog
   branch: main
   # 非 Netlify 部署（如 Vercel / GitHub Pages）时，需要一个 OAuth 代理地址：
   # base_url: https://your-oauth-proxy.example.workers.dev

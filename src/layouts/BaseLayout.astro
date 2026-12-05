@@ -20,7 +20,8 @@ const {
   noindex = false,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
 const isHome = Astro.url.pathname === '/';
 ---
 

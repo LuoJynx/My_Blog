@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 
 // 部署前把 site 改成你的正式域名：它用于生成 sitemap、RSS 与绝对链接。
 export default defineConfig({
-  site: 'https://my-blog-dz2p.netlify.app',
+  site: 'https://my-blog-z1e9.netlify.app',
   trailingSlash: 'ignore',
   build: {
     format: 'directory',

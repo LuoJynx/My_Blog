@@ -6,7 +6,7 @@
 - **内容真源**：Markdown 文件（`src/content/posts/`），随时可迁移
 - **写入通道**：本机写作台 + 浏览器在线后台（Git-based CMS），两者写同一批文件
 - **部署目标**：任意静态托管（Netlify / Vercel / Cloudflare Pages / GitHub Pages），零后端、零月成本
-- **默认产出**：27 个页面，最重的页面 JS 约 12KB，无框架运行时
+- **当前产出**：11 个页面（1 篇文章 + 3 个标签页），最重的脚本约 5.6KB，无框架运行时
 
 ---
 
@@ -42,11 +42,11 @@ npm run dev        # http://localhost:4321
 | `/about` | `src/pages/about.astro` | 关于我：简介、现状、时间线、工具 |
 | `/contact` | `src/pages/contact.astro` | 联系方式与留言表单 |
 | `/rss.xml` | `src/pages/rss.xml.ts` | RSS 订阅 |
-| `/search.json` | `src/pages/search.json.ts` | 搜索索引（构建期生成） |
+| `/search.json` | `src/pages/search.json.ts` | 搜索索引（构建期生成，含标题、摘要、正文与标签） |
 | `/404` | `src/pages/404.astro` | 404 页 |
 | `/admin` | `src/pages/admin/index.astro` | 在线后台：文章 + 站点信息（Git-based CMS） |
 
-全站配置集中在 `src/consts.ts`：站名、作者、导航、社交链接、Giscus、计数与表单端点。
+站点对外信息在 `src/data/settings.json`（后台「站点信息」可改）；导航、Giscus、计数与表单端点等技术配置在 `src/consts.ts`。搜索框支持标题、摘要、正文与标签的全文检索，按 `⌘K` / `Ctrl+K` 或 `/` 打开。
 
 ---
 
@@ -64,13 +64,14 @@ updated: 2026-12-08              # 可选
 tags: [设计, 工程]                # 可选
 cover: /images/cover.jpg         # 可选
 featured: true                   # 可选，首页精选
+quote: 一句话作为精选卡引文       # 可选，仅首页精选卡右侧使用
 draft: true                      # 可选，生产构建会跳过
 ---
 ```
 
 字段由 `src/content.config.ts` 的 Zod schema 校验：写错类型或漏字段会在构建时报错，而不是在页面上显示 `undefined`。
 
-排序规则：按 `date` 倒序；`featured: true` 的文章会出现在首页精选位（取第一篇）。
+排序规则：按 `date` 倒序；`featured: true` 的文章会出现在首页精选位（取第一篇）。`quote` 只影响精选卡右侧的引文，留空时使用站点的默认句。
 
 **建议**：`slug` 用英文短横线。中文文件名可用，但会被百分号编码成较长的 URL。
 
@@ -138,7 +139,7 @@ npm run write      # http://localhost:4400
 giscus: { repo: '...', repoId: '...', category: 'Announcements', categoryId: '...' }
 ```
 
-未配置时文章页显示一段配置引导，不会渲染空 iframe。站点切换深浅色时，评论区会同步主题。
+未配置时生产环境只显示一句「评论暂未开启」，开发环境则显示配置引导；不会渲染空 iframe。站点切换深浅色时，评论区会同步主题。
 
 ### 点赞 / 阅读量
 
@@ -220,7 +221,7 @@ npm run build      # 产出 dist/
 | `footer.contactHeading` | 页脚第三栏标题 | 默认「保持联系」 |
 | `footer.contactLabel` | 页脚联系按钮文案 | 默认「写信给我」 |
 | `footer.contactHref` | 页脚联系按钮链接 | 站内写 `/contact`，也可写 `mailto:` |
-| `footer.note` | 页脚版权行右侧 | 授权协议与构建方式 |
+| `footer.note` | 页脚版权行右侧 | 可留空；留空时不渲染 |
 | `footer.copyright` | 页脚版权行左侧 | 留空自动生成「© 起始年–当前年 作者」 |
 | `contact.email` | 联系页大号邮箱、页脚邮箱、表单收件人 | 留空会隐藏页脚邮箱项 |
 | `contact.phone` | 联系页渠道列表 | 可留空；填写后出现，点击可拨号 |
@@ -263,12 +264,12 @@ npm run build      # 产出 dist/
 1. **中文标签 URL**：`/tags/设计` 会被编码。功能正常，但分享链接较长；若要纯净 ASCII 路径，需为标签增加 slug 映射。
 2. **在线后台依赖联网**（加载 unpkg 上的 CMS 脚本）与 GitHub 授权，离线时后台不可用，但站点本身完全离线可用。
 3. **默认计数是本地存储**，换设备会归零，属于设计选择而非缺陷。
-4. **评论需自行配置 Giscus**，未配置时展示引导占位。
+4. **评论需自行配置 Giscus**，未配置时生产环境只显示一句提示，开发环境显示配置引导。
 5. **站内深浅色切换与 HIG 的冲突**：`dark-mode.md › Best practices` 建议不要提供 app-specific appearance setting。按你的要求保留手动切换，并做了折中——默认值来自 `prefers-color-scheme`，系统切换会实时同步，只有用户手动点过之后才写入覆盖值。清除站点数据即可回到「跟随系统」状态。
-5. **站内深浅色切换与 HIG 的冲突**：`dark-mode.md › Best practices` 建议不要提供 app-specific appearance setting。按你的要求保留手动切换，并做了折中——默认值来自 `prefers-color-scheme`，系统切换会实时同步，只有用户手动点过之后才写入覆盖值。清除站点数据即可回到「跟随系统」状态。
+6. **搜索索引包含正文**，体积会随文章总字数增长；个人博客规模无需引入倒排索引，若文章量很大再考虑分片。
 
 ---
 
 ## 许可证
 
-站点代码 MIT。文章内容默认 CC BY-NC 4.0，可在 `src/consts.ts` 与页脚中调整。
+站点代码 MIT。文章内容默认由作者保留权利；如需声明授权协议，可写入「站点信息 → 版权行右侧说明」（`footer.note`）。

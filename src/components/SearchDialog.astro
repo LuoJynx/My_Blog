@@ -1,5 +1,8 @@
 ---
-/** 搜索面板：索引在构建期生成，客户端只做一次内存过滤。 */
+/**
+ * 搜索面板：构建期生成索引（标题 / 摘要 / 正文 / 标签），
+ * 客户端只做一次内存过滤与排序，不依赖任何搜索服务。
+ */
 ---
 
 <div
@@ -8,22 +11,49 @@
   data-open="false"
   role="dialog"
   aria-modal="true"
-  aria-label="搜索文章"
+  aria-labelledby="search-title"
 >
   <div class="search-panel">
-    <input
-      class="search-panel__input"
-      id="search-input"
-      type="search"
-      placeholder="搜索标题、摘要或标签…"
-      autocomplete="off"
-      spellcheck="false"
-      aria-controls="search-results"
-      aria-label="搜索关键词"
-    />
-    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果">
-      <p class="search-empty">输入关键词开始搜索，按 Esc 关闭。</p>
+    <h2 class="sr-only" id="search-title">搜索文章</h2>
+
+    <div class="search-panel__bar">
+      <svg class="search-panel__icon" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="8.75" cy="8.75" r="5.75" stroke="currentColor" stroke-width="1.5" />
+        <path d="M13.2 13.2 17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+
+      <input
+        class="search-panel__input"
+        id="search-input"
+        type="search"
+        placeholder="搜索标题、摘要、正文或标签…"
+        autocomplete="off"
+        spellcheck="false"
+        enterkeyhint="go"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="search-results"
+        aria-activedescendant=""
+        aria-label="搜索关键词"
+      />
+
+      <button class="search-panel__close" type="button" data-search-close aria-label="关闭搜索">
+        取消
+      </button>
+      <kbd class="search-panel__kbd" aria-hidden="true">Esc</kbd>
     </div>
+
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果"></div>
+
+    <div class="search-foot" aria-hidden="true">
+      <span class="search-foot__keys"><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span class="search-foot__keys"><kbd>↵</kbd> 打开</span>
+      <span class="search-foot__keys"><kbd>esc</kbd> 关闭</span>
+      <span class="search-foot__count" id="search-count"></span>
+    </div>
+
+    <p class="sr-only" id="search-status" role="status" aria-live="polite"></p>
   </div>
 </div>
 
@@ -34,92 +64,295 @@
     tags: string[];
     slug: string;
     date: string;
+    text?: string;
   };
 
   const dialog = document.getElementById('search-dialog');
+  const panel = dialog?.querySelector<HTMLElement>('.search-panel');
   const input = document.getElementById('search-input') as HTMLInputElement | null;
   const results = document.getElementById('search-results');
+  const count = document.getElementById('search-count');
+  const status = document.getElementById('search-status');
+  const closeButton = dialog?.querySelector<HTMLElement>('[data-search-close]');
+
+  const background = [
+    document.querySelector<HTMLElement>('header.site-header'),
+    document.querySelector<HTMLElement>('main'),
+    document.querySelector<HTMLElement>('footer.site-footer'),
+  ].filter((el): el is HTMLElement => Boolean(el));
+
   let index: SearchItem[] | null = null;
-  let activeIndex = 0;
+  let indexFailed = false;
   let visible: SearchItem[] = [];
+  let activeIndex = -1;
+  let lastFocus: HTMLElement | null = null;
+
+  const normalize = (value: string) => value.toLocaleLowerCase('zh-CN');
 
   const loadIndex = async () => {
     if (index) return index;
     try {
       const response = await fetch('/search.json');
+      if (!response.ok) throw new Error(String(response.status));
       index = (await response.json()) as SearchItem[];
     } catch {
+      indexFailed = true;
       index = [];
     }
     return index;
   };
 
-  const open = async () => {
-    if (!dialog) return;
-    dialog.dataset.open = 'true';
-    document.body.style.overflow = 'hidden';
-    await loadIndex();
-    render('');
-    requestAnimationFrame(() => input?.focus());
+  const tokensOf = (query: string) => normalize(query).split(/\s+/).filter(Boolean);
+
+  const scoreOf = (item: SearchItem, query: string) => {
+    const q = normalize(query);
+    const tokens = tokensOf(query);
+    if (!tokens.length) return 0;
+
+    const title = normalize(item.title);
+    const description = normalize(item.description);
+    const tags = normalize(item.tags.join(' '));
+    const text = normalize(item.text ?? '');
+
+    // 每个词都必须出现，否则不进入结果；分值越小越靠前。
+    let score = 0;
+    for (const token of tokens) {
+      if (title === token) score += 0;
+      else if (title.includes(token)) score += 10;
+      else if (tags.includes(token)) score += 20;
+      else if (description.includes(token)) score += 30;
+      else if (text.includes(token)) score += 40;
+      else return Number.POSITIVE_INFINITY;
+    }
+
+    if (title.includes(q)) score -= 4;
+    return score;
   };
 
-  const close = () => {
-    if (!dialog) return;
-    dialog.dataset.open = 'false';
-    document.body.style.overflow = '';
+  const filter = (query: string) => {
+    const q = query.trim();
+    if (!index) return [];
+    if (!q) return index.slice(0, 6);
+
+    return index
+      .map((item, order) => ({ item, order, score: scoreOf(item, q) }))
+      .filter((entry) => Number.isFinite(entry.score))
+      .sort((a, b) => a.score - b.score || a.order - b.order)
+      .slice(0, 12)
+      .map((entry) => entry.item);
+  };
+
+  const snippet = (item: SearchItem, query: string) => {
+    const q = normalize(query);
+    const text = item.text ?? '';
+    if (q && text) {
+      const at = normalize(text).indexOf(q);
+      if (at >= 0) {
+        let start = Math.max(0, at - 32);
+        const end = Math.min(text.length, at + q.length + 56);
+
+        // 尽量从上一个句读处起笔，避免摘要以半个词开头（「…好」。」）
+        if (start > 0) {
+          const lead = text.slice(start, at);
+          const boundary = Math.max(
+            lead.lastIndexOf('。'),
+            lead.lastIndexOf('！'),
+            lead.lastIndexOf('？'),
+            lead.lastIndexOf('；'),
+            lead.lastIndexOf('，')
+          );
+          if (boundary >= 0) start += boundary + 1;
+        }
+
+        return `${start > 0 ? '…' : ''}${text.slice(start, end).trim()}${end < text.length ? '…' : ''}`;
+      }
+    }
+    return item.description;
+  };
+
+  /** 用 DOM 节点拼接结果，避免把索引内容当 HTML 注入。 */
+  const appendHighlighted = (parent: HTMLElement, value: string, query: string) => {
+    const q = query.trim();
+    if (!q) {
+      parent.append(document.createTextNode(value));
+      return;
+    }
+
+    const haystack = normalize(value);
+    const needle = normalize(q);
+    let cursor = 0;
+    let at = haystack.indexOf(needle);
+
+    if (at < 0) {
+      parent.append(document.createTextNode(value));
+      return;
+    }
+
+    while (at >= 0) {
+      if (at > cursor) parent.append(document.createTextNode(value.slice(cursor, at)));
+      const mark = document.createElement('mark');
+      mark.textContent = value.slice(at, at + needle.length);
+      parent.append(mark);
+      cursor = at + needle.length;
+      at = haystack.indexOf(needle, cursor);
+    }
+
+    if (cursor < value.length) parent.append(document.createTextNode(value.slice(cursor)));
+  };
+
+  const setActive = (next: number) => {
+    const items = Array.from(results?.querySelectorAll<HTMLAnchorElement>('.search-result') ?? []);
+    if (!items.length) {
+      activeIndex = -1;
+      input?.removeAttribute('aria-activedescendant');
+      return;
+    }
+
+    activeIndex = ((next % items.length) + items.length) % items.length;
+
+    items.forEach((item, i) => {
+      const active = i === activeIndex;
+      item.dataset.active = String(active);
+      item.setAttribute('aria-selected', String(active));
+    });
+
+    const current = items[activeIndex];
+    input?.setAttribute('aria-activedescendant', current.id);
+    current.scrollIntoView({ block: 'nearest' });
   };
 
   const render = (query: string) => {
     if (!results || !index) return;
-    const q = query.trim().toLowerCase();
+    visible = filter(query);
 
-    visible = !q
-      ? index.slice(0, 6)
-      : index.filter((item) => {
-          const haystack = `${item.title} ${item.description} ${item.tags.join(' ')}`.toLowerCase();
-          return haystack.includes(q);
-        });
-
-    activeIndex = 0;
+    results.replaceChildren();
+    activeIndex = -1;
+    input?.removeAttribute('aria-activedescendant');
 
     if (!visible.length) {
-      results.innerHTML = `<p class="search-empty">没有匹配的文章，换个词试试。</p>`;
+      const empty = document.createElement('p');
+      empty.className = 'search-empty';
+      empty.textContent = indexFailed
+        ? '搜索索引加载失败，请刷新页面后重试。'
+        : query.trim()
+          ? '没有匹配的文章，换个词试试。'
+          : '还没有文章。去后台写下第一篇吧。';
+      results.append(empty);
+      input?.setAttribute('aria-expanded', 'false');
+      if (count) count.textContent = '';
+      if (status) {
+        status.textContent = indexFailed
+          ? '搜索索引加载失败'
+          : query.trim()
+            ? '没有匹配的文章'
+            : '搜索索引为空';
+      }
       return;
     }
 
-    results.innerHTML = visible
-      .map(
-        (item, i) => `
-        <a class="search-result" role="option" aria-selected="${i === 0}" data-active="${
-          i === 0
-        }" href="/posts/${item.slug}">
-          <div class="search-result__title">${escapeHtml(item.title)}</div>
-          <div class="search-result__meta">${escapeHtml(item.date)} · ${escapeHtml(
-            item.tags.join(' / ') || '未分类'
-          )}</div>
-        </a>`
-      )
-      .join('');
+    visible.forEach((item, i) => {
+      const link = document.createElement('a');
+      link.className = 'search-result';
+      link.id = `search-option-${i}`;
+      link.href = `/posts/${encodeURIComponent(item.slug)}`;
+      link.setAttribute('role', 'option');
+      link.setAttribute('aria-selected', 'false');
+      link.dataset.index = String(i);
+
+      const title = document.createElement('div');
+      title.className = 'search-result__title';
+      appendHighlighted(title, item.title, query);
+
+      const meta = document.createElement('div');
+      meta.className = 'search-result__meta';
+      meta.textContent = [item.date, item.tags.join(' / ') || '未分类'].filter(Boolean).join(' · ');
+
+      const description = document.createElement('p');
+      description.className = 'search-result__desc';
+      appendHighlighted(description, snippet(item, query), query);
+
+      link.append(title, meta, description);
+      results.append(link);
+    });
+
+    input?.setAttribute('aria-expanded', 'true');
+    setActive(0);
+
+    if (count) {
+      count.textContent = query.trim() ? `${visible.length} 个结果` : '最近文章';
+    }
+    if (status) {
+      status.textContent = query.trim()
+        ? `找到 ${visible.length} 篇文章`
+        : `显示最近 ${visible.length} 篇文章`;
+    }
   };
 
-  const escapeHtml = (value: string) =>
-    value.replace(/[&<>"']/g, (char) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] as string)
+  const lockBackground = (locked: boolean) => {
+    for (const el of background) {
+      try {
+        el.inert = locked;
+      } catch {
+        /* 旧浏览器不支持 inert 时，仍有焦点循环兜底 */
+      }
+    }
+  };
+
+  const setBodyLock = (locked: boolean) => {
+    if (locked) {
+      document.body.style.overflow = 'hidden';
+      return;
+    }
+    const menuOpen = document.getElementById('menu-sheet')?.dataset.open === 'true';
+    if (!menuOpen) document.body.style.overflow = '';
+  };
+
+  const open = async (trigger?: HTMLElement) => {
+    if (!dialog) return;
+
+    const fallback = document.querySelector<HTMLElement>('[data-search-open]');
+    const active = document.activeElement as HTMLElement | null;
+    lastFocus = trigger ?? (active && active !== document.body ? active : fallback);
+
+    // 移动菜单与搜索都是覆盖层，同时打开会让焦点管理和滚动锁定互相打架。
+    const menuBtn = document.getElementById('menu-btn');
+    if (menuBtn?.getAttribute('aria-expanded') === 'true') menuBtn.click();
+
+    dialog.dataset.open = 'true';
+    lockBackground(true);
+    setBodyLock(true);
+
+    if (results && !index) {
+      results.innerHTML = '<p class="search-empty">正在载入索引…</p>';
+    }
+
+    await loadIndex();
+    render('');
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        input?.focus();
+        input?.select();
+      })
     );
-
-  const move = (delta: number) => {
-    if (!visible.length) return;
-    const items = results?.querySelectorAll<HTMLAnchorElement>('.search-result');
-    if (!items?.length) return;
-    items[activeIndex]?.setAttribute('data-active', 'false');
-    activeIndex = (activeIndex + delta + items.length) % items.length;
-    items[activeIndex]?.setAttribute('data-active', 'true');
-    items[activeIndex]?.scrollIntoView({ block: 'nearest' });
   };
 
-  document.querySelectorAll('[data-search-open]').forEach((trigger) => {
-    trigger.addEventListener('click', open);
+  const close = (restoreFocus = true) => {
+    if (!dialog) return;
+    dialog.dataset.open = 'false';
+    if (input) input.value = '';
+    input?.setAttribute('aria-expanded', 'false');
+    input?.removeAttribute('aria-activedescendant');
+    lockBackground(false);
+    setBodyLock(false);
+
+    if (restoreFocus) lastFocus?.focus();
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-search-open]').forEach((trigger) => {
+    trigger.addEventListener('click', () => open(trigger));
   });
+
+  closeButton?.addEventListener('click', () => close());
 
   input?.addEventListener('input', () => render(input.value));
 
@@ -127,35 +360,99 @@
     if (event.target === dialog) close();
   });
 
+  results?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('.search-result')) close(false);
+  });
+
   document.addEventListener('keydown', (event) => {
     const isOpen = dialog?.dataset.open === 'true';
+    const target = event.target as HTMLElement;
+    const typing = /input|textarea|select/i.test(target.tagName) || target.isContentEditable;
 
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      isOpen ? close() : open();
+      if (isOpen) close();
+      else void open();
       return;
     }
 
-    if (!isOpen && event.key === '/' && !/input|textarea/i.test((event.target as HTMLElement).tagName)) {
+    if (!isOpen && event.key === '/' && !typing) {
       event.preventDefault();
-      open();
+      void open();
       return;
     }
 
     if (!isOpen) return;
 
-    if (event.key === 'Escape') close();
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      return;
+    }
+
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      move(1);
+      setActive(activeIndex + 1);
+      return;
     }
+
     if (event.key === 'ArrowUp') {
       event.preventDefault();
-      move(-1);
+      setActive(activeIndex - 1);
+      return;
     }
+
+    if (event.key === 'Home' && document.activeElement === input) {
+      event.preventDefault();
+      setActive(0);
+      return;
+    }
+
+    if (event.key === 'End' && document.activeElement === input) {
+      event.preventDefault();
+      setActive(visible.length - 1);
+      return;
+    }
+
     if (event.key === 'Enter') {
-      const items = results?.querySelectorAll<HTMLAnchorElement>('.search-result');
-      items?.[activeIndex]?.click();
+      const items = Array.from(results?.querySelectorAll<HTMLAnchorElement>('.search-result') ?? []);
+      if (items[activeIndex]) {
+        event.preventDefault();
+        window.location.assign(items[activeIndex].href);
+      }
+      return;
     }
+
+    if (event.key === 'Tab' && panel) {
+      const focusables: HTMLElement[] = [];
+      if (input) focusables.push(input);
+      if (closeButton && closeButton.offsetParent !== null) focusables.push(closeButton);
+      for (const item of results?.querySelectorAll<HTMLAnchorElement>('.search-result') ?? []) {
+        focusables.push(item);
+      }
+
+      if (!focusables.length) return;
+
+      const current = document.activeElement as HTMLElement | null;
+      const at = current ? focusables.indexOf(current) : -1;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (event.shiftKey && at <= 0) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && at === focusables.length - 1) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  // 保持查询串在重新打开时是干净的
+  const reset = () => {
+    if (input) input.value = '';
+  };
+  dialog?.addEventListener('transitionend', (event) => {
+    if (event.target === dialog && dialog.dataset.open === 'false') reset();
   });
 </script>

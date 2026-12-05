@@ -289,6 +289,19 @@ p {
   top: 12px;
 }
 
+/* 屏幕阅读器专用文本：视觉隐藏，但仍参与可访问性树 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------- 4. Layout ---------- */
 .container {
   width: 100%;
@@ -529,9 +542,16 @@ p {
   min-height: 56px;
   padding: var(--sp-4) var(--sp-1);
   border-bottom: var(--hairline) solid var(--separator);
+  border-radius: var(--r-xs);
   font-size: var(--type-title2);
   font-weight: 600;
   letter-spacing: var(--tracking-title2);
+}
+
+.sheet__link:focus-visible {
+  outline: none;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .sheet__link span {
@@ -1231,7 +1251,8 @@ html[data-theme='dark'] .astro-code span {
   border: var(--hairline) solid var(--separator);
   border-radius: var(--r-md);
   background: var(--surface);
-  transition: border-color var(--dur-fast) var(--ease-standard);
+  transition: border-color var(--dur-fast) var(--ease-standard),
+    transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-standard);
 }
 
 .prevnext__item:hover {
@@ -1373,7 +1394,8 @@ html[data-theme='dark'] .astro-code span {
   border-radius: var(--r-md);
   background: var(--surface);
   transition: border-color var(--dur-fast) var(--ease-standard),
-    background-color var(--dur-fast) var(--ease-standard);
+    background-color var(--dur-fast) var(--ease-standard),
+    transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-standard);
 }
 
 .tag-card:hover {
@@ -1561,20 +1583,38 @@ html[data-theme='dark'] .astro-code span {
 }
 
 .search-panel {
-  width: min(620px, 100%);
+  width: min(640px, 100%);
   overflow: hidden;
   border: var(--hairline) solid var(--separator);
   border-radius: var(--r-lg);
   background: var(--surface);
   box-shadow: var(--shadow-md);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.search-dialog[data-open='false'] .search-panel {
+  transform: translateY(-8px) scale(0.99);
+}
+
+.search-panel__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-4) 0 var(--sp-5);
+  border-bottom: var(--hairline) solid var(--separator);
+}
+
+.search-panel__icon {
+  flex: none;
+  color: var(--text-tertiary);
 }
 
 .search-panel__input {
-  width: 100%;
-  min-height: 56px;
-  padding: var(--sp-4) var(--sp-5);
+  flex: 1;
+  min-width: 0;
+  min-height: 58px;
+  padding: var(--sp-4) 0;
   border: 0;
-  border-bottom: var(--hairline) solid var(--separator);
   background: transparent;
   font-size: var(--type-body);
   letter-spacing: var(--tracking-body);
@@ -1584,17 +1624,45 @@ html[data-theme='dark'] .astro-code span {
   outline: none;
 }
 
+.search-panel__kbd,
+.search-foot kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: var(--hairline) solid var(--separator-strong);
+  border-radius: 5px;
+  background: var(--surface-2);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-tertiary);
+}
+
+.search-panel__close {
+  display: none;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 2px;
+  font-size: var(--type-subhead);
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
 .search-results {
-  max-height: 52vh;
+  max-height: min(52vh, 420px);
   overflow-y: auto;
   padding: var(--sp-2);
+  overscroll-behavior: contain;
 }
 
 .search-result {
   display: block;
-  min-height: 44px;
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-xs);
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 
 .search-result:hover,
@@ -1602,16 +1670,67 @@ html[data-theme='dark'] .astro-code span {
   background: var(--surface-2);
 }
 
+.search-result:focus-visible {
+  outline-offset: -2px;
+}
+
 .search-result__title {
   font-size: var(--type-subhead);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: var(--tracking-subhead);
 }
 
+.search-result__title mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: inherit;
+}
+
 .search-result__meta {
-  margin-top: 2px;
+  margin-top: 3px;
   font-size: var(--type-caption);
   color: var(--text-tertiary);
+}
+
+.search-result__desc {
+  display: -webkit-box;
+  margin-top: var(--sp-2);
+  overflow: hidden;
+  font-size: var(--type-footnote);
+  line-height: 1.55;
+  color: var(--text-secondary);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.search-result__desc mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: inherit;
+}
+
+.search-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+  border-top: var(--hairline) solid var(--separator);
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+}
+
+.search-foot__keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.search-foot__count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
 
 .search-empty {
@@ -1620,6 +1739,28 @@ html[data-theme='dark'] .astro-code span {
   font-size: var(--type-subhead);
   line-height: 1.6;
   color: var(--text-secondary);
+}
+
+@media (max-width: 560px) {
+  .search-dialog {
+    padding-top: 8vh;
+  }
+
+  .search-panel__kbd {
+    display: none;
+  }
+
+  .search-panel__close {
+    display: inline-flex;
+  }
+
+  .search-foot__keys {
+    display: none;
+  }
+
+  .search-foot__count {
+    margin-left: 0;
+  }
 }
 
 /* ---------- 17. Responsive ---------- */
@@ -1700,13 +1841,8 @@ html[data-theme='dark'] .astro-code span {
 @media (max-width: 560px) {
   .container,
   .container-narrow,
-  /* 滚动后：出现分隔线与轻微投影，表达"内容已滑到下面" */
-.site-header.is-scrolled {
-  border-bottom-color: var(--separator);
-  box-shadow: 0 12px 28px -24px rgba(0, 0, 0, 0.45);
-}
-
-.site-header__inner {
+  .site-header__inner,
+  .site-footer__inner {
     padding-inline: var(--sp-5);
   }
 
@@ -1743,72 +1879,6 @@ html[data-theme='dark'] .astro-code span {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-  }
-}
-
-/* ---------- 19. Page transitions ---------- */
-/*
- * 跨文档 View Transition：由浏览器在两次导航之间自动做快照与补间。
- * 依据 motion.md：brief（160 / 240ms）、purposeful（说明"换了一页"）、
- * optional（prefers-reduced-motion 下完全不播放）。
- * 不支持该 API 的浏览器按普通跳转处理，不报错、不降级成骨架。
- */
-@view-transition {
-  navigation: auto;
-}
-
-/* 页头是持续的界面外壳，不参与内容转场 */
-.site-header {
-  view-transition-name: site-header;
-}
-
-::view-transition-group(site-header) {
-  animation: none;
-}
-
-::view-transition-old(site-header) {
-  display: none;
-}
-
-::view-transition-new(site-header) {
-  animation: none;
-}
-
-/* 旧页：快速淡出并轻微上移，不拖住新页 */
-::view-transition-old(root) {
-  animation: page-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-
-/* 新页：从容落位，曲线与站内其他动效一致 */
-::view-transition-new(root) {
-  animation: page-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes page-out {
-  to {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-
-/* 文章标题：列表行 -> 详情页的共享元素位移 */
-::view-transition-group(*) {
-  animation-duration: 240ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }
 

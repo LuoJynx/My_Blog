@@ -1,7 +1,8 @@
 # 边际 Marginalia · 项目交接说明
 
-> 生成时间：2026-12-06 00:35（GMT+8）
-> 当前提交：`ac5c589 chore: 移除页脚授权与构建说明`
+> 生成时间：2026-12-06 00:35（GMT+8）；更新：2026-12-06 01:00
+> 基线提交：`ac5c589 chore: 移除页脚授权与构建说明`
+> 当前工作区含 2026-12-06 的未提交改动（首篇文章、全文搜索、可访问性修复、CSS 修复）。
 > 用途：在另一个环境（如 本地环境）继续开发时，先读这一份即可掌握全貌。
 
 ---
@@ -15,8 +16,8 @@
 | 作者 | Jin（高中生，广东） |
 | 线上地址 | https://my-blog-z1e9.netlify.app |
 | 仓库 | https://github.com/LuoJynx/My_Blog（**private**，默认分支 `main`） |
-| 当前状态 | 已上线可用；**文章为 0 篇**（示例内容已按要求清空）；后台登录已验证通过 |
-| 构建产物 | 7 个页面（无文章时），有文章时自动增加文章页与标签页 |
+| 当前状态 | 已上线可用；**1 篇文章**（开站文 `hello-marginalia`）；后台登录已验证通过 |
+| 构建产物 | 11 个页面（1 篇文章 + 3 个标签页 + 基础页），文章增加时自动扩展 |
 
 设计基准：`apple-design-skill`（HIG）。Web 应用只采用其 principles 与 foundations（accessibility / color / typography / layout / writing），Apple 平台约定（tab bar、toolbar、sheet、safe area、SF Symbols）显式豁免。
 
@@ -76,7 +77,7 @@ Blog/
     ├── consts.ts             # 站点常量：导入 settings.json，另含导航、Giscus、端点
     ├── content.config.ts     # 内容集合 Zod schema（文章字段校验）
     ├── data/settings.json    # ★ 对外信息的唯一真源（后台「站点信息」编辑此文件）
-    ├── content/posts/        # Markdown 文章目录（当前为空）
+    ├── content/posts/        # Markdown 文章目录（当前 1 篇：hello-marginalia.md）
     ├── layouts/BaseLayout.astro      # HTML 骨架、主题初始化、进场脚本、SEO
     ├── components/
     │   ├── Header.astro            # 吸顶导航、滚动状态、移动菜单、主题按钮挂载
@@ -194,6 +195,7 @@ Netlify 拉取 → npm run build → dist/
 | `tags` | 否 | 数组 |
 | `cover` | 否 | 封面图路径 |
 | `featured` | 否 | 首页精选（取第一篇） |
+| `quote` | 否 | 首页精选卡右侧引文；留空用站点默认句 |
 | `draft` | 否 | 生产构建跳过 |
 
 Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲染 `undefined`。
@@ -224,10 +226,10 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 | 列表筛选 | `posts/index.astro` | 客户端按标签过滤，URL `?tag=` 可分享；空态引导后台 |
 | 文章详情 | `posts/[...slug].astro` | TOC 滚动高亮、阅读进度、上下篇、点赞、Giscus |
 | 标签 | `tags/*` | 索引与单标签页 |
-| 搜索 | `SearchDialog.astro` | 构建期 `search.json`，`⌘K`/点击打开，Esc 关闭 |
+| 搜索 | `SearchDialog.astro` | 构建期 `search.json` 含标题/摘要/**正文**/标签；`⌘K`、`Ctrl+K` 或 `/` 打开，Esc 关闭；ARIA combobox + 焦点陷阱 + 结果高亮 |
 | 主题 | `ThemeToggle.astro` | 场景化昼夜按钮，默认跟随系统，手动选择写 `localStorage['marginalia-theme']` |
 | 运行时长 | `RuntimeCounter.astro` | 见 5.6 |
-| 评论 | `Comments.astro` | 未配置 Giscus 时显示配置引导 |
+| 评论 | `Comments.astro` | 未配置 Giscus 时：生产环境只显示「评论暂未开启」，开发环境显示配置引导 |
 | 计数 | `Engagement.astro` | 默认 localStorage；填 `statsEndpoint` 切云端 |
 
 ### 5.6 运行时长与时间校准
@@ -265,7 +267,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 
 - `url`：兜底域名，**实际以 `astro.config.mjs` 的 `site` 为准**（`Astro.site ?? SITE.url`）。
 - `nav`：五项导航。
-- `giscus`：`repo / repoId / category / categoryId`，当前为空。
+- `giscus`：`repo / repoId / category / categoryId`，当前为空；仓库为 private，Giscus 需要 public 仓库，启用前先确认可见性。
 - `statsEndpoint`：点赞与阅读量端点，当前为空。
 - `formEndpoint`：联系表单端点，当前为空。
 
@@ -294,7 +296,14 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 | 8 | 首次接入时连接器工具全部报 `Unknown MCP connectionId` | 会话级 MCP 连接未建立，非授权问题 | 重启客户端后恢复 |
 | 9 | 入场动画若默认 `opacity:0`，脚本失败会导致正文不可见 | 隐藏依赖 JS | 改为 `.entrance` 渐进增强 + 1.6–1.8s 兜底；减少动效时不加该类 |
 | 10 | 同一标签页刷新看不到入场动画 | 设计为 `sessionStorage` 会话首个页面播放一次 | 属预期行为；测试请用新标签页或无痕窗口 |
-| 11 | 自动化截图/浏览器校验中途失效 | 环境内 Edge 静默退出，无法启动 | 改为构建产物静态校验 + 线上 CSS 抓取核对；观感由用户确认 |
+| 11 | 编辑器 环境内自动化截图/浏览器校验中途失效 | Edge 静默退出，无法启动 | 当时改为构建产物静态校验；在 本地环境 中已用 headless Edge + CDP 恢复截图与交互验证 |
+| 12 | `/posts` 只有 1 篇文章时误显示「这个标签下还没有文章」 | `hidden={posts.length === 0 \|\| undefined}` 恒为 `undefined`，初始不隐藏 | 初始固定 `hidden`，由筛选脚本在无匹配时显示 |
+| 13 | 首页只有 1 篇精选时仍出现「最新文章 / 这里还没有文章」 | `others.length === 0` 进入了空状态分支 | 无其他文章时整段「最新文章」不渲染；0 篇时仍保留空状态引导 |
+| 14 | 移动端容器内边距规则失效 | `@media (max-width:560px)` 中误插入了整段 `.site-header.is-scrolled`，把 `.container` 选择器列表截断 | 恢复选择器列表，并把 `.site-footer__inner` 一并纳入 20px 内边距 |
+| 15 | `global.css` 第 19 节重复两份 | 合并时整块复制 | 删除重复块，章节编号恢复为 19/20 |
+| 16 | 移动菜单打开后焦点落在 `body`，Tab 从页头乱跳 | `data-open` 刚写入时 `visibility` 尚未生效，`focus()` 落空 | 双 `requestAnimationFrame` 后再聚焦；菜单/搜索都加了焦点陷阱、背景 `inert` 与 Esc 归位 |
+| 17 | 搜索摘要从半个词开始（「…好」。」） | 固定向前截 32 字符 | 回退到最近的句读后再截取 |
+| 18 | 评论区未配置时，生产页面暴露 `src/consts.ts` 配置说明 | 开发引导与线上占位共用一套模板 | 生产环境改为一句读者提示，开发环境保留配置引导 |
 
 ---
 
@@ -309,14 +318,19 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 - 动效：页面转场、文章标题共享元素、首次进场、导航滚动、卡片悬浮、移动菜单。
 - 站点信息后台化：页脚文案、联系方式、社交链接、运行时长起点均可在线修改。
 - 运行时长：服务器时间校准，精确到秒。
-- 文章已清空，空状态与 RSS/搜索索引的空数据均正常。
+- 首篇文章 `hello-marginalia`：首屏精选、文章详情、TOC、标签页、RSS、搜索索引全链路已跑通。
+- 全文搜索：索引含标题/摘要/正文/标签，结果按标题→标签→摘要→正文排序，命中词高亮，支持 ↑↓/Home/End/Enter/Esc 与焦点陷阱。
+- 可访问性：移动菜单与搜索均为对话框语义 + 背景 `inert` + 焦点循环 + 关闭归位；`main` 可被跳转链接聚焦。
+- 生产评论占位改为读者提示，开发环境保留配置引导。
 
 ### 已验证
 
-- `astro check` 0 error；`astro build` 通过（无文章时 7 页）。
-- 线上 8 条路由均 200（首页 / 列表 / 关于 / 联系 / 标签 / 后台 / RSS / sitemap）；旧文章地址已随内容清空返回 404，属预期。
-- 后台 OAuth 登录成功；改站点信息后 1–3 分钟线上生效。
-- 响应式：1440 / 834 / 390 无横向溢出；200% 字号无裁切；页头在 861–1440 无重叠。
+- `astro check` 0 error；`astro build` 通过（11 页：基础页 7 + 文章 1 + 标签页 3；RSS / search.json 为端点，不计入页面数）。
+- 构建产物内部链接 0 缺失；TOC 锚点与标题 id 全部匹配。
+- 预览服务器 12 条路由全部 200（含中文标签 URL、RSS、search.json、sitemap、404）。
+- headless Edge + CDP 截图：1440 浅/深色首页、文章页、搜索浮层；390 移动首页、移动菜单、移动文章、移动搜索均无横向溢出。
+- 交互测试：搜索打开/输入/Esc 归位、移动菜单 Tab 循环与 Esc 归位、主题切换与刷新持久化全部通过。
+- 旧结论保留：后台 OAuth 登录成功；改站点信息后 1–3 分钟线上生效。
 - 主题：初始化、点击、刷新持久、清存储后跟随系统（dark→light→dark）全部通过。
 
 ---
@@ -325,7 +339,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 
 ### P0（影响可用性）
 
-1. **写第一篇文章**：验证列表进场、文章标题共享转场、TOC、RSS、标签页是否全部正常。当前没有任何文章，这些路径尚未在真实内容下跑过。
+1. ~~**写第一篇文章**~~ **已完成**：`src/content/posts/hello-marginalia.md` 已跑通精选、详情、TOC、标签、RSS 与搜索；后续按 `quote` 字段可替换精选卡引文。
 2. **站点改名**（可选但建议）：`my-blog-z1e9` 是 Netlify 随机名。改名后需同步三处域名：`astro.config.mjs` 的 `site`、`public/admin/config.yml` 的 `site_url`/`display_url`/`logo_url`、`public/robots.txt`。
 3. **删除弃用站点** `my-blog-dz2p.netlify.app`（仍开着密码保护，避免误分享）。
 
@@ -339,9 +353,9 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 
 7. **音乐播放器**（用户提过，未做）：参考站有唱片旋转/均衡器/面板滑入。需要先确定音频来源与授权，且不应自动播放。
 8. **首屏 loader**：未做。静态站首屏 <1s，人为遮挡与 `launching.md` 冲突，建议不做。
-9. **搜索增强**：当前为简单子串匹配，可换倒排索引或加高亮。
-10. **图片处理**：`astro:assets` 接入，自动生成多尺寸与懒加载。
-11. **可访问性复测**：屏幕阅读器顺序、键盘走查（`/admin` 与搜索浮层的焦点陷阱）。
+9. ~~**搜索增强**~~ **已完成**：正文全文索引、相关性排序、摘要、命中高亮、ARIA combobox、↑↓/Home/End/Enter 键盘操作与焦点陷阱。
+10. **图片处理**：`astro:assets` 接入，自动生成多尺寸与懒加载；当前 `cover` 字段已进 schema/CMS，但页面尚未渲染封面。
+11. **可访问性复测**：菜单与搜索已完成焦点管理；剩余屏幕阅读器朗读顺序、`/admin` 键盘走查与 200% 字号下的长文检查。
 
 ### P3（长期）
 
@@ -356,12 +370,15 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 1. **域名只有一个来源**：`astro.config.mjs` 的 `site`。`SITE.url` 仅作 fallback，不要再在组件里硬编码域名。
 2. **改 CMS 字段要同步三处**：`public/admin/config.yml`、`src/data/settings.json`、`src/consts.ts`（仅当该字段被代码消费）。
 3. **`config.yml` 是 YAML**：只能用 `#` 注释；含冒号的字符串必须加引号。
-4. **文章已清空**，删除前的提交是 `9f0cac6`，可用 `git show 9f0cac6:src/content/posts/<file>.md` 恢复任意一篇。
+4. **首篇文章已加入**；此前的示例文章在提交 `9f0cac6`，可用 `git show 9f0cac6:src/content/posts/<file>.md` 取回任意一篇作参考。
 5. **后台私密性**：`/admin` 靠 GitHub OAuth 保护；不要给仓库加无鉴权的写入端点。
 6. **密钥不入库**：OAuth Client Secret 只存在于 Netlify 设置里；仓库内没有任何 token。
 7. **本机写作台不可公网部署**：`scripts/write-server.mjs` 无鉴权，仅监听 127.0.0.1。
 8. **动效改动集中在 `global.css` 第 19、20 节**；参数调整不影响其他样式。
 9. **`.cache/`** 是本地代理记忆目录，已加入 `.gitignore`，不随仓库分发。
+10. **`quote` 字段要同步三处**：`src/content.config.ts`（schema）、`public/admin/config.yml`（后台表单）、`src/pages/index.astro`（精选卡渲染）。
+11. **搜索索引含正文**：`src/pages/search.json.ts` 会把 Markdown 压成纯文本，单篇截断 2 万字；文章很多时注意 `search.json` 体积。
+12. **评论的生产/开发差异**：`Comments.astro` 用 `import.meta.env.DEV` 区分；生产只显示读者提示，开发才显示配置引导。
 
 ---
 
@@ -370,15 +387,17 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 ```bash
 npm install
 npm run check          # 期望 0 error
-npm run build          # 期望 7 页（无文章时）
+npm run build          # 期望 11 页（1 篇文章 + 3 个标签页）
 npm run dev            # 打开 http://localhost:4321
 ```
 
 逐项确认：
 
-- [ ] 首页出现空状态引导，页脚显示「已运行 N 天 HH:MM:SS」并每秒跳动
+- [ ] 首页出现精选文章、话题与订阅入口，页脚显示「已运行 N 天 HH:MM:SS」并每秒跳动
 - [ ] 首页右上角昼夜按钮可切换，刷新后保持；清 localStorage 后跟随系统
 - [ ] 点击导航有 160/240ms 交叉溶解，页头不跟着闪
+- [ ] 按 `⌘K` / `Ctrl+K` 打开搜索，输入正文里的词能命中；↑↓ 选择、Enter 打开、Esc 关闭并回到搜索按钮
+- [ ] 390px 打开移动菜单，焦点在「首页」；Tab 循环不跑出菜单，Esc 关闭并回到菜单按钮
 - [ ] `/admin` 能打开；已登录过则直接进后台，能看到「文章」「站点信息」两个集合
 - [ ] 后台新建一篇测试文章 → 发布 → 1–2 分钟后首页出现，点击进入详情有标题位移转场
-- [ ] 删除测试文章后，首页回到空状态
+- [ ] 删除测试文章后，列表与标签页恢复；首页回到「1 篇精选」或空状态

@@ -94,7 +94,7 @@ function splitDocument(raw) {
   return { data: parseFrontmatter(match[1]), body: match[2] ?? '' };
 }
 
-function buildDocument({ title, slug, description, date, tags, featured, draft, body }) {
+function buildDocument({ title, slug, description, date, tags, quote, featured, draft, body }) {
   const lines = ['---'];
   lines.push(`title: ${JSON.stringify(title)}`);
   if (slug) lines.push(`slug: ${JSON.stringify(slug)}`);
@@ -106,6 +106,7 @@ function buildDocument({ title, slug, description, date, tags, featured, draft, 
   } else {
     lines.push('tags: []');
   }
+  if (quote) lines.push(`quote: ${JSON.stringify(quote)}`);
   if (featured) lines.push('featured: true');
   if (draft) lines.push('draft: true');
   lines.push('---', '', String(body).replace(/\s+$/, ''), '');
@@ -223,6 +224,7 @@ const server = createServer(async (req, res) => {
           description: data.description ?? '',
           date: data.date ?? new Date().toISOString().slice(0, 10),
           tags: Array.isArray(data.tags) ? data.tags : [],
+          quote: data.quote ?? '',
           featured: data.featured === 'true' || data.featured === true,
           draft: data.draft === 'true' || data.draft === true,
         },
@@ -242,6 +244,7 @@ const server = createServer(async (req, res) => {
       const tags = Array.isArray(payload.tags)
         ? payload.tags.map((tag) => String(tag).trim()).filter(Boolean)
         : [];
+      const quote = String(payload.quote ?? '').trim();
       const body = String(payload.body ?? '');
       const previousFile = String(payload.file ?? '').trim();
 
@@ -269,6 +272,7 @@ const server = createServer(async (req, res) => {
         description,
         date,
         tags,
+        quote,
         featured: Boolean(payload.featured),
         draft: Boolean(payload.draft),
         body,

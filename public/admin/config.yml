@@ -85,6 +85,11 @@ collections:
         widget: boolean
         default: false
         required: false
+      - name: quote
+        label: 精选引文
+        widget: string
+        required: false
+        hint: 仅首页精选卡右侧显示；留空则使用站点默认引文
       - name: draft
         label: 草稿
         widget: boolean

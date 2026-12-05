@@ -56,7 +56,15 @@ const navItems = SITE.nav;
   </div>
 </header>
 
-<div class="sheet" id="menu-sheet" data-open="false" aria-label="站点菜单">
+<div
+  class="sheet"
+  id="menu-sheet"
+  data-open="false"
+  role="dialog"
+  aria-modal="true"
+  aria-label="站点菜单"
+  aria-hidden="true"
+>
   <nav aria-label="移动端导航">
       {
         navItems.map((item, index) => (
@@ -90,25 +98,95 @@ const navItems = SITE.nav;
   const menuBtn = document.getElementById('menu-btn');
   const sheet = document.getElementById('menu-sheet');
 
+  const background = [
+    document.querySelector<HTMLElement>('main'),
+    document.querySelector<HTMLElement>('footer.site-footer'),
+  ].filter((el): el is HTMLElement => Boolean(el));
+
   const closeIcon = `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
   const openIcon = `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 
-  const setMenu = (open: boolean) => {
+  const focusables = () => {
+    if (!sheet) return [];
+    return [
+      menuBtn,
+      ...Array.from(sheet.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')),
+    ].filter((el): el is HTMLElement => Boolean(el));
+  };
+
+  const syncBodyLock = (locked: boolean) => {
+    if (locked) {
+      document.body.style.overflow = 'hidden';
+      return;
+    }
+    const searchOpen = document.getElementById('search-dialog')?.dataset.open === 'true';
+    if (!searchOpen) document.body.style.overflow = '';
+  };
+
+  const setBackgroundInert = (inert: boolean) => {
+    for (const el of background) {
+      try {
+        el.inert = inert;
+      } catch {
+        /* 旧浏览器不支持 inert 时，仍有焦点循环兜底 */
+      }
+    }
+  };
+
+  const setMenu = (open: boolean, restoreFocus = true) => {
     if (!sheet || !menuBtn) return;
+
     sheet.dataset.open = String(open);
+    sheet.setAttribute('aria-hidden', String(!open));
     menuBtn.setAttribute('aria-expanded', String(open));
     menuBtn.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
     menuBtn.innerHTML = open ? closeIcon : openIcon;
-    document.body.style.overflow = open ? 'hidden' : '';
+
+    setBackgroundInert(open);
+    syncBodyLock(open);
+
+    if (open) {
+      const first = sheet.querySelector<HTMLElement>('a[href]');
+      // 双 rAF：等 data-open 的样式真正生效后再聚焦，否则 visibility:hidden 会让 focus() 落空
+      requestAnimationFrame(() => requestAnimationFrame(() => first?.focus()));
+    } else if (restoreFocus) {
+      menuBtn.focus();
+    }
   };
 
   menuBtn?.addEventListener('click', () => {
     setMenu(sheet?.dataset.open !== 'true');
   });
 
+  // 点击遮罩空白处关闭；点击链接则交给浏览器导航
+  sheet?.addEventListener('click', (event) => {
+    if (event.target === sheet) setMenu(false);
+  });
+
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && sheet?.dataset.open === 'true') {
+    const open = sheet?.dataset.open === 'true';
+    if (!open) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
       setMenu(false);
+      return;
+    }
+
+    if (event.key !== 'Tab') return;
+
+    const items = focusables();
+    if (!items.length) return;
+
+    const current = document.activeElement as HTMLElement | null;
+    const at = current ? items.indexOf(current) : -1;
+
+    if (event.shiftKey && at <= 0) {
+      event.preventDefault();
+      items[items.length - 1].focus();
+    } else if (!event.shiftKey && at === items.length - 1) {
+      event.preventDefault();
+      items[0].focus();
     }
   });
 
@@ -135,6 +213,6 @@ const navItems = SITE.nav;
 
   // 视口变宽时收起菜单，避免布局错位
   window.matchMedia('(min-width: 861px)').addEventListener('change', (event) => {
-    if (event.matches && sheet?.dataset.open === 'true') setMenu(false);
+    if (event.matches && sheet?.dataset.open === 'true') setMenu(false, false);
   });
 </script>

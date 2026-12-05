@@ -8,6 +8,8 @@ const posts = await getPosts();
 const featured = posts.find((post) => post.data.featured) ?? posts[0];
 const others = posts.filter((post) => post.id !== featured?.id).slice(0, 6);
 const tags = collectTags(posts).slice(0, 8);
+const featuredQuote =
+  featured?.data.quote?.trim() || '好设计不是加法，是一次次删减之后的剩余。';
 
 const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 
@@ -79,35 +81,35 @@ const jsonLd = {
 
           <div class="feature__panel">
             <span class="feature__mark" aria-hidden="true">“</span>
-            <p class="feature__quote">
-              「好设计不是加法，<br />是一次次删减之后的剩余。」
-            </p>
+            <p class="feature__quote">「{featuredQuote}」</p>
           </div>
         </a>
       </section>
     )
   }
 
-  <section class="section container" aria-labelledby="latest-title">
-    <div class="section-head">
-      <h2 id="latest-title">最新文章</h2>
-      <a class="section-head__link" href="/posts">查看全部 →</a>
-    </div>
-
-    {
-      others.length > 0 ? (
-        <div class="post-list">
-          {others.map((post, index) => (
-            <PostRow post={post} index={index} />
-          ))}
+  {
+    (posts.length === 0 || others.length > 0) && (
+      <section class="section container" aria-labelledby="latest-title">
+        <div class="section-head">
+          <h2 id="latest-title">最新文章</h2>
+          <a class="section-head__link" href="/posts">查看全部 →</a>
         </div>
-      ) : (
-        <p class="empty-note">
-          这里还没有文章。登录 <a href="/admin/">内容后台</a> 写下第一篇，保存后一两分钟就会出现在这里。
-        </p>
-      )
-    }
-  </section>
+
+        {others.length > 0 ? (
+          <div class="post-list">
+            {others.map((post, index) => (
+              <PostRow post={post} index={index} />
+            ))}
+          </div>
+        ) : (
+          <p class="empty-note">
+            这里还没有文章。登录 <a href="/admin/">内容后台</a> 写下第一篇，保存后一两分钟就会出现在这里。
+          </p>
+        )}
+      </section>
+    )
+  }
 
   {
     tags.length > 0 && (

@@ -18,6 +18,8 @@ const posts = defineCollection({
     cover: z.string().optional(),
     draft: z.boolean().default(false),
     featured: z.boolean().default(false),
+    /** 首页精选卡右侧的引文；不填时使用站点默认引文 */
+    quote: z.string().optional(),
   }),
 });
 

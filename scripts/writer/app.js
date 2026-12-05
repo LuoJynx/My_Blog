@@ -16,6 +16,7 @@ const els = {
   description: $('description'),
   date: $('date'),
   tags: $('tags'),
+  quote: $('quote'),
   featured: $('featured'),
   draft: $('draft'),
   body: $('body'),
@@ -245,6 +246,7 @@ async function openPost(file) {
   els.description.value = payload.data.description;
   els.date.value = payload.data.date;
   els.tags.value = payload.data.tags.join(', ');
+  els.quote.value = payload.data.quote ?? '';
   els.featured.checked = Boolean(payload.data.featured);
   els.draft.checked = Boolean(payload.data.draft);
   els.body.value = payload.body.trim();
@@ -272,6 +274,7 @@ function newPost() {
   els.description.value = '';
   els.date.value = today();
   els.tags.value = '';
+  els.quote.value = '';
   els.featured.checked = false;
   els.draft.checked = false;
   els.body.value = '';
@@ -299,6 +302,7 @@ async function savePost() {
       .split(',')
       .map((tag) => tag.trim())
       .filter(Boolean),
+    quote: els.quote.value.trim(),
     featured: els.featured.checked,
     draft: els.draft.checked,
     body: els.body.value,
@@ -377,7 +381,7 @@ els.body.addEventListener('input', () => {
   previewTimer = window.setTimeout(renderPreview, 220);
 });
 
-[els.title, els.description, els.date, els.tags].forEach((input) => {
+[els.title, els.description, els.date, els.tags, els.quote].forEach((input) => {
   input.addEventListener('input', markDirty);
 });
 

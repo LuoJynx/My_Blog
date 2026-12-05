@@ -3,6 +3,7 @@ import { SITE } from '../consts';
 
 const { repo, repoId, category, categoryId } = SITE.giscus;
 const configured = Boolean(repo && repoId && categoryId);
+const isDev = import.meta.env.DEV;
 ---
 
 <section class="comments" id="comments" aria-label="评论">
@@ -14,7 +15,7 @@ const configured = Boolean(repo && repoId && categoryId);
   {
     configured ? (
       <div id="giscus-container" />
-    ) : (
+    ) : isDev ? (
       <div class="comments__placeholder">
         <strong>评论区尚未启用。</strong>
         在 <code>src/consts.ts</code> 中填入 <code>giscus</code> 的 <code>repo</code>、
@@ -22,6 +23,11 @@ const configured = Boolean(repo && repoId && categoryId);
         的评论（免费、无服务端、数据留在你自己的仓库）。
         <br />
         配置入口：<code>https://giscus.app</code>
+      </div>
+    ) : (
+      <div class="comments__quiet">
+        <p>评论暂未开启。</p>
+        <p>想讨论这篇文章，欢迎<a href="/contact">写信给我</a>。</p>
       </div>
     )
   }
@@ -63,3 +69,22 @@ const configured = Boolean(repo && repoId && categoryId);
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 </script>
+
+<style>
+  .comments__quiet {
+    padding: var(--sp-5) 0 var(--sp-2);
+    font-size: var(--type-subhead);
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  .comments__quiet p + p {
+    margin-top: var(--sp-1);
+  }
+
+  .comments__quiet a {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

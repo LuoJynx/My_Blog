@@ -98,7 +98,7 @@ const isHome = Astro.url.pathname === '/';
   <body>
     <a class="skip-link" href="#main">跳到正文</a>
     <Header />
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />

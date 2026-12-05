@@ -73,6 +73,20 @@ const isHome = Astro.url.pathname === '/';
 
         document.documentElement.dataset.theme = stored;
       })();
+
+      // 入场动画：仅每个会话的首次加载播放一次
+      (function () {
+        try {
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var seen = sessionStorage.getItem('marginalia:entrance');
+          if (!reduce && !seen) {
+            document.documentElement.classList.add('entrance');
+          }
+          sessionStorage.setItem('marginalia:entrance', '1');
+        } catch (e) {
+          /* 隐私模式：不播放入场，内容直接可见 */
+        }
+      })();
     </script>
 
     {
@@ -89,5 +103,33 @@ const isHome = Astro.url.pathname === '/';
     </main>
     <Footer />
     <SearchDialog />
+
+    <script>
+      // 首次进场：元素进入视口后归位；无 .entrance 时内容保持可见
+      const items = document.querySelectorAll<HTMLElement>('.reveal');
+      const root = document.documentElement;
+
+      if (!root.classList.contains('entrance') || !('IntersectionObserver' in window)) {
+        items.forEach((el) => el.classList.add('is-in'));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.04 }
+        );
+        items.forEach((el) => observer.observe(el));
+
+        // 兜底：观察器异常时 1.8 秒后全部显示
+        window.setTimeout(() => {
+          items.forEach((el) => el.classList.add('is-in'));
+        }, 1800);
+      }
+    </script>
   </body>
 </html>

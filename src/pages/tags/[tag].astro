@@ -29,7 +29,7 @@ const { tag, count, entries } = Astro.props;
     </header>
 
     <div class="post-list">
-      {entries.map((post) => <PostRow post={post} />)}
+      {entries.map((post, index) => <PostRow post={post} index={index} />)}
     </div>
 
     <div class="tag-foot">

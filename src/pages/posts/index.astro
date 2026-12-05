@@ -39,9 +39,9 @@ const tags = collectTags(posts);
 
     <div class="post-list" id="post-list">
       {
-        posts.map((post) => (
+        posts.map((post, index) => (
           <div class="post-item" data-tags={post.data.tags.join('|')}>
-            <PostRow post={post} />
+            <PostRow post={post} index={index} />
           </div>
         ))
       }

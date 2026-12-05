@@ -59,8 +59,13 @@ const navItems = SITE.nav;
 <div class="sheet" id="menu-sheet" data-open="false" aria-label="站点菜单">
   <nav aria-label="移动端导航">
       {
-        navItems.map((item) => (
-          <a class="sheet__link" href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+        navItems.map((item, index) => (
+          <a
+            class="sheet__link"
+            href={item.href}
+            style={`--i:${index}`}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
             {item.label}
           </a>
         ))
@@ -106,6 +111,27 @@ const navItems = SITE.nav;
       setMenu(false);
     }
   });
+
+  // 滚动后切换到"悬浮"状态
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (header) {
+    let ticking = false;
+    const sync = () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
+      ticking = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(sync);
+        }
+      },
+      { passive: true }
+    );
+    sync();
+  }
 
   // 视口变宽时收起菜单，避免布局错位
   window.matchMedia('(min-width: 861px)').addEventListener('change', (event) => {

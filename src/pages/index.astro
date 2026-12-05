@@ -60,7 +60,7 @@ const jsonLd = {
           </span>
         </div>
 
-        <a class="feature" href={`/posts/${slugOf(featured)}`}>
+        <a class="feature reveal" href={`/posts/${slugOf(featured)}`} style="--i:0">
           <div class="feature__body">
             <div class="chip-list">
               {featured.data.tags.slice(0, 3).map((tag) => (
@@ -95,7 +95,7 @@ const jsonLd = {
     </div>
 
     <div class="post-list">
-      {others.map((post) => <PostRow post={post} />)}
+      {others.map((post, index) => <PostRow post={post} index={index} />)}
     </div>
   </section>
 
@@ -119,7 +119,7 @@ const jsonLd = {
   }
 
   <section class="section container">
-    <div class="cta">
+    <div class="cta reveal">
       <div class="cta__text">
         <h2>订阅新文章</h2>
         <p>用 RSS 订阅，不需要邮箱，也不会被算法决定你看到什么。也可以直接写信。</p>

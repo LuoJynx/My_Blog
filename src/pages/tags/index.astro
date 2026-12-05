@@ -17,8 +17,12 @@ const tags = collectTags(posts);
 
     <div class="tag-grid">
       {
-        tags.map((tag) => (
-          <a class="tag-card" href={`/tags/${encodeURIComponent(tag.name)}`}>
+        tags.map((tag, index) => (
+          <a
+            class="tag-card reveal"
+            href={`/tags/${encodeURIComponent(tag.name)}`}
+            style={`--i:${Math.min(index, 8)}`}
+          >
             <span class="tag-card__name">#{tag.name}</span>
             <span class="tag-card__count">{tag.count} 篇</span>
           </a>

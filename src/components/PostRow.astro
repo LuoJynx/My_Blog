@@ -4,15 +4,17 @@ import { slugOf, formatDate, isoDate, readingTime } from '../utils/posts';
 
 interface Props {
   post: Post;
+  /** 进场动画的递进序号 */
+  index?: number;
 }
 
-const { post } = Astro.props;
+const { post, index = 0 } = Astro.props;
 const { title, description, date, tags } = post.data;
 const href = `/posts/${slugOf(post)}`;
 const minutes = readingTime(post.body);
 ---
 
-<a class="post-row" href={href}>
+<a class="post-row reveal" href={href} style={`--i:${Math.min(index, 8)}`}>
   <time class="post-row__date" datetime={isoDate(date)}>{formatDate(date)}</time>
 
   <div class="post-row__main">

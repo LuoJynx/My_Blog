@@ -2,23 +2,23 @@
   "site": {
     "name": "边际",
     "nameEn": "Marginalia",
-    "title": "边际 · 关于设计、工程与写作的个人博客",
-    "description": "一个关于界面设计、前端工程与长期写作的个人博客。记录方法、判断与那些没被写进文档的细节。"
+    "title": "边际 · 博客",
+    "description": "一个高中生的小窝。"
   },
   "author": {
     "name": "Jin",
-    "role": "设计工程师",
-    "location": "杭州，中国"
+    "role": "高中生",
+    "location": "广东，中国"
   },
   "contact": {
-    "email": "hello@example.com",
+    "email": "luojynx@outlook.com",
     "phone": "",
     "wechat": "",
-    "availability": "当前可接少量的设计系统咨询与前端实现合作",
+    "availability": "有闲话可以发邮箱找我呢",
     "formNote": "静态站点没有后端，提交会打开你的邮件客户端并预填内容。"
   },
   "footer": {
-    "contactHeading": "保持联系",
+    "contactHeading": "联系",
     "contactLabel": "写信给我",
     "contactHref": "/contact",
     "note": "文字以 CC BY-NC 4.0 授权 · 由 Astro 构建",
@@ -27,18 +27,8 @@
   "social": [
     {
       "label": "GitHub",
-      "href": "https://github.com/",
-      "handle": "@your-handle"
-    },
-    {
-      "label": "X",
-      "href": "https://x.com/",
-      "handle": "@your-handle"
-    },
-    {
-      "label": "RSS",
-      "href": "/rss.xml",
-      "handle": "订阅"
+      "href": "https://github.com/jinproart",
+      "handle": ""
     }
   ]
 }

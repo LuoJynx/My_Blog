@@ -1,0 +1,65 @@
+---
+import { SITE } from '../consts';
+
+const { repo, repoId, category, categoryId } = SITE.giscus;
+const configured = Boolean(repo && repoId && categoryId);
+---
+
+<section class="comments" id="comments" aria-label="评论">
+  <div class="comments__head">
+    <h2>评论</h2>
+    {configured && <span class="stat-text">由 GitHub Discussions 驱动</span>}
+  </div>
+
+  {
+    configured ? (
+      <div id="giscus-container" />
+    ) : (
+      <div class="comments__placeholder">
+        <strong>评论区尚未启用。</strong>
+        在 <code>src/consts.ts</code> 中填入 <code>giscus</code> 的 <code>repo</code>、
+        <code>repoId</code>、<code>categoryId</code> 后，这里会自动加载基于 GitHub Discussions
+        的评论（免费、无服务端、数据留在你自己的仓库）。
+        <br />
+        配置入口：<code>https://giscus.app</code>
+      </div>
+    )
+  }
+</section>
+
+<script define:vars={{ configured, repo, repoId, category, categoryId }}>
+  if (configured) {
+    const container = document.getElementById('giscus-container');
+
+    const mount = (theme) => {
+      if (!container) return;
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.setAttribute('data-repo', repo);
+      script.setAttribute('data-repo-id', repoId);
+      script.setAttribute('data-category', category);
+      script.setAttribute('data-category-id', categoryId);
+      script.setAttribute('data-mapping', 'pathname');
+      script.setAttribute('data-strict', '0');
+      script.setAttribute('data-reactions-enabled', '1');
+      script.setAttribute('data-emit-metadata', '0');
+      script.setAttribute('data-input-position', 'top');
+      script.setAttribute('data-theme', theme);
+      script.setAttribute('data-lang', 'zh-CN');
+      script.setAttribute('data-loading', 'lazy');
+      container.innerHTML = '';
+      container.appendChild(script);
+    };
+
+    mount(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+    // 站点切换主题时，通知 iframe 同步
+    new MutationObserver(() => {
+      const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app');
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+</script>

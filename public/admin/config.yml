@@ -1,0 +1,214 @@
+# 在线内容后台（Git-based CMS）。
+#
+# 它不是服务端：整个后台就是一张静态页面 + 这份 YAML。
+# 登录后直接调用 GitHub API 提交 Markdown 与设置到仓库，提交会触发重新构建。
+#
+# 首次使用需要三步，见仓库根目录 README.md 的「启用在线后台」。
+# 注意：本文件是 YAML，注释只能用 #，不要写 /** */ 之类的块注释。
+backend:
+  name: github
+  repo: LuoJynx/marginalia-blog
+  branch: main
+  # 非 Netlify 部署（如 Vercel / GitHub Pages）时，需要一个 OAuth 代理地址：
+  # base_url: https://your-oauth-proxy.example.workers.dev
+
+# 本机调试时可配合 `npx decap-server` 使用（需在同一终端先启动代理）
+# local_backend: true
+
+# 编辑器里插入的图片会落到这个目录，页面引用 /images/xxx
+media_folder: public/images
+public_folder: /images
+
+site_url: https://marginalia-jin.netlify.app
+display_url: https://marginalia-jin.netlify.app
+logo_url: https://marginalia-jin.netlify.app/favicon.svg
+
+# 草稿 / 审核 / 发布三态，适合先写后发
+publish_mode: editorial_workflow
+
+collections:
+  - name: posts
+    label: 文章
+    label_singular: 文章
+    folder: src/content/posts
+    create: true
+    delete: true
+    # 用 frontmatter 里的 slug 决定文件名，保证 URL 始终是英文短横线
+    slug: '{{fields.slug}}'
+    identifier_field: title
+    extension: md
+    format: yaml-frontmatter
+    summary: '{{title}} · {{date}}'
+    sortable_fields: ['date', 'title']
+    fields:
+      - name: title
+        label: 标题
+        widget: string
+        hint: 会显示在列表与页面大标题上，建议 12–24 个字
+      - name: slug
+        label: URL 片段
+        widget: string
+        hint: 小写英文与短横线，例如 designing-with-apples-rules，决定文章地址
+        pattern:
+          - '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+          - 只能使用小写字母、数字与短横线
+      - name: description
+        label: 摘要
+        widget: text
+        hint: 一句话说明这篇文章解决什么问题，会显示在列表和搜索结果里
+      - name: date
+        label: 发布日期
+        widget: datetime
+        date_format: YYYY-MM-DD
+        time_format: false
+        format: YYYY-MM-DD
+      - name: updated
+        label: 更新日期
+        widget: datetime
+        required: false
+        date_format: YYYY-MM-DD
+        time_format: false
+        format: YYYY-MM-DD
+      - name: tags
+        label: 标签
+        widget: list
+        required: false
+        default: []
+        hint: 2–4 个为宜，第一枚会用作主要话题
+      - name: cover
+        label: 封面图
+        widget: image
+        required: false
+        hint: 可选。建议 1600×900，放在 public/images 下
+      - name: featured
+        label: 首页精选
+        widget: boolean
+        default: false
+        required: false
+      - name: draft
+        label: 草稿
+        widget: boolean
+        default: false
+        required: false
+        hint: 开启后生产构建会跳过这篇文章
+      - name: body
+        label: 正文
+        widget: markdown
+
+  # ---------------------------------------------------------------------------
+  # 站点信息：页脚文案、联系方式、社交链接。
+  # 只维护一个 JSON 文件，字段与 src/data/settings.json 一一对应；
+  # 保存后同样以提交方式写入仓库，由构建读取。
+  # ---------------------------------------------------------------------------
+  - name: settings
+    label: 站点信息
+    files:
+      - name: general
+        label: 基本信息与联系方式
+        file: src/data/settings.json
+        fields:
+          - name: site
+            label: 站点
+            widget: object
+            fields:
+              - name: name
+                label: 站名（中文）
+                widget: string
+              - name: nameEn
+                label: 站名（英文）
+                widget: string
+              - name: title
+                label: 浏览器标题
+                widget: string
+                hint: 显示在标签页与搜索结果里
+              - name: description
+                label: 站点简介
+                widget: text
+                hint: 用于 SEO 与页脚品牌区
+
+          - name: author
+            label: 作者
+            widget: object
+            fields:
+              - name: name
+                label: 名字
+                widget: string
+              - name: role
+                label: 身份
+                widget: string
+              - name: location
+                label: 所在地
+                widget: string
+
+          - name: contact
+            label: 联系方式
+            widget: object
+            fields:
+              - name: email
+                label: 邮箱
+                widget: string
+                hint: 用于联系页与页脚；留空会隐藏页脚邮箱项
+              - name: phone
+                label: 电话
+                widget: string
+                required: false
+                hint: 可留空。填写后出现在联系页，点击可拨号
+              - name: wechat
+                label: 微信号
+                widget: string
+                required: false
+                hint: 可留空。填写后出现在联系页，仅展示不可点击
+              - name: availability
+                label: 合作状态文案
+                widget: string
+                required: false
+                hint: 联系页的绿色圆点提示；留空则整条隐藏
+              - name: formNote
+                label: 表单说明
+                widget: string
+                required: false
+                hint: 未接表单服务时，留言框下方的说明文字
+
+          - name: footer
+            label: 页脚
+            widget: object
+            fields:
+              - name: contactHeading
+                label: 联系栏标题
+                widget: string
+                hint: 例如「保持联系」
+              - name: contactLabel
+                label: 联系按钮文案
+                widget: string
+                hint: 页脚联系栏按钮上的文字，例如「写信给我」
+              - name: contactHref
+                label: 联系按钮链接
+                widget: string
+                hint: '站内写 /contact；也可直接写 mailto:邮箱'
+              - name: note
+                label: 版权行右侧说明
+                widget: string
+                required: false
+                hint: 例如授权协议与构建方式
+              - name: copyright
+                label: 版权行左侧文案
+                widget: string
+                required: false
+                hint: 留空则自动生成「© 起始年–当前年 作者」
+
+          - name: social
+            label: 社交链接
+            widget: list
+            fields:
+              - name: label
+                label: 名称
+                widget: string
+              - name: href
+                label: 链接
+                widget: string
+                hint: '站内写 /rss.xml；站外写完整 https 地址'
+              - name: handle
+                label: 账号或说明
+                widget: string
+                required: false
+                hint: 联系页显示的账号名

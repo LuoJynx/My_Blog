@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostRow from '../../components/PostRow.astro';
+import { collectTags, getPosts } from '../../utils/posts';
+
+const posts = await getPosts();
+const tags = collectTags(posts);
+---
+
+<BaseLayout
+  title={`所有文章 · ${posts.length} 篇`}
+  description="按时间倒序排列的全部文章，可按标签筛选。"
+>
+  <div class="container">
+    <header class="page-head">
+      <h1 class="page-title">所有文章</h1>
+      <p class="page-lede">
+        共 {posts.length} 篇，按时间倒序。没有分类层级，只有标签——它们更像是话题的集合，而不是归档的抽屉。
+      </p>
+    </header>
+
+    <div class="filter-bar">
+      <div class="chip-list" id="filters" role="group" aria-label="按标签筛选">
+        <button class="chip" type="button" data-tag="all" data-active="true" aria-pressed="true">
+          全部
+          <span class="filter-count">{posts.length}</span>
+        </button>
+        {
+          tags.map((tag) => (
+            <button class="chip" type="button" data-tag={tag.name} data-active="false" aria-pressed="false">
+              {tag.name}
+              <span class="filter-count">{tag.count}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="stat-text" id="result-count" aria-live="polite">显示 {posts.length} 篇</p>
+    </div>
+
+    <div class="post-list" id="post-list">
+      {
+        posts.map((post) => (
+          <div class="post-item" data-tags={post.data.tags.join('|')}>
+            <PostRow post={post} />
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="empty-state" id="empty-state" hidden>
+      这个标签下还没有文章。<a href="/posts" id="empty-reset">查看全部文章</a>
+    </p>
+
+    <div class="archive-foot">
+      <span class="stat-text">按时间倒序 · 共 {posts.length} 篇</span>
+      <a class="btn btn--quiet" href="/tags">浏览标签 →</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 22px;
+    margin-bottom: 6px;
+    border-bottom: 0.5px solid var(--separator);
+  }
+
+  .filter-bar .chip {
+    height: 32px;
+    cursor: pointer;
+  }
+
+  .filter-count {
+    margin-left: 2px;
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip[data-active='true'] .filter-count {
+    color: rgba(255, 255, 255, 0.62);
+  }
+
+  .post-list {
+    min-height: 120px;
+  }
+
+  .post-item[hidden] {
+    display: none;
+  }
+
+  /* 包装层接管分隔线，作者行只负责排版 */
+  .post-item .post-row {
+    border-top: 0;
+  }
+
+  .post-item {
+    border-top: 0.5px solid var(--separator);
+  }
+
+  .post-item:last-child {
+    border-bottom: 0.5px solid var(--separator);
+  }
+
+  .post-item :global(.post-row) {
+    border-top: 0;
+    border-bottom: 0;
+  }
+
+  .empty-state {
+    padding: 56px 0;
+    text-align: center;
+    font-size: var(--type-subhead);
+    color: var(--text-tertiary);
+  }
+
+  .archive-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 32px;
+  }
+</style>
+
+<script>
+  const filters = document.getElementById('filters');
+  const list = document.getElementById('post-list');
+  const count = document.getElementById('result-count');
+  const empty = document.getElementById('empty-state');
+
+  if (filters && list && count) {
+    const buttons = Array.from(filters.querySelectorAll<HTMLButtonElement>('button[data-tag]'));
+    const items = Array.from(list.querySelectorAll<HTMLElement>('.post-item'));
+
+    const apply = (tag: string, push = true) => {
+      let shown = 0;
+
+      items.forEach((item) => {
+        const tags = (item.dataset.tags ?? '').split('|').filter(Boolean);
+        const match = tag === 'all' || tags.includes(tag);
+        item.hidden = !match;
+        if (match) shown += 1;
+      });
+
+      buttons.forEach((button) => {
+        const active = button.dataset.tag === tag;
+        button.dataset.active = String(active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+
+      count.textContent = `显示 ${shown} 篇`;
+      if (empty) empty.hidden = shown > 0;
+
+      if (push) {
+        const url = new URL(window.location.href);
+        if (tag === 'all') url.searchParams.delete('tag');
+        else url.searchParams.set('tag', tag);
+        history.replaceState({}, '', url);
+      }
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => apply(button.dataset.tag ?? 'all'));
+    });
+
+    const initial = new URLSearchParams(window.location.search).get('tag');
+    if (initial && buttons.some((button) => button.dataset.tag === initial)) {
+      apply(initial, false);
+    }
+
+    document.getElementById('empty-reset')?.addEventListener('click', (event) => {
+      event.preventDefault();
+      apply('all');
+    });
+  }
+</script>

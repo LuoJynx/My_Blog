@@ -1,0 +1,146 @@
+---
+import { SITE } from '../consts';
+
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+---
+
+<div class="engagement" data-slug={slug} data-endpoint={SITE.statsEndpoint}>
+  <button class="like-btn" id="like-btn" type="button" data-liked="false" aria-pressed="false">
+    <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M10 16.2S3.2 12.4 3.2 7.9A3.7 3.7 0 0 1 10 5.7a3.7 3.7 0 0 1 6.8 2.2c0 4.5-6.8 8.3-6.8 8.3Z"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+      />
+    </svg>
+    <span id="like-count">0</span>
+  </button>
+  <span class="stat-text" id="view-count">—</span>
+</div>
+
+<script>
+  type Stats = { likes: number; views: number };
+
+  const root = document.querySelector<HTMLElement>('.engagement');
+  const likeBtn = document.getElementById('like-btn');
+  const likeCount = document.getElementById('like-count');
+  const viewCount = document.getElementById('view-count');
+
+  if (root && likeBtn && likeCount && viewCount) {
+    const slug = root.dataset.slug ?? 'unknown';
+    const endpoint = root.dataset.endpoint ?? '';
+    const storageKey = `marginalia:stats:${slug}`;
+    const likedKey = `marginalia:liked:${slug}`;
+    const viewKey = `marginalia:viewed:${slug}`;
+
+    const readLocal = (): Stats => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+        return { likes: Number(raw.likes) || 0, views: Number(raw.views) || 0 };
+      } catch {
+        return { likes: 0, views: 0 };
+      }
+    };
+
+    const writeLocal = (stats: Stats) => {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(stats));
+      } catch {
+        /* 隐私模式或配额不足时忽略 */
+      }
+    };
+
+    const format = (value: number) => new Intl.NumberFormat('zh-CN').format(value);
+
+    const paint = (stats: Stats) => {
+      likeCount.textContent = format(stats.likes);
+      viewCount.textContent = `${format(Math.max(stats.views, 1))} 次阅读`;
+      const liked = (() => {
+        try {
+          return localStorage.getItem(likedKey) === '1';
+        } catch {
+          return false;
+        }
+      })();
+      likeBtn.dataset.liked = String(liked);
+      likeBtn.setAttribute('aria-pressed', String(liked));
+    };
+
+    const load = async (): Promise<Stats> => {
+      if (endpoint) {
+        try {
+          const res = await fetch(`${endpoint}?slug=${encodeURIComponent(slug)}`);
+          if (res.ok) return (await res.json()) as Stats;
+        } catch {
+          /* 回退本地计数 */
+        }
+      }
+      return readLocal();
+    };
+
+    const bump = async (kind: keyof Stats, delta = 1): Promise<Stats> => {
+      if (endpoint) {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug, kind, delta }),
+          });
+          if (res.ok) return (await res.json()) as Stats;
+        } catch {
+          /* 回退本地计数 */
+        }
+      }
+      const stats = readLocal();
+      stats[kind] = Math.max(0, stats[kind] + delta);
+      writeLocal(stats);
+      return stats;
+    };
+
+    const sessionFlag = (key: string): boolean => {
+      try {
+        return sessionStorage.getItem(key) === '1';
+      } catch {
+        return false;
+      }
+    };
+
+    const setSessionFlag = (key: string) => {
+      try {
+        sessionStorage.setItem(key, '1');
+      } catch {
+        /* ignore */
+      }
+    };
+
+    (async () => {
+      const stats = await load();
+      const alreadyCounted = sessionFlag(viewKey);
+      const next = alreadyCounted ? stats : await bump('views');
+      if (!alreadyCounted) setSessionFlag(viewKey);
+      paint(next);
+    })();
+
+    likeBtn.addEventListener('click', async () => {
+      const liked = likeBtn.dataset.liked === 'true';
+      const next = await bump('likes', liked ? -1 : 1);
+
+      try {
+        if (liked) localStorage.removeItem(likedKey);
+        else localStorage.setItem(likedKey, '1');
+      } catch {
+        /* ignore */
+      }
+
+      paint(next);
+      if (!liked) {
+        likeBtn.dataset.liked = 'true';
+        likeBtn.setAttribute('aria-pressed', 'true');
+      }
+    });
+  }
+</script>

@@ -1,0 +1,161 @@
+---
+/** 搜索面板：索引在构建期生成，客户端只做一次内存过滤。 */
+---
+
+<div
+  class="search-dialog"
+  id="search-dialog"
+  data-open="false"
+  role="dialog"
+  aria-modal="true"
+  aria-label="搜索文章"
+>
+  <div class="search-panel">
+    <input
+      class="search-panel__input"
+      id="search-input"
+      type="search"
+      placeholder="搜索标题、摘要或标签…"
+      autocomplete="off"
+      spellcheck="false"
+      aria-controls="search-results"
+      aria-label="搜索关键词"
+    />
+    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果">
+      <p class="search-empty">输入关键词开始搜索，按 Esc 关闭。</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  type SearchItem = {
+    title: string;
+    description: string;
+    tags: string[];
+    slug: string;
+    date: string;
+  };
+
+  const dialog = document.getElementById('search-dialog');
+  const input = document.getElementById('search-input') as HTMLInputElement | null;
+  const results = document.getElementById('search-results');
+  let index: SearchItem[] | null = null;
+  let activeIndex = 0;
+  let visible: SearchItem[] = [];
+
+  const loadIndex = async () => {
+    if (index) return index;
+    try {
+      const response = await fetch('/search.json');
+      index = (await response.json()) as SearchItem[];
+    } catch {
+      index = [];
+    }
+    return index;
+  };
+
+  const open = async () => {
+    if (!dialog) return;
+    dialog.dataset.open = 'true';
+    document.body.style.overflow = 'hidden';
+    await loadIndex();
+    render('');
+    requestAnimationFrame(() => input?.focus());
+  };
+
+  const close = () => {
+    if (!dialog) return;
+    dialog.dataset.open = 'false';
+    document.body.style.overflow = '';
+  };
+
+  const render = (query: string) => {
+    if (!results || !index) return;
+    const q = query.trim().toLowerCase();
+
+    visible = !q
+      ? index.slice(0, 6)
+      : index.filter((item) => {
+          const haystack = `${item.title} ${item.description} ${item.tags.join(' ')}`.toLowerCase();
+          return haystack.includes(q);
+        });
+
+    activeIndex = 0;
+
+    if (!visible.length) {
+      results.innerHTML = `<p class="search-empty">没有匹配的文章，换个词试试。</p>`;
+      return;
+    }
+
+    results.innerHTML = visible
+      .map(
+        (item, i) => `
+        <a class="search-result" role="option" aria-selected="${i === 0}" data-active="${
+          i === 0
+        }" href="/posts/${item.slug}">
+          <div class="search-result__title">${escapeHtml(item.title)}</div>
+          <div class="search-result__meta">${escapeHtml(item.date)} · ${escapeHtml(
+            item.tags.join(' / ') || '未分类'
+          )}</div>
+        </a>`
+      )
+      .join('');
+  };
+
+  const escapeHtml = (value: string) =>
+    value.replace(/[&<>"']/g, (char) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] as string)
+    );
+
+  const move = (delta: number) => {
+    if (!visible.length) return;
+    const items = results?.querySelectorAll<HTMLAnchorElement>('.search-result');
+    if (!items?.length) return;
+    items[activeIndex]?.setAttribute('data-active', 'false');
+    activeIndex = (activeIndex + delta + items.length) % items.length;
+    items[activeIndex]?.setAttribute('data-active', 'true');
+    items[activeIndex]?.scrollIntoView({ block: 'nearest' });
+  };
+
+  document.querySelectorAll('[data-search-open]').forEach((trigger) => {
+    trigger.addEventListener('click', open);
+  });
+
+  input?.addEventListener('input', () => render(input.value));
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) close();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const isOpen = dialog?.dataset.open === 'true';
+
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      isOpen ? close() : open();
+      return;
+    }
+
+    if (!isOpen && event.key === '/' && !/input|textarea/i.test((event.target as HTMLElement).tagName)) {
+      event.preventDefault();
+      open();
+      return;
+    }
+
+    if (!isOpen) return;
+
+    if (event.key === 'Escape') close();
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      move(1);
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      move(-1);
+    }
+    if (event.key === 'Enter') {
+      const items = results?.querySelectorAll<HTMLAnchorElement>('.search-result');
+      items?.[activeIndex]?.click();
+    }
+  });
+</script>

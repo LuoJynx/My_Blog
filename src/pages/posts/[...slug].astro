@@ -1,0 +1,173 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import ReadingProgress from '../../components/ReadingProgress.astro';
+import Engagement from '../../components/Engagement.astro';
+import Comments from '../../components/Comments.astro';
+import { SITE } from '../../consts';
+import {
+  formatDate,
+  getAdjacent,
+  getPosts,
+  isoDate,
+  readingTime,
+  slugOf,
+  wordCount,
+} from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: slugOf(post) },
+    props: { post, posts },
+  }));
+}
+
+const { post, posts } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, date, updated, tags } = post.data;
+const slug = slugOf(post);
+const minutes = readingTime(post.body);
+const words = wordCount(post.body);
+const { prev, next } = await getAdjacent(posts, slug);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: date.toISOString(),
+  dateModified: (updated ?? date).toISOString(),
+  author: { '@type': 'Person', name: SITE.author, url: SITE.url },
+  publisher: { '@type': 'Organization', name: SITE.name },
+  mainEntityOfPage: `${SITE.url}/posts/${slug}`,
+  keywords: tags.join(', '),
+  wordCount: words,
+};
+---
+
+<BaseLayout title={`${title} · ${SITE.name}`} description={description} jsonLd={jsonLd}>
+  <ReadingProgress />
+
+  <div class="container">
+    <article class="article-shell">
+      <header class="article-head">
+        <a class="back-link" href="/posts">← 所有文章</a>
+
+        <div class="article-head__meta" style="margin-top:20px">
+          <time datetime={isoDate(date)}>{formatDate(date)}</time>
+          <span class="dot" aria-hidden="true"></span>
+          <span>{minutes} 分钟阅读</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span>{words.toLocaleString('zh-CN')} 字</span>
+          {
+            updated && (
+              <>
+                <span class="dot" aria-hidden="true"></span>
+                <span>更新于 {formatDate(updated)}</span>
+              </>
+            )
+          }
+        </div>
+
+        <h1 class="article-title">{title}</h1>
+        <p class="article-desc">{description}</p>
+      </header>
+
+      <div class="article-layout">
+        <div class="article-body">
+          <div class="prose">
+            <Content />
+          </div>
+
+          <div class="article-foot">
+            <div class="chip-list">
+              {tags.map((tag) => <a class="chip" href={`/tags/${encodeURIComponent(tag)}`}>{tag}</a>)}
+            </div>
+            <Engagement slug={slug} />
+          </div>
+
+          {
+            (prev || next) && (
+              <nav class="prevnext" aria-label="相邻文章">
+                {prev ? (
+                  <a class="prevnext__item" href={`/posts/${slugOf(prev)}`}>
+                    <span class="prevnext__label">← 上一篇</span>
+                    <span class="prevnext__title">{prev.data.title}</span>
+                  </a>
+                ) : (
+                  <span />
+                )}
+                {next ? (
+                  <a class="prevnext__item prevnext__item--next" href={`/posts/${slugOf(next)}`}>
+                    <span class="prevnext__label">下一篇 →</span>
+                    <span class="prevnext__title">{next.data.title}</span>
+                  </a>
+                ) : (
+                  <span />
+                )}
+              </nav>
+            )
+          }
+
+          <Comments />
+        </div>
+
+        <TableOfContents headings={headings} />
+      </div>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .article-shell {
+    max-width: 964px;
+    margin-inline: auto;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--type-subhead);
+    color: var(--text-tertiary);
+    transition: color var(--dur-fast) var(--ease-standard);
+  }
+
+  .back-link:hover {
+    color: var(--text);
+  }
+
+  .prevnext__label {
+    display: block;
+    font-size: var(--type-caption);
+    letter-spacing: 0.04em;
+    color: var(--text-tertiary);
+  }
+</style>
+
+<script>
+  // 代码块复制：只在有代码块时注入按钮
+  document.querySelectorAll<HTMLElement>('.prose pre').forEach((pre) => {
+    if (!pre.querySelector('code')) return;
+
+    const button = document.createElement('button');
+    button.className = 'copy-code';
+    button.type = 'button';
+    button.textContent = '复制';
+
+    button.addEventListener('click', async () => {
+      const code = pre.querySelector('code')?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(code);
+        button.textContent = '已复制';
+        window.setTimeout(() => (button.textContent = '复制'), 1600);
+      } catch {
+        button.textContent = '复制失败';
+        window.setTimeout(() => (button.textContent = '复制'), 1600);
+      }
+    });
+
+    pre.appendChild(button);
+  });
+</script>

@@ -19,9 +19,9 @@ backend:
 media_folder: public/images
 public_folder: /images
 
-site_url: https://marginalia-jin.netlify.app
-display_url: https://marginalia-jin.netlify.app
-logo_url: https://marginalia-jin.netlify.app/favicon.svg
+site_url: https://my-blog-dz2p.netlify.app
+display_url: https://my-blog-dz2p.netlify.app
+logo_url: https://my-blog-dz2p.netlify.app/favicon.svg
 
 # 草稿 / 审核 / 发布三态，适合先写后发
 publish_mode: editorial_workflow

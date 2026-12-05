@@ -8,3 +8,4 @@ dist/
 Thumbs.db
 *.log
 .workbuddy/
+push-to-github.bat

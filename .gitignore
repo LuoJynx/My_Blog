@@ -8,3 +8,4 @@ dist/
 Thumbs.db
 *.log
 .cache/
+push-to-github.bat

@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://marginalia-jin.netlify.app/sitemap-index.xml
+Sitemap: https://my-blog-dz2p.netlify.app/sitemap-index.xml

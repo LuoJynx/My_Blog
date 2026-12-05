@@ -48,7 +48,7 @@ const copyright =
         <span class="footer-bottom__sep" aria-hidden="true">·</span>
         <RuntimeCounter />
       </span>
-      <span>{SITE.footer.note}</span>
+      {SITE.footer.note && <span>{SITE.footer.note}</span>}
     </div>
   </div>
 </footer>

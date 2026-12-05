@@ -23,7 +23,7 @@
     "contactHeading": "联系",
     "contactLabel": "写信给我",
     "contactHref": "/contact",
-    "note": "文字以 CC BY-NC 4.0 授权 · 由 Astro 构建",
+    "note": "",
     "copyright": ""
   },
   "social": [

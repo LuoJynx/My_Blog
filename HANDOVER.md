@@ -1,0 +1,384 @@
+# 边际 Marginalia · 项目交接说明
+
+> 生成时间：2026-12-06 00:35（GMT+8）
+> 当前提交：`ac5c589 chore: 移除页脚授权与构建说明`
+> 用途：在另一个环境（如 本地环境）继续开发时，先读这一份即可掌握全貌。
+
+---
+
+## 1. 项目概览
+
+| 项 | 内容 |
+| --- | --- |
+| 名称 | 边际 · Marginalia（个人博客） |
+| 目标 | 一个长期运营、可在线阅读与写作的个人站点：设计克制、内容以 Markdown 为唯一真源、零后端零月费 |
+| 作者 | Jin（高中生，广东） |
+| 线上地址 | https://my-blog-z1e9.netlify.app |
+| 仓库 | https://github.com/LuoJynx/My_Blog（**private**，默认分支 `main`） |
+| 当前状态 | 已上线可用；**文章为 0 篇**（示例内容已按要求清空）；后台登录已验证通过 |
+| 构建产物 | 7 个页面（无文章时），有文章时自动增加文章页与标签页 |
+
+设计基准：`apple-design-skill`（HIG）。Web 应用只采用其 principles 与 foundations（accessibility / color / typography / layout / writing），Apple 平台约定（tab bar、toolbar、sheet、safe area、SF Symbols）显式豁免。
+
+---
+
+## 2. 技术栈与依赖
+
+```json
+"dependencies": {
+  "@astrojs/rss": "^4.0.12",
+  "@astrojs/sitemap": "^3.6.0",
+  "astro": "^5.14.1"
+},
+"devDependencies": {
+  "@astrojs/check": "^0.9.4",
+  "typescript": "^5.8.3"
+}
+```
+
+- 无前端框架、无 CSS 框架、无运行时依赖；JS 仅少量原生模块脚本。
+- 代码高亮用 Astro 内置 Shiki，双主题（`github-light` / `github-dark-dimmed`）。
+- 内容后台为 Sveltia CMS（运行时从 unpkg 加载，不在依赖里）。
+- Node 18+（开发使用 Node 22）。
+
+### 常用命令
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm install` | 安装依赖 |
+| `npm run dev` | 开发服务器，http://localhost:4321 |
+| `npm run build` | 构建到 `dist/` |
+| `npm run preview` | 预览构建产物 |
+| `npm run check` | 类型与模板检查 |
+| `npm run write` | 本机写作台，http://localhost:4400 |
+
+---
+
+## 3. 目录结构与文件职责
+
+```
+Blog/
+├── astro.config.mjs          # site 域名、sitemap、Shiki 双主题、构建格式
+├── netlify.toml              # 构建命令/发布目录/缓存头/NODE_VERSION
+├── package.json
+├── README.md                 # 面向使用者的说明（安装、写作、部署、后台）
+├── HANDOVER.md               # 本文件
+├── push-to-github.bat        # 本机一键推送（未入库，见 .gitignore）
+├── public/
+│   ├── admin/config.yml      # 后台字段定义（posts + settings 两个集合）
+│   ├── favicon.svg
+│   ├── images/.gitkeep       # 后台上传图片的落点
+│   └── robots.txt            # sitemap 地址指向线上域名
+├── scripts/
+│   ├── write-server.mjs      # 本机写作台服务（零依赖，仅 127.0.0.1:4400）
+│   └── writer/               # 写作台前端（index.html / style.css / app.js）
+└── src/
+    ├── consts.ts             # 站点常量：导入 settings.json，另含导航、Giscus、端点
+    ├── content.config.ts     # 内容集合 Zod schema（文章字段校验）
+    ├── data/settings.json    # ★ 对外信息的唯一真源（后台「站点信息」编辑此文件）
+    ├── content/posts/        # Markdown 文章目录（当前为空）
+    ├── layouts/BaseLayout.astro      # HTML 骨架、主题初始化、进场脚本、SEO
+    ├── components/
+    │   ├── Header.astro            # 吸顶导航、滚动状态、移动菜单、主题按钮挂载
+    │   ├── Footer.astro            # 三栏页脚、联系按钮、版权与运行时长
+    │   ├── ThemeToggle.astro       # 昼夜切换（天空/太阳/月亮/星星场景）
+    │   ├── PostRow.astro           # 文章行（日期/标题/摘要/标签/箭头）
+    │   ├── TableOfContents.astro   # 文章目录（滚动高亮）
+    │   ├── ReadingProgress.astro   # 顶部阅读进度条
+    │   ├── Engagement.astro        # 点赞与阅读量（localStorage 或远端端点）
+    │   ├── Comments.astro          # Giscus 评论（未配置时显示引导）
+    │   ├── SearchDialog.astro      # 搜索浮层（读取 /search.json）
+    │   └── RuntimeCounter.astro    # 运行时长（服务器时间校准，精确到秒）
+    ├── pages/
+    │   ├── index.astro             # 首页：Hero / 精选 / 最新 / 话题 / 订阅
+    │   ├── posts/index.astro       # 文章列表 + 标签筛选（客户端）
+    │   ├── posts/[...slug].astro   # 文章详情（TOC/上下篇/点赞/评论）
+    │   ├── tags/index.astro        # 标签索引
+    │   ├── tags/[tag].astro        # 单标签列表
+    │   ├── about.astro             # 关于
+    │   ├── contact.astro           # 联系（渠道由 settings 驱动 + 留言表单）
+    │   ├── admin/index.astro       # 后台入口（真路由，非 public 静态文件）
+    │   ├── 404.astro
+    │   ├── rss.xml.ts              # RSS
+    │   └── search.json.ts          # 搜索索引
+    ├── styles/global.css           # ★ 全套设计令牌与组件样式（唯一 CSS 文件）
+    └── utils/posts.ts              # 文章读取、slug、日期、阅读时长、标签汇总
+```
+
+---
+
+## 4. 设计系统（与 HIG 的对应关系）
+
+全部令牌集中在 `src/styles/global.css` 顶部 `:root`，组件不写字面值。
+
+### 4.1 字阶与字距
+
+| 语义 | 字号 | 字距 | 依据 |
+| --- | --- | --- | --- |
+| Large Title | 34px | +0.012em | `typography.md › Specifications / Tracking values` |
+| Title 1 | 28px | +0.014em | 同上 |
+| Title 2 | 22px | −0.012em | 同上 |
+| Title 3 | 20px | −0.023em | 同上 |
+| Headline / Body | 17px | −0.026em | 同上 |
+| Callout | 16px | −0.020em | 同上 |
+| Subhead | 15px | −0.016em | 同上 |
+| Footnote | 13px | −0.006em | 同上 |
+| Caption | 12px | 0 | 同上 |
+
+正文行高 1.7（长段落用 loose leading）；标题 1.2。
+
+### 4.2 颜色（实测对比度）
+
+| 语义 | 浅色 | 深色 | 对比度 |
+| --- | --- | --- | --- |
+| 正文 | `#1c1c1e` | `#f5f5f7` | 16.46 : 1 / 19.29 : 1 |
+| 次级 | `#48484a` | `#a1a1a6` | 8.83 : 1 / 8.16 : 1 |
+| 三级 | `#636366` | `#8e8e93` | 5.79 : 1 / 6.44 : 1 |
+| 强调（填充） | `#007AFF` systemBlue | `#0A84FF` | — |
+| 链接文字 | `#0066CC` | `#0A84FF` | 5.57 : 1 / 5.76 : 1 |
+
+已知取舍：白字压 systemBlue 为 4.02:1，低于小字 4.5:1；按 `accessibility.md` 允许条款，默认保留平台色，`prefers-contrast: more` 下切换为 `#0066CC`（5.57:1）。
+
+### 4.3 控件与材质
+
+- 指针设备控件 ≥ 32×32；触屏 44×44，间距 12（`accessibility.md › Mobility`）。
+- chip 视觉 28–32px，触屏用 `::after` 把热区扩到 44。
+- 材质仅用于吸顶导航与浮层（`saturate(180%) blur(20px)`），内容层禁止使用。
+- `prefers-reduced-transparency` 下材质变实色。
+
+### 4.4 动效分层
+
+| 层 | 实现 | 参数 |
+| --- | --- | --- |
+| 页面切换 | 跨文档 View Transition（`@view-transition { navigation: auto }`） | 旧页 160ms 淡出上移 4px；新页 240ms 淡入下移 6px |
+| 文章标题 | 共享元素 `view-transition-name: post-<slug>` | 240ms，从列表行移动到详情标题 |
+| 首次进场 | `.entrance` + IntersectionObserver | 0.6s / 24px / 每项递进 60ms，仅会话首次加载 |
+| 导航滚动 | `.is-scrolled` | 160ms 出现分隔线与轻投影 |
+| 卡片悬浮 | 标签卡 / 精选卡 / 上下篇 | 上浮 2px + 阴影，160ms |
+| 移动菜单 | `.sheet` + 链接递进 | 280ms，−12px + scale .98 |
+
+`prefers-reduced-motion: reduce` 下全部关闭。
+
+### 4.5 文案规则
+
+- 动作标签用动词短语（"阅读文章""写信给我""查看全部"），不用装饰性措辞。
+- 错误信息说明如何修复，不使用道歉或感叹。
+- 空状态给出下一步入口（指向后台）。
+- 中英混排时只用中文句子式小标，不使用全大写 + 宽字距。
+
+---
+
+## 5. 功能实现
+
+### 5.1 内容管线
+
+```
+后台编辑 / 本机写作台 / 手改 Markdown
+      ↓
+src/content/posts/*.md  与  src/data/settings.json
+      ↓  git commit → push
+Netlify 拉取 → npm run build → dist/
+      ↓
+静态站点更新（1–3 分钟）
+```
+
+### 5.2 文章 frontmatter
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `title` | 是 | 标题 |
+| `slug` | 否 | 决定 URL；省略则用文件名 |
+| `description` | 是 | 摘要 |
+| `date` | 是 | `YYYY-MM-DD` |
+| `updated` | 否 | 更新时间 |
+| `tags` | 否 | 数组 |
+| `cover` | 否 | 封面图路径 |
+| `featured` | 否 | 首页精选（取第一篇） |
+| `draft` | 否 | 生产构建跳过 |
+
+Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲染 `undefined`。
+
+### 5.3 内容后台
+
+- 入口：`/admin`（`src/pages/admin/index.astro` 真路由，开发与生产行为一致）。
+- 引擎：Sveltia CMS，GitHub 后端，直接向仓库提交。
+- 两个集合（`public/admin/config.yml`）：
+  - `posts`：文章，字段与 frontmatter 一一对应，`publish_mode: editorial_workflow`。
+  - `settings`：单文件 `src/data/settings.json`，字段见第 6 节。
+- 鉴权：GitHub OAuth App「边际博客后台」，回调固定 `https://api.netlify.com/auth/done`，在 Netlify Site configuration → Access & security → OAuth 安装 GitHub provider。
+- 未填 `repo` 时页面显示配置引导，而不是无法登录的界面。
+
+### 5.4 本机写作台
+
+`npm run write` → http://localhost:4400
+
+- 左侧文章列表、中间元数据表单、右侧 Markdown 实时预览，`Cmd/Ctrl+S` 保存。
+- 直接写 `src/content/posts/*.md`，与在线后台共用同一套 frontmatter。
+- 仅监听 127.0.0.1，无鉴权，**不可部署到公网**。
+
+### 5.5 页面功能
+
+| 功能 | 位置 | 说明 |
+| --- | --- | --- |
+| 首页 | `index.astro` | Hero、精选（深色引文面板为全站唯一高对比块）、最新文章、话题、订阅 CTA |
+| 列表筛选 | `posts/index.astro` | 客户端按标签过滤，URL `?tag=` 可分享；空态引导后台 |
+| 文章详情 | `posts/[...slug].astro` | TOC 滚动高亮、阅读进度、上下篇、点赞、Giscus |
+| 标签 | `tags/*` | 索引与单标签页 |
+| 搜索 | `SearchDialog.astro` | 构建期 `search.json`，`⌘K`/点击打开，Esc 关闭 |
+| 主题 | `ThemeToggle.astro` | 场景化昼夜按钮，默认跟随系统，手动选择写 `localStorage['marginalia-theme']` |
+| 运行时长 | `RuntimeCounter.astro` | 见 5.6 |
+| 评论 | `Comments.astro` | 未配置 Giscus 时显示配置引导 |
+| 计数 | `Engagement.astro` | 默认 localStorage；填 `statsEndpoint` 切云端 |
+
+### 5.6 运行时长与时间校准
+
+- 起点：`settings.json` → `site.launchedAt`（当前 `2026-12-05T21:00:00+08:00`）。
+- 显示：页脚 `已运行 N 天 HH:MM:SS`，每秒跳变，对齐整秒。
+- 校准：默认 `HEAD /` 读响应头 `Date`（Netlify 边缘节点 NTP 同步），取该秒中点修正本机时钟；失败则回退本地时钟。
+- **腾讯云（ntp.tencent.com）与国家授时中心（ntsc.ac.cn）只有 NTP/UDP 123，浏览器不可达，也无公开 CORS 接口**。如需指定来源，在 `site.timeSourceUrl` 填一个支持 HEAD 的地址。
+
+---
+
+## 6. 关键配置
+
+### 6.1 `src/data/settings.json`（后台可编辑，唯一真源）
+
+| 字段 | 界面位置 | 当前值 |
+| --- | --- | --- |
+| `site.name` / `site.nameEn` | 页头、页脚、标题后缀 | 边际 / Marginalia |
+| `site.title` | 浏览器标题、SEO | 边际 · 博客 |
+| `site.description` | SEO、页脚简介 | 一个高中生的小窝。 |
+| `site.launchedAt` | 页脚运行时长起点 | 2026-12-05T21:00:00+08:00 |
+| `site.timeSourceUrl` | 时间校准接口 | 空（用本站 Date 头） |
+| `author.*` | 首页问候、关于页、版权 | Jin / 高中生 / 广东，中国 |
+| `contact.email` | 联系页大号邮箱、页脚 | luojynx@outlook.com |
+| `contact.phone` / `contact.wechat` | 联系页渠道 | 空（不显示） |
+| `contact.availability` | 联系页圆点提示 | 有闲话可以发邮箱找我呢 |
+| `contact.formNote` | 留言框下方说明 | 静态站点没有后端… |
+| `footer.contactHeading` | 页脚第三栏标题 | 联系 |
+| `footer.contactLabel` / `contactHref` | 页脚联系按钮 | 写信给我 → /contact |
+| `footer.note` | 版权行右侧 | 空（已按要求删除） |
+| `footer.copyright` | 版权行左侧 | 空（自动生成 © 2024–当前年 作者） |
+| `social[]` | 页脚、联系页、移动菜单 | 仅 GitHub |
+
+### 6.2 `src/consts.ts`（技术配置，不在后台）
+
+- `url`：兜底域名，**实际以 `astro.config.mjs` 的 `site` 为准**（`Astro.site ?? SITE.url`）。
+- `nav`：五项导航。
+- `giscus`：`repo / repoId / category / categoryId`，当前为空。
+- `statsEndpoint`：点赞与阅读量端点，当前为空。
+- `formEndpoint`：联系表单端点，当前为空。
+
+### 6.3 其他
+
+| 文件 | 关键内容 |
+| --- | --- |
+| `astro.config.mjs` | `site: https://my-blog-z1e9.netlify.app`；`trailingSlash: 'ignore'`；`build.format: 'directory'`；sitemap 过滤 `/admin` |
+| `netlify.toml` | `npm run build` → `dist`；Node 22；`/_astro/*` 长缓存；HTML 不缓存；`/admin/*` 加 noindex |
+| `public/admin/config.yml` | 两个集合；**YAML 只能用 `#` 注释**；含冒号的 hint 必须加引号 |
+| `public/robots.txt` | sitemap 指向线上域名 |
+
+---
+
+## 7. 已遇到的问题与解决
+
+| # | 问题 | 根因 | 解决 |
+| --- | --- | --- | --- |
+| 1 | 后台 `/admin` 在开发环境 404 | `public/` 静态文件不做目录索引，只有 `/admin/index.html` 可访问 | 改为 `src/pages/admin/index.astro` 真路由，删掉 `public/admin/index.html`；三种写法均 200 |
+| 2 | 后台配置完全不生效（白屏） | `config.yml` 里用了 `/** */` JS 块注释，YAML 解析直接失败 | 改为 `#` 注释 |
+| 3 | 后台配置第二次解析失败 | 流式映射里 `hint: ... mailto: 地址` 的冒号被当成键分隔 | 全部改为块格式，含冒号的 hint 加单引号；用 `yaml` 包校验 |
+| 4 | 用户终端 `git push` 连不上 127.0.0.1 代理 | 早前为沙箱排障写入仓库级 `http.proxy`，用户终端无法访问该代理 | `git config --local --unset http.proxy`；推送脚本清空 `HTTP(S)_PROXY` 并加 `-c http.proxy=` |
+| 5 | 用户 PowerShell 提示找不到 git | git 只在 编辑器 内置 PortableGit 中，未进 PATH | 提供绝对路径 `~\versions\5.12.3\resources\vendor\PortableGit\cmd\git.exe` 与 `push-to-github.bat` |
+| 6 | 线上 canonical / og:url 仍是 example.com | 域名有两个来源：`astro.config.site` 与 `SITE.url` | 统一为 `Astro.site ?? SITE.url`，三处（布局、首页、文章页 JSON-LD）同步 |
+| 7 | GitHub 连接器无法建仓库 | App 令牌缺 `administration` 权限，返回 403 `Resource not accessible by integration` | 由用户手动建仓库，连接器只做读取/校验 |
+| 8 | 首次接入时连接器工具全部报 `Unknown MCP connectionId` | 会话级 MCP 连接未建立，非授权问题 | 重启客户端后恢复 |
+| 9 | 入场动画若默认 `opacity:0`，脚本失败会导致正文不可见 | 隐藏依赖 JS | 改为 `.entrance` 渐进增强 + 1.6–1.8s 兜底；减少动效时不加该类 |
+| 10 | 同一标签页刷新看不到入场动画 | 设计为 `sessionStorage` 会话首个页面播放一次 | 属预期行为；测试请用新标签页或无痕窗口 |
+| 11 | 自动化截图/浏览器校验中途失效 | 环境内 Edge 静默退出，无法启动 | 改为构建产物静态校验 + 线上 CSS 抓取核对；观感由用户确认 |
+
+---
+
+## 8. 当前进度
+
+### 已完成
+
+- 设计系统落地：字阶、字距、对比度、控件尺寸、材质、动效、文案规则。
+- 全部页面：首页、列表、详情、标签、关于、联系、404、RSS、search.json、后台入口。
+- 内容管线：Markdown → 构建 → Netlify 自动部署；后台与本地写作台双通道。
+- 深浅色：默认跟随系统、手动覆盖、`prefers-contrast` / `prefers-reduced-transparency` / `prefers-reduced-motion` 均有响应。
+- 动效：页面转场、文章标题共享元素、首次进场、导航滚动、卡片悬浮、移动菜单。
+- 站点信息后台化：页脚文案、联系方式、社交链接、运行时长起点均可在线修改。
+- 运行时长：服务器时间校准，精确到秒。
+- 文章已清空，空状态与 RSS/搜索索引的空数据均正常。
+
+### 已验证
+
+- `astro check` 0 error；`astro build` 通过（无文章时 7 页）。
+- 线上 8 条路由均 200（首页 / 列表 / 关于 / 联系 / 标签 / 后台 / RSS / sitemap）；旧文章地址已随内容清空返回 404，属预期。
+- 后台 OAuth 登录成功；改站点信息后 1–3 分钟线上生效。
+- 响应式：1440 / 834 / 390 无横向溢出；200% 字号无裁切；页头在 861–1440 无重叠。
+- 主题：初始化、点击、刷新持久、清存储后跟随系统（dark→light→dark）全部通过。
+
+---
+
+## 9. 待办与下一步建议
+
+### P0（影响可用性）
+
+1. **写第一篇文章**：验证列表进场、文章标题共享转场、TOC、RSS、标签页是否全部正常。当前没有任何文章，这些路径尚未在真实内容下跑过。
+2. **站点改名**（可选但建议）：`my-blog-z1e9` 是 Netlify 随机名。改名后需同步三处域名：`astro.config.mjs` 的 `site`、`public/admin/config.yml` 的 `site_url`/`display_url`/`logo_url`、`public/robots.txt`。
+3. **删除弃用站点** `my-blog-dz2p.netlify.app`（仍开着密码保护，避免误分享）。
+
+### P1（内容与互动）
+
+4. **Giscus 评论**：在 giscus.app 取四个值填入 `src/consts.ts` 的 `giscus`。
+5. **点赞/阅读量**：填 `statsEndpoint`（Supabase 等免费层）；不填则仅本地计数。
+6. **联系表单**：填 `formEndpoint`（Formspree 等）；不填则走 mailto 草稿。
+
+### P2（体验增强）
+
+7. **音乐播放器**（用户提过，未做）：参考站有唱片旋转/均衡器/面板滑入。需要先确定音频来源与授权，且不应自动播放。
+8. **首屏 loader**：未做。静态站首屏 <1s，人为遮挡与 `launching.md` 冲突，建议不做。
+9. **搜索增强**：当前为简单子串匹配，可换倒排索引或加高亮。
+10. **图片处理**：`astro:assets` 接入，自动生成多尺寸与懒加载。
+11. **可访问性复测**：屏幕阅读器顺序、键盘走查（`/admin` 与搜索浮层的焦点陷阱）。
+
+### P3（长期）
+
+12. 系列文集（frontmatter 加 `series`，新增路由）。
+13. 多语言（`src/content/posts/zh|en`）。
+14. 自定义域名 + 备案（如需国内访问）。
+
+---
+
+## 10. 交接注意事项
+
+1. **域名只有一个来源**：`astro.config.mjs` 的 `site`。`SITE.url` 仅作 fallback，不要再在组件里硬编码域名。
+2. **改 CMS 字段要同步三处**：`public/admin/config.yml`、`src/data/settings.json`、`src/consts.ts`（仅当该字段被代码消费）。
+3. **`config.yml` 是 YAML**：只能用 `#` 注释；含冒号的字符串必须加引号。
+4. **文章已清空**，删除前的提交是 `9f0cac6`，可用 `git show 9f0cac6:src/content/posts/<file>.md` 恢复任意一篇。
+5. **后台私密性**：`/admin` 靠 GitHub OAuth 保护；不要给仓库加无鉴权的写入端点。
+6. **密钥不入库**：OAuth Client Secret 只存在于 Netlify 设置里；仓库内没有任何 token。
+7. **本机写作台不可公网部署**：`scripts/write-server.mjs` 无鉴权，仅监听 127.0.0.1。
+8. **动效改动集中在 `global.css` 第 19、20 节**；参数调整不影响其他样式。
+9. **`.cache/`** 是本地代理记忆目录，已加入 `.gitignore`，不随仓库分发。
+
+---
+
+## 11. 新环境接手后的 10 分钟自检
+
+```bash
+npm install
+npm run check          # 期望 0 error
+npm run build          # 期望 7 页（无文章时）
+npm run dev            # 打开 http://localhost:4321
+```
+
+逐项确认：
+
+- [ ] 首页出现空状态引导，页脚显示「已运行 N 天 HH:MM:SS」并每秒跳动
+- [ ] 首页右上角昼夜按钮可切换，刷新后保持；清 localStorage 后跟随系统
+- [ ] 点击导航有 160/240ms 交叉溶解，页头不跟着闪
+- [ ] `/admin` 能打开；已登录过则直接进后台，能看到「文章」「站点信息」两个集合
+- [ ] 后台新建一篇测试文章 → 发布 → 1–2 分钟后首页出现，点击进入详情有标题位移转场
+- [ ] 删除测试文章后，首页回到空状态

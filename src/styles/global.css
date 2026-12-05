@@ -1667,3 +1667,123 @@ html[data-theme='dark'] .astro-code span {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---------- 19. Page transitions ---------- */
+/*
+ * 跨文档 View Transition：由浏览器在两次导航之间自动做快照与补间。
+ * 依据 motion.md：brief（160 / 240ms）、purposeful（说明"换了一页"）、
+ * optional（prefers-reduced-motion 下完全不播放）。
+ * 不支持该 API 的浏览器按普通跳转处理，不报错、不降级成骨架。
+ */
+@view-transition {
+  navigation: auto;
+}
+
+/* 页头是持续的界面外壳，不参与内容转场 */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* 旧页：快速淡出并轻微上移，不拖住新页 */
+::view-transition-old(root) {
+  animation: page-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/* 新页：从容落位，曲线与站内其他动效一致 */
+::view-transition-new(root) {
+  animation: page-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---------- 19. Page transitions ---------- */
+/*
+ * 跨文档 View Transition：由浏览器在两次导航之间自动做快照与补间。
+ * 依据 motion.md：brief（160 / 240ms）、purposeful（说明"换了一页"）、
+ * optional（prefers-reduced-motion 下完全不播放）。
+ * 不支持该 API 的浏览器按普通跳转处理，不报错、不降级成骨架。
+ */
+@view-transition {
+  navigation: auto;
+}
+
+/* 页头是持续的界面外壳，不参与内容转场 */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* 旧页：快速淡出并轻微上移，不拖住新页 */
+::view-transition-old(root) {
+  animation: page-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/* 新页：从容落位，曲线与站内其他动效一致 */
+::view-transition-new(root) {
+  animation: page-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -188,12 +188,16 @@ npm run build      # 产出 dist/
 | 强调色 | systemBlue `#007AFF`（深色 `#0A84FF`）；小号链接文字用 `#0066CC`（5.57:1） | `color.md › Best practices` |
 | 控件尺寸 | 指针设备 ≥32×32；触屏 44×44，间距 12 | `accessibility.md › Mobility` |
 | 材质 | 仅吸顶导航与浮层；`saturate(180%) blur(20px)` | `materials.md › Liquid Glass`（内容层禁用） |
-| 动效 | 120–200ms，只做状态反馈；无入场动画 | `motion.md › Best practices` |
+| 动效 | 状态反馈 120–200ms；页面转场 160/240ms（View Transition）；首次进场 0.6s / 24px 递进 | `motion.md › Best practices` |
 | 外观 | 默认跟随系统，可手动切换（覆盖值存 localStorage） | 用户需求优先；`dark-mode.md` 的原规则见「已知边界」 |
 
 无障碍开关全部有响应：`prefers-reduced-motion`、`prefers-reduced-transparency`、`prefers-contrast: more`（后者同时把强调色压到 `#0066CC`，以满足 4.5:1）。
 
 **已知取舍**：`systemBlue` 填充配白字实测 4.02:1，低于小号文字 4.5:1。按 `accessibility.md` 的允许条款，默认保留平台色，在 Increase Contrast 下切换为 5.57:1 的深蓝。
+
+**动效分层**：页面切换用跨文档 View Transition（同一套 CSS，全站生效，含文章详情）；首次进场只在每个会话的首个页面播放一次，避免与转场叠加。文章标题为共享元素，点击列表进入详情时会从原位移动到标题位。全部动效在 `prefers-reduced-motion` 下关闭。
+
+**关于授时**：腾讯云与国家授时中心只提供 NTP（UDP 123）与 ICMP 时间服务，浏览器无法直接访问，也没有公开的 CORS 接口。运行时长默认以**本站服务器响应头 `Date`** 校准（Netlify 边缘节点由 NTP 同步），如需指定来源，在 `site.timeSourceUrl` 填一个支持 HEAD 请求的地址即可。
 
 ## 九、站点信息与后台维护
 
@@ -226,6 +230,8 @@ npm run build      # 产出 dist/
 | `social[]` | 页脚链接、联系页渠道、移动端菜单底部 | `label` / `href` / `handle`；`href` 以 `/` 开头视为站内 |
 | `site.name` `site.nameEn` | 页脚品牌、页头、标题后缀 | 站名改动会同步到所有页面标题 |
 | `site.title` `site.description` | 浏览器标题、SEO、页脚简介 | — |
+| `site.launchedAt` | 页脚运行时长起点 | ISO 8601 带时区，例如 `2026-12-05T21:00:00+08:00` |
+| `site.timeSourceUrl` | 运行时长的时间校准来源 | 留空则读本站响应头 `Date`；填写后请求该地址取 `Date` 头 |
 | `author.name` `author.role` `author.location` | 关于页、首页问候语、版权行 | — |
 
 ### 生效链路

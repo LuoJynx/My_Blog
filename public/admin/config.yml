@@ -125,6 +125,15 @@ collections:
                 label: 站点简介
                 widget: text
                 hint: 用于 SEO 与页脚品牌区
+              - name: launchedAt
+                label: 开始运行时间
+                widget: string
+                hint: '页脚运行计时起点，ISO 8601 带时区，例如 2026-12-05T21:00:00+08:00'
+              - name: timeSourceUrl
+                label: 时间校准接口（可选）
+                widget: string
+                required: false
+                hint: '留空则用本站服务器响应头时间；填写后请求该地址并读取其 Date 响应头'
 
           - name: author
             label: 作者

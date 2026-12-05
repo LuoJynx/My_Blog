@@ -343,6 +343,19 @@ p {
   color: var(--text-secondary);
 }
 
+.empty-note {
+  padding: var(--sp-10) 0 var(--sp-12);
+  font-size: var(--type-subhead);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.empty-note a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .hairline {
   height: var(--hairline);
   border: 0;
@@ -1436,6 +1449,25 @@ html[data-theme='dark'] .astro-code span {
   color: var(--text);
 }
 
+.footer-bottom__left {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.footer-bottom__sep {
+  color: var(--separator-strong);
+}
+
+.runtime {
+  font-variant-numeric: tabular-nums;
+}
+
+.runtime time {
+  font-variant-numeric: tabular-nums;
+}
+
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;
@@ -1759,6 +1791,12 @@ html[data-theme='dark'] .astro-code span {
   }
 }
 
+/* 文章标题：列表行 -> 详情页的共享元素位移 */
+::view-transition-group(*) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @keyframes page-in {
   from {
     opacity: 0;
@@ -1817,6 +1855,12 @@ html[data-theme='dark'] .astro-code span {
     opacity: 0;
     transform: translateY(-4px);
   }
+}
+
+/* 文章标题：列表行 -> 详情页的共享元素位移 */
+::view-transition-group(*) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes page-in {

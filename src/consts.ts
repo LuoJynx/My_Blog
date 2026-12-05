@@ -16,6 +16,10 @@ export const SITE = {
   title: settings.site.title,
   description: settings.site.description,
 
+  /** 站点开始运行时间（ISO 8601，带时区）与可选的 HTTP 时间源 */
+  launchedAt: settings.site.launchedAt,
+  timeSourceUrl: settings.site.timeSourceUrl,
+
   author: settings.author.name,
   role: settings.author.role,
   location: settings.author.location,

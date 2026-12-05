@@ -68,7 +68,7 @@ const jsonLd = {
               ))}
             </div>
 
-            <h3 class="feature__title">{featured.data.title}</h3>
+            <h3 class="feature__title" style={`view-transition-name: post-${slugOf(featured)}`}>{featured.data.title}</h3>
             <p class="feature__desc">{featured.data.description}</p>
 
             <div class="feature__foot">
@@ -94,9 +94,19 @@ const jsonLd = {
       <a class="section-head__link" href="/posts">查看全部 →</a>
     </div>
 
-    <div class="post-list">
-      {others.map((post, index) => <PostRow post={post} index={index} />)}
-    </div>
+    {
+      others.length > 0 ? (
+        <div class="post-list">
+          {others.map((post, index) => (
+            <PostRow post={post} index={index} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty-note">
+          这里还没有文章。登录 <a href="/admin/">内容后台</a> 写下第一篇，保存后一两分钟就会出现在这里。
+        </p>
+      )
+    }
   </section>
 
   {

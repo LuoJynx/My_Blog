@@ -15,6 +15,12 @@ const tags = collectTags(posts);
       </p>
     </header>
 
+    {
+      tags.length === 0 && (
+        <p class="empty-note">还没有标签。文章发布后，写在 frontmatter 里的标签会自动汇总到这里。</p>
+      )
+    }
+
     <div class="tag-grid">
       {
         tags.map((tag, index) => (

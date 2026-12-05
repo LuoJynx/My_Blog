@@ -19,7 +19,15 @@ const tags = collectTags(posts);
       </p>
     </header>
 
-    <div class="filter-bar">
+    {
+      posts.length === 0 && (
+        <p class="empty-note">
+          还没有文章。去 <a href="/admin/">内容后台</a> 新建一篇，发布后会自动出现在这里。
+        </p>
+      )
+    }
+
+    <div class="filter-bar" hidden={posts.length === 0}>
       <div class="chip-list" id="filters" role="group" aria-label="按标签筛选">
         <button class="chip" type="button" data-tag="all" data-active="true" aria-pressed="true">
           全部
@@ -47,7 +55,7 @@ const tags = collectTags(posts);
       }
     </div>
 
-    <p class="empty-state" id="empty-state" hidden>
+    <p class="empty-state" id="empty-state" hidden={posts.length === 0 || undefined}>
       这个标签下还没有文章。<a href="/posts" id="empty-reset">查看全部文章</a>
     </p>
 

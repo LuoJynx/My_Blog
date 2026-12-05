@@ -1,0 +1,83 @@
+---
+/**
+ * 运行时长：从 SITE.launchedAt 起计时，精确到秒。
+ *
+ * 时间基准：默认读取本站服务器响应头 Date（Netlify 边缘节点由 NTP 同步），
+ * 修正客户端时钟偏差；也可在后台「站点信息 → 时间校准接口」填入一个
+ * 支持 HEAD 请求的地址。腾讯云 / 国家授时中心只提供 NTP（UDP 123），
+ * 浏览器无法直接访问，故不在此列。
+ */
+import { SITE } from '../consts';
+
+const startedAt = SITE.launchedAt;
+const sourceUrl = SITE.timeSourceUrl?.trim() ?? '';
+---
+
+<span
+  class="runtime"
+  data-runtime
+  data-start={startedAt}
+  data-source={sourceUrl}
+  title={`自 ${startedAt} 起运行`}
+>
+  已运行 <time data-runtime-value>—</time>
+</span>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-runtime]');
+  const value = root?.querySelector<HTMLElement>('[data-runtime-value]');
+
+  if (root && value) {
+    const startMs = Date.parse(root.dataset.start ?? '');
+    const source = root.dataset.source ?? '';
+
+    /** 服务器时间 - 本地时间，单位毫秒 */
+    let offset = 0;
+
+    const syncTime = async () => {
+      try {
+        const res = await fetch(source || '/', {
+          method: 'HEAD',
+          cache: 'no-store',
+          credentials: 'same-origin',
+        });
+        const date = res.headers.get('date');
+        if (!date) return;
+        const serverMs = Date.parse(date);
+        if (Number.isNaN(serverMs)) return;
+        // Date 头精度为秒，取该秒中点以减小系统误差
+        offset = serverMs + 500 - Date.now();
+      } catch {
+        /* 校准失败则沿用本地时钟，不阻塞显示 */
+      }
+    };
+
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    const render = () => {
+      if (Number.isNaN(startMs)) {
+        value.textContent = '—';
+        return;
+      }
+
+      const elapsed = Math.max(0, Date.now() + offset - startMs);
+      const total = Math.floor(elapsed / 1000);
+      const days = Math.floor(total / 86400);
+      const hours = Math.floor((total % 86400) / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      const seconds = total % 60;
+
+      value.textContent = `${days} 天 ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+    };
+
+    // 对齐到整秒再开始，避免秒数跳动不均
+    const tick = () => {
+      render();
+      window.setTimeout(tick, 1000 - (Date.now() % 1000));
+    };
+
+    render();
+    tick();
+    void syncTime();
+  }
+</script>

@@ -90,23 +90,34 @@ backend:
   name: github
   repo: your-github-name/your-repo      # ← 改成你的仓库
   branch: main
+  auth_methods: [token]                 # 默认用 Personal Access Token 登录
 ```
 
-同时把 `site_url`、`display_url` 改成正式域名。
+同时把 `site_url`、`display_url`、`logo_url` 改成正式域名。
 
-### 2. 解决登录授权（OAuth）
+### 2. 登录授权
 
-GitHub OAuth 需要一个回调网关，三种常见做法：
+当前配置默认使用 **GitHub Personal Access Token**，不依赖 Netlify 的 OAuth 网关，迁移到 Cloudflare Pages 或自建服务器都能直接用：
 
-| 部署平台 | 做法 |
-| --- | --- |
-| **Netlify**（最省事） | 直接部署，Netlify 免费提供 OAuth 网关，无需改配置 |
-| Vercel / Cloudflare | 自建一个 OAuth 代理（如 `sveltia-cms-auth` Worker），把地址填入 `base_url` |
-| GitHub Pages | 同上，需要一个外部代理提供 `base_url` |
+```yaml
+backend:
+  name: github
+  repo: LuoJynx/My_Blog
+  branch: main
+  auth_methods: [token]
+```
+
+在 `/admin/` 点 **Sign In with Token**，按提示创建 fine-grained token：
+
+- Repository access：只选 `LuoJynx/My_Blog`
+- Contents：Read and write
+- Pull requests：Read and write（当前用了 `editorial_workflow`，发布时需要）
+
+如果想恢复「Sign In with GitHub」按钮，再部署 [`sveltia-cms-auth`](https://github.com/sveltia/sveltia-cms-auth) Worker，把 `base_url` 填进 `config.yml`，并把 `auth_methods` 改成 `[oauth, token]`。
 
 ### 3. 访问后台
 
-部署完成后访问 `https://你的域名/admin/`，点「使用 GitHub 登录」并授权该仓库的写权限。
+部署完成后访问 `https://你的域名/admin/`，用 token 登录。
 
 > 后台地址：本地 `http://localhost:4321/admin`，线上 `https://你的域名/admin`。带不带末尾斜杠都可以；开发服务器与静态托管的行为一致（因为它是一个路由页面，不是 `public/` 下的静态文件）。
 > 未填写 `repo` 时，页面会直接显示配置指引而不是一个无法登录的界面。
@@ -166,12 +177,14 @@ npm run build      # 产出 dist/
 | Cloudflare Pages | `npm run build` | `dist` |
 | GitHub Pages | `npm run build` | `dist` |
 
-仓库内已带 `netlify.toml`，导入仓库即可直接构建。
+仓库内保留 `netlify.toml` 作为回滚入口；Cloudflare Pages 会忽略它。
 
-部署前请修改两处域名：
+**当前推荐 Cloudflare Pages**，完整步骤见 [`docs/cloudflare-pages.md`](docs/cloudflare-pages.md)。构建时设置：
 
-1. `astro.config.mjs` 的 `site`（影响 sitemap、RSS、canonical）
-2. `public/robots.txt` 里的 sitemap 地址
+- `NODE_VERSION=22`
+- `SITE_URL=https://你的域名`（影响 sitemap、RSS、canonical 与 `robots.txt`）
+
+域名只有一个来源：优先读构建环境变量 `SITE_URL`，未设置时才退回旧的 Netlify 域名。`robots.txt` 已改为构建期生成，不需要再手改静态文件。
 
 ---
 

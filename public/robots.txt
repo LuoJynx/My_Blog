@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin
-
-Sitemap: https://my-blog-z1e9.netlify.app/sitemap-index.xml

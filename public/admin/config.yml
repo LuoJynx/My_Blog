@@ -9,7 +9,10 @@ backend:
   name: github
   repo: LuoJynx/My_Blog
   branch: main
-  # 非 Netlify 部署（如 Vercel / GitHub Pages）时，需要一个 OAuth 代理地址：
+  # 迁移到 Cloudflare Pages 后不再依赖 Netlify OAuth：
+  # 登录页点「Sign In with Token」，粘贴 GitHub Personal Access Token。
+  # 以后部署 sveltia-cms-auth Worker 时，改成 [oauth, token] 并填 base_url。
+  auth_methods: [token]
   # base_url: https://your-oauth-proxy.example.workers.dev
 
 # 本机调试时可配合 `npx decap-server` 使用（需在同一终端先启动代理）

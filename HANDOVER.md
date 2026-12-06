@@ -1,8 +1,8 @@
 # 边际 Marginalia · 项目交接说明
 
-> 生成时间：2026-12-06 00:35（GMT+8）；更新：2026-12-06 01:00
-> 基线提交：`ac5c589 chore: 移除页脚授权与构建说明`
-> 当前工作区含 2026-12-06 的未提交改动（首篇文章、全文搜索、可访问性修复、CSS 修复）。
+> 生成时间：2026-12-06 00:35（GMT+8）；更新：2026-12-06 09:30
+> 基线提交：`5f0beae feat: 首篇文章、全文搜索与可访问性收尾`
+> Cloudflare Pages 迁移改动已在本地提交（待推送；GitHub TLS 暂时不可达）。
 > 用途：在另一个环境（如 本地环境）继续开发时，先读这一份即可掌握全貌。
 
 ---
@@ -14,9 +14,9 @@
 | 名称 | 边际 · Marginalia（个人博客） |
 | 目标 | 一个长期运营、可在线阅读与写作的个人站点：设计克制、内容以 Markdown 为唯一真源、零后端零月费 |
 | 作者 | Jin（高中生，广东） |
-| 线上地址 | https://my-blog-z1e9.netlify.app |
+| 线上地址 | 旧：https://my-blog-z1e9.netlify.app（Netlify 额度耗尽，停在旧版）；新：Cloudflare Pages 迁移中 |
 | 仓库 | https://github.com/LuoJynx/My_Blog（**private**，默认分支 `main`） |
-| 当前状态 | 已上线可用；**1 篇文章**（开站文 `hello-marginalia`）；后台登录已验证通过 |
+| 当前状态 | **1 篇文章**（开站文 `hello-marginalia`）；Cloudflare Pages 配置已就绪，等待建项目/绑域名 |
 | 构建产物 | 11 个页面（1 篇文章 + 3 个标签页 + 基础页），文章增加时自动扩展 |
 
 设计基准：`apple-design-skill`（HIG）。Web 应用只采用其 principles 与 foundations（accessibility / color / typography / layout / writing），Apple 平台约定（tab bar、toolbar、sheet、safe area、SF Symbols）显式豁免。
@@ -59,17 +59,19 @@
 
 ```
 Blog/
-├── astro.config.mjs          # site 域名、sitemap、Shiki 双主题、构建格式
-├── netlify.toml              # 构建命令/发布目录/缓存头/NODE_VERSION
+├── astro.config.mjs          # site 优先读 SITE_URL、sitemap、Shiki 双主题、构建格式
+├── netlify.toml              # 保留作回滚；Cloudflare Pages 会忽略
+├── .node-version             # 22，Cloudflare Pages 构建版本
 ├── package.json
 ├── README.md                 # 面向使用者的说明（安装、写作、部署、后台）
 ├── HANDOVER.md               # 本文件
+├── docs/cloudflare-pages.md  # Netlify → Cloudflare Pages → 自建服务器迁移手册
 ├── push-to-github.bat        # 本机一键推送（未入库，见 .gitignore）
 ├── public/
+│   ├── _headers              # Cloudflare Pages 缓存与安全头
 │   ├── admin/config.yml      # 后台字段定义（posts + settings 两个集合）
 │   ├── favicon.svg
-│   ├── images/.gitkeep       # 后台上传图片的落点
-│   └── robots.txt            # sitemap 地址指向线上域名
+│   └── images/.gitkeep       # 后台上传图片的落点
 ├── scripts/
 │   ├── write-server.mjs      # 本机写作台服务（零依赖，仅 127.0.0.1:4400）
 │   └── writer/               # 写作台前端（index.html / style.css / app.js）
@@ -87,8 +89,8 @@ Blog/
     │   ├── TableOfContents.astro   # 文章目录（滚动高亮）
     │   ├── ReadingProgress.astro   # 顶部阅读进度条
     │   ├── Engagement.astro        # 点赞与阅读量（localStorage 或远端端点）
-    │   ├── Comments.astro          # Giscus 评论（未配置时显示引导）
-    │   ├── SearchDialog.astro      # 搜索浮层（读取 /search.json）
+    │   ├── Comments.astro          # Giscus 评论（生产未配置时显示读者提示）
+    │   ├── SearchDialog.astro      # 全文搜索浮层（读取 /search.json）
     │   └── RuntimeCounter.astro    # 运行时长（服务器时间校准，精确到秒）
     ├── pages/
     │   ├── index.astro             # 首页：Hero / 精选 / 最新 / 话题 / 订阅
@@ -100,8 +102,9 @@ Blog/
     │   ├── contact.astro           # 联系（渠道由 settings 驱动 + 留言表单）
     │   ├── admin/index.astro       # 后台入口（真路由，非 public 静态文件）
     │   ├── 404.astro
+    │   ├── robots.txt.ts           # 构建期生成，sitemap 跟随 Astro.site
     │   ├── rss.xml.ts              # RSS
-    │   └── search.json.ts          # 搜索索引
+    │   └── search.json.ts          # 搜索索引（含正文）
     ├── styles/global.css           # ★ 全套设计令牌与组件样式（唯一 CSS 文件）
     └── utils/posts.ts              # 文章读取、slug、日期、阅读时长、标签汇总
 ```
@@ -275,10 +278,11 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 
 | 文件 | 关键内容 |
 | --- | --- |
-| `astro.config.mjs` | `site: https://my-blog-z1e9.netlify.app`；`trailingSlash: 'ignore'`；`build.format: 'directory'`；sitemap 过滤 `/admin` |
-| `netlify.toml` | `npm run build` → `dist`；Node 22；`/_astro/*` 长缓存；HTML 不缓存；`/admin/*` 加 noindex |
-| `public/admin/config.yml` | 两个集合；**YAML 只能用 `#` 注释**；含冒号的 hint 必须加引号 |
-| `public/robots.txt` | sitemap 指向线上域名 |
+| `astro.config.mjs` | `site: process.env.SITE_URL ?? 旧 Netlify 域名`；`trailingSlash: 'ignore'`；`build.format: 'directory'`；sitemap 过滤 `/admin` |
+| `netlify.toml` | 保留作回滚；`npm run build` → `dist`；Node 22；`/_astro/*` 长缓存；HTML 不缓存；`/admin/*` noindex |
+| `public/_headers` | Cloudflare Pages 缓存/安全头；`/_astro/*` 长缓存，`/admin/*` noindex |
+| `public/admin/config.yml` | 两个集合；**YAML 只能用 `#` 注释**；`auth_methods: [token]`，不再依赖 Netlify OAuth |
+| `src/pages/robots.txt.ts` | sitemap 地址跟随 `Astro.site`，换域名不用手改 |
 
 ---
 
@@ -304,6 +308,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 | 16 | 移动菜单打开后焦点落在 `body`，Tab 从页头乱跳 | `data-open` 刚写入时 `visibility` 尚未生效，`focus()` 落空 | 双 `requestAnimationFrame` 后再聚焦；菜单/搜索都加了焦点陷阱、背景 `inert` 与 Esc 归位 |
 | 17 | 搜索摘要从半个词开始（「…好」。」） | 固定向前截 32 字符 | 回退到最近的句读后再截取 |
 | 18 | 评论区未配置时，生产页面暴露 `src/consts.ts` 配置说明 | 开发引导与线上占位共用一套模板 | 生产环境改为一句读者提示，开发环境保留配置引导 |
+| 19 | 新提交 push 后 Netlify 不发布，线上仍是旧版 | Netlify Free 300 credits/月耗尽，生产部署被暂停；部署构建完成但停在「准备发布」 | 准备迁移 Cloudflare Pages；迁移期间 Netlify 保留回滚 |
 
 ---
 
@@ -363,15 +368,23 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 13. 多语言（`src/content/posts/zh|en`）。
 14. 自定义域名 + 备案（如需国内访问）。
 
+### 托管迁移（Netlify → Cloudflare Pages，进行中）
+
+- **已完成**：仓库侧配置——`SITE_URL` 环境变量、`public/_headers`、`.node-version`、构建期 `robots.txt`、CMS token 登录、迁移手册 `docs/cloudflare-pages.md`、`.node-version`。
+- **未完成**：Cloudflare Pages 项目创建、绑定 GitHub、设置 `SITE_URL`/`NODE_VERSION`、绑定自定义域名。
+- **当前线上**：Netlify 因 Free credits 耗尽，生产部署暂停；旧站仍可访问但内容是旧版。
+- **回滚**：`netlify.toml` 保留；Cloudflare 验证稳定前不要删 Netlify 站。
+- **以后迁服务器**：Nginx/Caddy 指向 `dist/`；DNS A/AAAA 改到服务器 IP；`SITE_URL` 保持同一个正式域名。
+
 ---
 
 ## 10. 交接注意事项
 
-1. **域名只有一个来源**：`astro.config.mjs` 的 `site`。`SITE.url` 仅作 fallback，不要再在组件里硬编码域名。
+1. **域名只有一个来源**：构建环境变量 `SITE_URL` → `astro.config.mjs` 的 `site`；未设置时才退回旧 Netlify 域名。`SITE.url` 仅作最后 fallback，不要再在组件里硬编码域名。
 2. **改 CMS 字段要同步三处**：`public/admin/config.yml`、`src/data/settings.json`、`src/consts.ts`（仅当该字段被代码消费）。
 3. **`config.yml` 是 YAML**：只能用 `#` 注释；含冒号的字符串必须加引号。
 4. **首篇文章已加入**；此前的示例文章在提交 `9f0cac6`，可用 `git show 9f0cac6:src/content/posts/<file>.md` 取回任意一篇作参考。
-5. **后台私密性**：`/admin` 靠 GitHub OAuth 保护；不要给仓库加无鉴权的写入端点。
+5. **后台私密性**：`/admin` 现在用 GitHub Personal Access Token 登录（`auth_methods: [token]`）；token 只存在浏览器 localStorage，不要提交到仓库。以后要 OAuth 按钮，再部署 `sveltia-cms-auth` Worker。
 6. **密钥不入库**：OAuth Client Secret 只存在于 Netlify 设置里；仓库内没有任何 token。
 7. **本机写作台不可公网部署**：`scripts/write-server.mjs` 无鉴权，仅监听 127.0.0.1。
 8. **动效改动集中在 `global.css` 第 19、20 节**；参数调整不影响其他样式。
@@ -388,8 +401,11 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 npm install
 npm run check          # 期望 0 error
 npm run build          # 期望 11 页（1 篇文章 + 3 个标签页）
+SITE_URL=https://example.com npm run build   # 验证域名切换：canonical / robots / sitemap 应变成 example.com
 npm run dev            # 打开 http://localhost:4321
 ```
+
+Cloudflare Pages 构建环境记得设 `NODE_VERSION=22` 与 `SITE_URL=https://你的域名`；完整步骤见 `docs/cloudflare-pages.md`。
 
 逐项确认：
 
@@ -398,6 +414,6 @@ npm run dev            # 打开 http://localhost:4321
 - [ ] 点击导航有 160/240ms 交叉溶解，页头不跟着闪
 - [ ] 按 `⌘K` / `Ctrl+K` 打开搜索，输入正文里的词能命中；↑↓ 选择、Enter 打开、Esc 关闭并回到搜索按钮
 - [ ] 390px 打开移动菜单，焦点在「首页」；Tab 循环不跑出菜单，Esc 关闭并回到菜单按钮
-- [ ] `/admin` 能打开；已登录过则直接进后台，能看到「文章」「站点信息」两个集合
+- [ ] `/admin` 能打开；用 GitHub token 登录后能看到「文章」「站点信息」两个集合
 - [ ] 后台新建一篇测试文章 → 发布 → 1–2 分钟后首页出现，点击进入详情有标题位移转场
 - [ ] 删除测试文章后，列表与标签页恢复；首页回到「1 篇精选」或空状态

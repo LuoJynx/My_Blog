@@ -233,6 +233,7 @@ npm run deploy:cf    # 手动兜底上传
 | 域名唯一来源 | `astro.config.mjs` | `SITE_URL` 环境变量优先，影响 sitemap / RSS / canonical / robots |
 | 缓存与安全头 | `public/_headers` | `/_astro/*` 一年 immutable；`/admin/*` noindex |
 | 动态端点 | `functions/api/` | Pages Functions；构建在 GitHub 跑，不占 Cloudflare 的 500 次/月构建额度 |
+| 回滚保险 | `netlify.toml` | 历史遗留但**保留**：Netlify 侧额度恢复后可作最后回退，Cloudflare 与 Nginx 都忽略它 |
 
 ### 搬到自建服务器
 

@@ -62,7 +62,7 @@
 ```
 Blog/
 ├── astro.config.mjs          # site 优先读 SITE_URL、sitemap、Shiki 双主题、构建格式
-├── netlify.toml              # 历史遗留（Netlify 回滚位，已锁定）；Cloudflare 与 Nginx 都忽略它
+├── netlify.toml              # 保留作最后回滚位；Cloudflare 与 Nginx 都忽略它
 ├── .node-version             # 22，Cloudflare Pages 构建版本
 ├── package.json
 ├── README.md                 # 面向使用者的说明（安装、写作、部署、后台）
@@ -311,7 +311,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 | 文件 | 关键内容 |
 | --- | --- |
 | `astro.config.mjs` | `site: process.env.SITE_URL ?? 旧 Netlify 域名`；`trailingSlash: 'ignore'`；`build.format: 'directory'`；sitemap 过滤 `/admin` |
-| `netlify.toml` | 历史遗留，仅 Netlify 会读；Cloudflare 与 Nginx 均忽略。Netlify 免费额度耗尽后已无实际作用，可安全删除（需要时用 `git show <提交>:netlify.toml` 取回） |
+| `netlify.toml` | **保留作最后回滚位**（Netlify 免费额度耗尽，约 2027-01 恢复）。Cloudflare 与 Nginx 都忽略它，不构成搬迁障碍 |
 | `public/_headers` | Cloudflare Pages 缓存/安全头；`/_astro/*` 长缓存，`/admin/*` noindex |
 | `public/admin/config.yml` | 两个集合；**YAML 只能用 `#` 注释**；`auth_methods: [token]`，不再依赖 Netlify OAuth |
 | `src/pages/robots.txt.ts` | sitemap 地址跟随 `Astro.site`，换域名不用手改 |
@@ -465,11 +465,20 @@ Cloudflare Pages 构建环境记得设 `NODE_VERSION=22` 与 `SITE_URL=https://�
 
 仓库自 2026-12-06 起是 **public**。任何推上去的内容等于永久公开——即使事后删除，也已经进了别人的缓存、镜像与爬虫。以下规则不是建议，是硬约束。
 
-### 12.1 三条铁律
+### 12.1 四条铁律
 
 1. **凭据永不入库**。GitHub / Cloudflare 等令牌只放在 `~/_creds/tokens.txt`（Windows：`%USERPROFILE%\_creds\tokens.txt`），或用环境变量。写进仓库会被 GitHub secret scanning 扫到并**自动撤销令牌**，部署链路直接断掉。
 2. **真实邮箱不入库**。个人邮箱、账号名会出现在提交历史与文件内容里，被爬虫长期收集。Git 提交身份统一用 `350630916+LuoJynx@users.noreply.github.com`；文件里需要举例时写占位符。
 3. **本机绝对路径不入库**。带盘符的完整路径会暴露本机目录结构与用户名，统一写成 `~/`、`<repo>` 或相对路径。
+4. **工作端名称不入库**。不要记录你在用什么编辑器、什么助手、什么工作端干活。这类信息泄露的是**工作方式与工具链**，比一句"用了某个软件"更敏感——它会暴露你的写作/开发流程、是否由工具代笔、用了哪家服务。覆盖范围包括：
+   - 文件内容（文档、注释、配置）
+   - **提交信息**（`git log` 里一眼能看到）
+   - 文件名与目录名
+   - 分支名
+
+   具体词表以 `scripts/check-privacy.mjs` 的 `TOOL_WORDS` 常量为唯一真源（本文不重复列举，避免文档自己触发扫描）。需要新增时只改那个常量。
+
+   写法建议：需要指代时用中性描述——「编辑器」「本地环境」「构建脚本」，而不是具体产品名。
 
 ### 12.2 每次改动后必须做
 
@@ -501,24 +510,38 @@ npm run privacy      # 扫工作区 + 全部提交历史
 | 邮箱 | 白名单外的任何地址；提交作者与提交者身份也单独检查 |
 | 路径 | 盘符绝对路径（URL 里的 `https://` 已排除） |
 | 个人信息 | 中国大陆手机号、18 位身份证号 |
+| **工作端名称** | `TOOL_WORDS` 里的品牌名与缩写；同时覆盖文件内容与**全部提交信息** |
 
 白名单：站点公开的联系邮箱、`noreply@github.com`、`users.noreply.github.com`、`example.com`。
 
-输出做了掩码（邮箱只留前两位、路径只留盘符与末段），避免扫描结果本身又泄露一次。
+输出做了掩码（邮箱只留前两位、路径只留盘符与末段、品牌名只留前 7 个字符），避免扫描结果本身又泄露一次。
+
+**扫描器覆盖不到、只能靠人守的两处**：文件名 / 目录名、分支名。提交前自己扫一眼 `git status` 和 `git branch`。
 
 ### 12.4 已经做过的历史清理
 
-公开前做过**三轮历史重写**，不要再"优化"回去。每轮都会改变全部 commit SHA：
+公开前做过**三轮**、公开后补了**一轮**历史重写，不要再"优化"回去。每轮都会改变全部 commit SHA：
 
 | 轮次 | 处理 |
 | --- | --- |
 | 第一轮 | 5 个提交的 gmail 作者邮箱 → noreply（脚本重建提交链） |
 | 第二轮 | `docs/cloudflare-pages.md` 里的账号名、`check-quota.mjs` 与文档里的盘符路径 → 占位符（`git filter-repo`） |
 | 第三轮 | 补漏：早期文档里的编辑器便携版路径 → `~` |
+| 第四轮（公开后） | **工作端名称**：26 处文件内容 + 1 条提交信息 → 中性词（`--replace-text` 同时用 `--replace-message`） |
 
-`HANDOVER.md` 里的 SHA 引用已按最后一轮的新链重排；**如果以后再重写历史，这些引用会再次失效**，届时按提交信息重新匹配即可。
+第四轮的经验值得记住：**`--replace-text` 只改文件内容，不改 commit message**。当时 `git log` 里还留着一条带品牌名的提交标题，必须额外加 `--replace-message` 才清干净。查漏方法：
 
-用的是 `git filter-repo --replace-text`（`pip install git-filter-repo`）。两个坑：它**会删掉 origin remote**，跑完要重新 `git remote add origin https://github.com/LuoJynx/My_Blog.git`；replacements 文件里的反斜杠必须按字面写（一个），写成两个就不匹配。
+```bash
+git log --format='%s%n%b' | grep -iE '关键词1|关键词2'
+```
+
+`HANDOVER.md` 里的 SHA 引用已改成按提交信息查找（不再写死 SHA），所以以后重写历史不会让文档失效。
+
+用的是 `git filter-repo --replace-text`（`pip install git-filter-repo`）。三个坑：
+
+1. 它**会删掉 origin remote**，跑完要重新 `git remote add origin https://github.com/LuoJynx/My_Blog.git`。
+2. replacements 文件里的反斜杠必须按字面写（一个），写成两个就不匹配。
+3. Windows 下传文件路径用正斜杠，中文可能被命令行编码破坏——规则一律写进文件再传。
 
 备份：`~/_creds/backup-*.bundle`，可 `git clone <bundle>` 还原任意一轮之前的状态。
 
@@ -530,11 +553,13 @@ npm run privacy      # 扫工作区 + 全部提交历史
 
 ### 12.6 接手须知
 
-读到这里，请把下面三条当成开工前置：
+读到这里，请把下面五条当成开工前置：
 
 1. 任何改动提交前，先 `npm run privacy`；有命中就先修，别用 `--no-verify` 绕过。
 2. 需要令牌才能跑的活儿（`npm run quota` 等），从 `~/_creds/tokens.txt` 读，**不要打印、不要写进任何文件、不要在对话里复述**。
 3. 新增文档时，示例一律用占位符：`<repo>`、`<本地凭据目录>`、`user@example.com`。
+4. **写任何文字进仓库时（文档、注释、提交信息、文件名、分支名），不要出现工作端名称。** 需要指代就说「编辑器」「本地环境」「构建脚本」。这条最容易犯，因为写文档时容易带上工具的署名。提交信息尤其要检查，它不在文件内容里，`--replace-text` 也管不到。
+5. 发现自己已经写进去了：**当场修文件 + 改提交信息重写历史**，不要只删当前版本——公开仓库的历史里留着等于没删。
 
 ---
 

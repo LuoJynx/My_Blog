@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostRow from '../components/PostRow.astro';
+import CopyWithAdmin from '../components/CopyWithAdmin.astro';
 import { SITE } from '../consts';
 import { collectTags, formatMonthDay, getPosts, readingTime, slugOf } from '../utils/posts';
 
@@ -8,8 +9,7 @@ const posts = await getPosts();
 const featured = posts.find((post) => post.data.featured) ?? posts[0];
 const others = posts.filter((post) => post.id !== featured?.id).slice(0, 6);
 const tags = collectTags(posts).slice(0, 8);
-const featuredQuote =
-  featured?.data.quote?.trim() || '好设计不是加法，是一次次删减之后的剩余。';
+const featuredQuote = featured?.data.quote?.trim() || SITE.home.fallbackQuote;
 
 const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 
@@ -95,7 +95,7 @@ const jsonLd = {
     featured && (
       <section class="container" aria-labelledby="featured-title">
         <div class="section-head">
-          <h2 id="featured-title">精选</h2>
+          <h2 id="featured-title">{home.sections.featured}</h2>
           <span class="stat-text">
             {formatMonthDay(featured.data.date)} · {readingTime(featured.body)} 分钟阅读
           </span>
@@ -131,8 +131,8 @@ const jsonLd = {
     (posts.length === 0 || others.length > 0) && (
       <section class="section container" aria-labelledby="latest-title">
         <div class="section-head">
-          <h2 id="latest-title">最新文章</h2>
-          <a class="section-head__link" href="/posts">查看全部 →</a>
+          <h2 id="latest-title">{home.sections.latest}</h2>
+          <a class="section-head__link" href="/posts">{home.sections.latestMore} →</a>
         </div>
 
         {others.length > 0 ? (
@@ -143,7 +143,7 @@ const jsonLd = {
           </div>
         ) : (
           <p class="empty-note">
-            这里还没有文章。登录 <a href="/admin/">内容后台</a> 写下第一篇，保存后一两分钟就会出现在这里。
+            <CopyWithAdmin text={home.empty} />
           </p>
         )}
       </section>
@@ -154,8 +154,8 @@ const jsonLd = {
     tags.length > 0 && (
       <section class="container" aria-labelledby="topics-title">
         <div class="section-head">
-          <h2 id="topics-title">常写的话题</h2>
-          <a class="section-head__link" href="/tags">全部标签 →</a>
+          <h2 id="topics-title">{home.sections.topics}</h2>
+          <a class="section-head__link" href="/tags">{home.sections.topicsMore} →</a>
         </div>
         <div class="chip-list">
           {tags.map((tag) => (
@@ -172,13 +172,18 @@ const jsonLd = {
   <section class="section container">
     <div class="cta reveal">
       <div class="cta__text">
-        <h2>订阅新文章</h2>
-        <p>用 RSS 订阅，不需要邮箱，也不会被算法决定你看到什么。也可以直接写信。</p>
+        <h2>{home.subscribe.title}</h2>
+        <p>{home.subscribe.text}</p>
       </div>
-      <div class="cta__actions">
-        <a class="btn btn--primary" href="/rss.xml">订阅 RSS</a>
-        <a class="btn btn--ghost" href="/contact">写信给我</a>
-      </div>
+      {
+        home.subscribe.actions.length > 0 && (
+          <div class="cta__actions">
+            {home.subscribe.actions.map((action) => (
+              <a class={btnClass(action.style)} href={action.href}>{action.label}</a>
+            ))}
+          </div>
+        )
+      }
     </div>
   </section>
 </BaseLayout>

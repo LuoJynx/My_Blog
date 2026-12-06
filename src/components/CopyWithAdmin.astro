@@ -1,0 +1,15 @@
+---
+/**
+ * 文案里的 {admin} 会渲染成指向内容后台的链接。
+ * 其余文字按纯文本输出（自动转义），因此后台写什么都不会变成可执行标记。
+ */
+interface Props {
+  text: string;
+  linkLabel?: string;
+}
+
+const { text, linkLabel = '内容后台' } = Astro.props;
+const chunks = text.split('{admin}');
+---
+
+{chunks.map((chunk, index) => (<>{chunk}{index < chunks.length - 1 && <a href="/admin/">{linkLabel}</a>}</>))}

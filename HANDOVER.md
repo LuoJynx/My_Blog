@@ -212,7 +212,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 - 引擎：Sveltia CMS，GitHub 后端，直接向仓库提交。
 - 两个集合（`public/admin/config.yml`）：
   - `posts`：文章，字段与 frontmatter 一一对应；使用 Simple Workflow，Save 直接提交 `main`，用 `draft` 控制是否上线。
-  - `settings`：单文件 `src/data/settings.json`，分「站点 / 作者 / 联系方式 / 关于页 / 页脚 / 社交链接」六组，字段见第 6 节。关于页的标题、陈述、段落、现在、时间线、工具、引用、底部按钮全部在这一组里，改文案不用碰代码。
+  - `settings`：单文件 `src/data/settings.json`，分「站点 / 导航 / 首页 / 作者 / 联系方式 / 关于页 / 页面文案 / 页脚 / 社交链接」九组，字段见第 6 节。全站骨架文案已全部搬进这一组，改文案不用碰代码。
 - 鉴权：GitHub OAuth App「边际博客后台」，回调固定 `https://api.netlify.com/auth/done`，在 Netlify Site configuration → Access & security → OAuth 安装 GitHub provider。
 - 未填 `repo` 时页面显示配置引导，而不是无法登录的界面。
 
@@ -289,7 +289,8 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 | `footer.copyright` | 版权行左侧 | 空（自动生成 © 2024–当前年 作者） |
 | `social[]` | 页脚、联系页、移动菜单 | 仅 GitHub |
 | `nav[]` | 页头、移动菜单、页脚导航 | `label` / `href`；可增删排序，清空则回退到 `consts.ts` 的默认五项 |
-| `home.*` | 首页首屏 | 眉标、大标题（换行断行）、强调词（换成 `<em>`）、导语（`{author}`/`{role}`/`{site}` 占位符）、按钮列表（`primary`/`ghost`/`quiet`） |
+| `home.*` | 首页 | 首屏（眉标/标题/强调词/导语/按钮）+ 小节标题 + 精选卡默认引文 + 无文章提示 + 订阅区 |
+| `pages.*` | 文章列表页 / 标签页 / 联系页 / 404 | 标题、SEO 描述、导语、空态、底部链接、表单标签与按钮；占位符 `{count}` `{admin}` `{author}` |
 | `about.*` | 关于页全部文案 | 标题、SEO 描述、开头陈述、正文段落（空行分段）、资料卡「在写」、现在、时间线、常用工具、结尾引用、底部行动区 |
 
 ### 6.2 `src/consts.ts`（技术配置，不在后台）

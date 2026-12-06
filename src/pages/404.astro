@@ -1,18 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+
+const copy = SITE.pages.notFound;
+const BTN_STYLES = new Set(['primary', 'ghost', 'quiet']);
+const btnClass = (style?: string) =>
+  BTN_STYLES.has(style ?? '') ? `btn btn--${style}` : 'btn btn--ghost';
 ---
 
-<BaseLayout title="页面不存在 · 404" description="这个地址没有对应的页面。" noindex={true}>
+<BaseLayout title="页面不存在 · 404" description={copy.seoDescription} noindex={true}>
   <div class="container notfound">
     <p class="notfound__code" aria-hidden="true">404</p>
-    <h1 class="notfound__title">找不到这一页。</h1>
-    <p class="notfound__lede">
-      地址可能已经变更，或者这篇文章还没发布。你可以回到首页，也可以按标签继续找。
-    </p>
+    <h1 class="notfound__title">{copy.title}</h1>
+    <p class="notfound__lede">{copy.lede}</p>
     <div class="notfound__actions">
-      <a class="btn btn--primary" href="/">回到首页</a>
-      <a class="btn btn--ghost" href="/posts">浏览文章</a>
-      <a class="btn btn--quiet" href="/tags">按标签查找</a>
+      {
+        copy.actions.map((action) => (
+          <a class={btnClass(action.style)} href={action.href}>{action.label}</a>
+        ))
+      }
     </div>
   </div>
 </BaseLayout>

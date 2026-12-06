@@ -1,28 +1,30 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostRow from '../../components/PostRow.astro';
+import CopyWithAdmin from '../../components/CopyWithAdmin.astro';
+import { SITE } from '../../consts';
+import { fill } from '../../utils/copy';
 import { collectTags, getPosts } from '../../utils/posts';
 
 const posts = await getPosts();
 const tags = collectTags(posts);
+const copy = SITE.pages.posts;
 ---
 
 <BaseLayout
-  title={`所有文章 · ${posts.length} 篇`}
-  description="按时间倒序排列的全部文章，可按标签筛选。"
+  title={`${copy.title} · ${posts.length} 篇`}
+  description={copy.seoDescription}
 >
   <div class="container">
     <header class="page-head">
-      <h1 class="page-title">所有文章</h1>
-      <p class="page-lede">
-        共 {posts.length} 篇，按时间倒序。没有分类层级，只有标签——它们更像是话题的集合，而不是归档的抽屉。
-      </p>
+      <h1 class="page-title">{copy.title}</h1>
+      <p class="page-lede">{fill(copy.lede, { count: posts.length })}</p>
     </header>
 
     {
       posts.length === 0 && (
         <p class="empty-note">
-          还没有文章。去 <a href="/admin/">内容后台</a> 新建一篇，发布后会自动出现在这里。
+          <CopyWithAdmin text={copy.empty} />
         </p>
       )
     }
@@ -30,7 +32,7 @@ const tags = collectTags(posts);
     <div class="filter-bar" hidden={posts.length === 0}>
       <div class="chip-list" id="filters" role="group" aria-label="按标签筛选">
         <button class="chip" type="button" data-tag="all" data-active="true" aria-pressed="true">
-          全部
+          {copy.filterAll}
           <span class="filter-count">{posts.length}</span>
         </button>
         {
@@ -42,7 +44,12 @@ const tags = collectTags(posts);
           ))
         }
       </div>
-      <p class="stat-text" id="result-count" aria-live="polite">显示 {posts.length} 篇</p>
+      <p
+        class="stat-text"
+        id="result-count"
+        aria-live="polite"
+        data-template={copy.resultCount}
+      >{fill(copy.resultCount, { count: posts.length })}</p>
     </div>
 
     <div class="post-list" id="post-list">
@@ -56,12 +63,12 @@ const tags = collectTags(posts);
     </div>
 
     <p class="empty-state" id="empty-state" hidden>
-      这个标签下还没有文章。<a href="/posts" id="empty-reset">查看全部文章</a>
+      {copy.emptyFiltered}<a href="/posts" id="empty-reset">{copy.emptyFilteredLink}</a>
     </p>
 
     <div class="archive-foot">
-      <span class="stat-text">按时间倒序 · 共 {posts.length} 篇</span>
-      <a class="btn btn--quiet" href="/tags">浏览标签 →</a>
+      <span class="stat-text">{fill(copy.footNote, { count: posts.length })}</span>
+      <a class="btn btn--quiet" href="/tags">{copy.footLink} →</a>
     </div>
   </div>
 </BaseLayout>
@@ -161,7 +168,10 @@ const tags = collectTags(posts);
         button.setAttribute('aria-pressed', String(active));
       });
 
-      count.textContent = `显示 ${shown} 篇`;
+      count.textContent = (count.dataset.template || '显示 {count} 篇').replace(
+        '{count}',
+        String(shown),
+      );
       if (empty) empty.hidden = shown > 0;
 
       if (push) {

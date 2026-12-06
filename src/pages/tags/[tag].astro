@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostRow from '../../components/PostRow.astro';
+import { SITE } from '../../consts';
+import { fill } from '../../utils/copy';
 import { collectTags, getPosts } from '../../utils/posts';
 
 export async function getStaticPaths() {
@@ -18,14 +20,15 @@ export async function getStaticPaths() {
 }
 
 const { tag, count, entries } = Astro.props;
+const copy = SITE.pages.tags;
 ---
 
-<BaseLayout title={`#${tag} · 标签`} description={`标签「${tag}」下的全部文章，共 ${count} 篇。`}>
+<BaseLayout title={`#${tag} · ${copy.title}`} description={`标签「${tag}」下的全部文章，共 ${count} 篇。`}>
   <div class="container">
     <header class="page-head">
-      <a class="back-link" href="/tags">← 全部标签</a>
+      <a class="back-link" href="/tags">← {copy.backLink}</a>
       <h1 class="page-title" style="margin-top:18px">#{tag}</h1>
-      <p class="page-lede">共 {count} 篇文章，按发布时间倒序排列。</p>
+      <p class="page-lede">{fill(copy.singleLede, { count })}</p>
     </header>
 
     <div class="post-list">
@@ -33,7 +36,7 @@ const { tag, count, entries } = Astro.props;
     </div>
 
     <div class="tag-foot">
-      <a class="btn btn--quiet" href="/tags">← 返回标签列表</a>
+      <a class="btn btn--quiet" href="/tags">← {copy.singleFootLink}</a>
     </div>
   </div>
 </BaseLayout>

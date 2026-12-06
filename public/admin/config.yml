@@ -199,6 +199,62 @@ collections:
                     options: ['primary', 'ghost', 'quiet']
                     default: ghost
                     hint: primary 为蓝底主按钮，ghost 为描边按钮，quiet 为纯文字
+              - name: sections
+                label: 首页小节标题
+                widget: object
+                fields:
+                  - name: featured
+                    label: 精选
+                    widget: string
+                  - name: latest
+                    label: 最新文章
+                    widget: string
+                  - name: latestMore
+                    label: 「最新文章」右侧链接文字
+                    widget: string
+                    hint: 会自动补一个箭头
+                  - name: topics
+                    label: 常写的话题
+                    widget: string
+                  - name: topicsMore
+                    label: 「话题」右侧链接文字
+                    widget: string
+              - name: fallbackQuote
+                label: 精选卡默认引文
+                widget: string
+                required: false
+                hint: 文章没填「引文」时，精选卡右侧显示这一句
+              - name: empty
+                label: 没有文章时的提示
+                widget: text
+                required: false
+                hint: '{admin} 会替换成指向内容后台的链接'
+              - name: subscribe
+                label: 订阅区
+                widget: object
+                fields:
+                  - name: title
+                    label: 标题
+                    widget: string
+                  - name: text
+                    label: 说明
+                    widget: text
+                  - name: actions
+                    label: 按钮
+                    widget: list
+                    hint: 清空则整排按钮不显示
+                    fields:
+                      - name: label
+                        label: 文字
+                        widget: string
+                      - name: href
+                        label: 链接
+                        widget: string
+                      - name: style
+                        label: 样式
+                        widget: select
+                        options: ['primary', 'ghost', 'quiet']
+                        default: ghost
 
           - name: author
             label: 作者
@@ -353,6 +409,171 @@ collections:
                     widget: string
                     required: false
                     hint: '站内写 /contact；也可写 mailto:邮箱'
+
+          - name: pages
+            label: 页面文案
+            widget: object
+            hint: '可用占位符：{count} 篇数、{admin} 内容后台链接'
+            fields:
+              - name: posts
+                label: 文章列表页
+                widget: object
+                fields:
+                  - name: title
+                    label: 页面标题
+                    widget: string
+                  - name: seoDescription
+                    label: 页面描述（SEO）
+                    widget: text
+                  - name: lede
+                    label: 导语
+                    widget: text
+                    hint: '{count} 会替换成文章数'
+                  - name: filterAll
+                    label: 「全部」筛选按钮
+                    widget: string
+                  - name: resultCount
+                    label: 结果计数
+                    widget: string
+                    hint: '筛选后实时更新，{count} 会替换成数量'
+                  - name: empty
+                    label: 无文章提示
+                    widget: text
+                    required: false
+                  - name: emptyFiltered
+                    label: 筛选无结果提示
+                    widget: string
+                    required: false
+                  - name: emptyFilteredLink
+                    label: 筛选无结果时的链接文字
+                    widget: string
+                    required: false
+                  - name: footNote
+                    label: 底部说明
+                    widget: string
+                    hint: '{count} 会替换成文章数'
+                  - name: footLink
+                    label: 底部链接文字
+                    widget: string
+              - name: tags
+                label: 标签页
+                widget: object
+                fields:
+                  - name: title
+                    label: 页面标题
+                    widget: string
+                  - name: seoDescription
+                    label: 页面描述（SEO）
+                    widget: text
+                  - name: lede
+                    label: 导语
+                    widget: text
+                    hint: '{count} 会替换成标签数'
+                  - name: empty
+                    label: 无标签提示
+                    widget: text
+                    required: false
+                  - name: footNote
+                    label: 底部说明
+                    widget: string
+                    hint: '{count} 会替换成文章数'
+                  - name: footLink
+                    label: 底部链接文字
+                    widget: string
+                  - name: backLink
+                    label: 单个标签页的返回链接
+                    widget: string
+                  - name: singleLede
+                    label: 单个标签页导语
+                    widget: text
+                    hint: '{count} 会替换成文章数'
+                  - name: singleFootLink
+                    label: 单个标签页底部链接
+                    widget: string
+              - name: contact
+                label: 联系页
+                widget: object
+                fields:
+                  - name: title
+                    label: 页面标题
+                    widget: string
+                  - name: seoDescription
+                    label: 页面描述（SEO）
+                    widget: text
+                    hint: '{author} 会替换成作者名'
+                  - name: lede
+                    label: 导语
+                    widget: text
+                  - name: channelHeading
+                    label: 左栏标题
+                    widget: string
+                  - name: emailNote
+                    label: 邮箱下方说明
+                    widget: string
+                  - name: formHeading
+                    label: 右栏标题
+                    widget: string
+                  - name: formName
+                    label: 表单「称呼」标签
+                    widget: string
+                  - name: formNamePlaceholder
+                    label: 称呼输入提示
+                    widget: string
+                  - name: formEmail
+                    label: 表单「邮箱」标签
+                    widget: string
+                  - name: formEmailPlaceholder
+                    label: 邮箱输入提示
+                    widget: string
+                  - name: formMessage
+                    label: 表单「内容」标签
+                    widget: string
+                  - name: formMessagePlaceholder
+                    label: 内容输入提示
+                    widget: text
+                  - name: submit
+                    label: 发送按钮
+                    widget: string
+                  - name: endpointNote
+                    label: 接表单服务后的说明
+                    widget: text
+                    hint: 仅在配置了表单端点时显示
+                  - name: phoneNote
+                    label: 电话渠道说明
+                    widget: string
+                    required: false
+                  - name: wechatNote
+                    label: 微信渠道说明
+                    widget: string
+                    required: false
+              - name: notFound
+                label: 404 页
+                widget: object
+                fields:
+                  - name: title
+                    label: 标题
+                    widget: string
+                  - name: lede
+                    label: 说明
+                    widget: text
+                  - name: seoDescription
+                    label: 页面描述（SEO）
+                    widget: text
+                  - name: actions
+                    label: 按钮
+                    widget: list
+                    fields:
+                      - name: label
+                        label: 文字
+                        widget: string
+                      - name: href
+                        label: 链接
+                        widget: string
+                      - name: style
+                        label: 样式
+                        widget: select
+                        options: ['primary', 'ghost', 'quiet']
+                        default: ghost
 
           - name: footer
             label: 页脚

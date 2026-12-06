@@ -1,23 +1,24 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../consts';
+import { fill } from '../../utils/copy';
 import { collectTags, getPosts } from '../../utils/posts';
 
 const posts = await getPosts();
 const tags = collectTags(posts);
+const copy = SITE.pages.tags;
 ---
 
-<BaseLayout title="标签" description="按话题浏览全部文章。">
+<BaseLayout title={copy.title} description={copy.seoDescription}>
   <div class="container">
     <header class="page-head">
-      <h1 class="page-title">标签</h1>
-      <p class="page-lede">
-        {tags.length} 个话题，覆盖设计、工程与写作。标签不做层级，一篇文章可以同时属于多个话题。
-      </p>
+      <h1 class="page-title">{copy.title}</h1>
+      <p class="page-lede">{fill(copy.lede, { count: tags.length })}</p>
     </header>
 
     {
       tags.length === 0 && (
-        <p class="empty-note">还没有标签。文章发布后，写在 frontmatter 里的标签会自动汇总到这里。</p>
+        <p class="empty-note">{copy.empty}</p>
       )
     }
 
@@ -37,8 +38,8 @@ const tags = collectTags(posts);
     </div>
 
     <div class="archive-foot">
-      <span class="stat-text">共 {posts.length} 篇文章</span>
-      <a class="btn btn--quiet" href="/posts">按时间浏览 →</a>
+      <span class="stat-text">{fill(copy.footNote, { count: posts.length })}</span>
+      <a class="btn btn--quiet" href="/posts">{copy.footLink} →</a>
     </div>
   </div>
 </BaseLayout>

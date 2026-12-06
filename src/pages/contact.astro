@@ -1,12 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../consts';
+import { fill } from '../utils/copy';
 
 /**
  * 联系方式来自 src/data/settings.json（后台「站点信息」可改）：
  * contact.email / contact.phone / contact.wechat 与 social 列表。
  * 留空的项不会出现在页面上。
  */
+const copy = SITE.pages.contact;
+
 type Channel = {
   label: string;
   value: string;
@@ -22,12 +25,12 @@ if (SITE.phone) {
     label: '电话',
     value: SITE.phone,
     href: `tel:${SITE.phone.replace(/\s/g, '')}`,
-    note: '工作时间拨打',
+    note: copy.phoneNote,
   });
 }
 
 if (SITE.wechat) {
-  channels.push({ label: '微信', value: SITE.wechat, note: '添加时请注明来意' });
+  channels.push({ label: '微信', value: SITE.wechat, note: copy.wechatNote });
 }
 
 for (const item of SITE.social) {
@@ -42,24 +45,22 @@ for (const item of SITE.social) {
 const hasEndpoint = Boolean(SITE.formEndpoint);
 ---
 
-<BaseLayout title={`联系 · ${SITE.name}`} description={`联系 ${SITE.author}：邮件、社交账号与留言表单。`}>
+<BaseLayout title={`${copy.title} · ${SITE.name}`} description={fill(copy.seoDescription, { author: SITE.author })}>
   <div class="container">
     <header class="page-head">
-      <h1 class="page-title">联系</h1>
-      <p class="page-lede">
-        对文章有疑问、发现错误，或者想聊设计系统与排版，都欢迎直接写信。我回复得不算快，但每封都会看。
-      </p>
+      <h1 class="page-title">{copy.title}</h1>
+      <p class="page-lede">{copy.lede}</p>
     </header>
 
     <div class="contact-grid">
       <section aria-labelledby="channels-title">
-        <h2 id="channels-title" class="col-label">直接联系</h2>
+        <h2 id="channels-title" class="col-label">{copy.channelHeading}</h2>
 
         <a class="email-link" href={`mailto:${SITE.email}`}>
           {SITE.email}
           <span class="arrow" aria-hidden="true">→</span>
         </a>
-        <p class="email-note">最可靠的方式，通常两天内回复。</p>
+        <p class="email-note">{copy.emailNote}</p>
 
         <ul class="channel-list" role="list" hidden={channels.length === 0}>
           {
@@ -94,7 +95,7 @@ const hasEndpoint = Boolean(SITE.formEndpoint);
       </section>
 
       <section aria-labelledby="form-title">
-        <h2 id="form-title" class="col-label">留言</h2>
+        <h2 id="form-title" class="col-label">{copy.formHeading}</h2>
 
         <form
           class="contact-form"
@@ -105,28 +106,28 @@ const hasEndpoint = Boolean(SITE.formEndpoint);
           data-email={SITE.email}
         >
           <div class="field">
-            <label for="name">称呼</label>
-            <input id="name" name="name" type="text" autocomplete="name" placeholder="怎么称呼你" required />
+            <label for="name">{copy.formName}</label>
+            <input id="name" name="name" type="text" autocomplete="name" placeholder={copy.formNamePlaceholder} required />
           </div>
 
           <div class="field">
-            <label for="email">邮箱</label>
+            <label for="email">{copy.formEmail}</label>
             <input
               id="email"
               name="email"
               type="email"
               autocomplete="email"
-              placeholder="用于回复你"
+              placeholder={copy.formEmailPlaceholder}
               required
             />
           </div>
 
           <div class="field">
-            <label for="message">内容</label>
+            <label for="message">{copy.formMessage}</label>
             <textarea
               id="message"
               name="message"
-              placeholder="想聊什么？如果是文章里的问题，注明标题会更快。"
+              placeholder={copy.formMessagePlaceholder}
               required
             ></textarea>
           </div>
@@ -134,9 +135,9 @@ const hasEndpoint = Boolean(SITE.formEndpoint);
           <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="honeypot" aria-hidden="true" />
 
           <div class="form-actions">
-            <button class="btn btn--primary" type="submit">发送</button>
+            <button class="btn btn--primary" type="submit">{copy.submit}</button>
             <span class="form-note" id="form-status" role="status" aria-live="polite">
-              {hasEndpoint ? '提交后将由表单服务转发到我的邮箱。' : SITE.formNote}
+              {hasEndpoint ? copy.endpointNote : SITE.formNote}
             </span>
           </div>
         </form>

@@ -19,8 +19,9 @@ const FALLBACK_NAV: { label: string; href: string }[] = [
   { label: '联系', href: '/contact' },
 ];
 
-/** 首页首屏文案：{author} / {role} / {site} 会被替换成对应值，其余按原样输出 */
+/** 首页文案：{author} / {role} / {site} 会被替换成对应值，其余按原样输出 */
 const homeCopy = {
+  ...settings.home,
   eyebrow: settings.home?.eyebrow ?? '',
   title: settings.home?.title ?? '',
   accent: settings.home?.accent ?? '',
@@ -69,6 +70,9 @@ export const SITE = {
 
   /** 首页首屏：眉标、标题、强调词、导语、两个按钮 */
   home: homeCopy,
+
+  /** 各页面骨架文案：列表页、标签页、联系页、404（后台「站点信息 → 页面文案」编辑） */
+  pages: settings.pages,
 
   /**
    * Giscus 评论（基于 GitHub Discussions，免费且无服务端）。

@@ -187,12 +187,14 @@ npm run build      # 产出 dist/
 npm run deploy:cf
 ```
 
+**在线后台自动发布**：仓库已带 `.github/workflows/deploy-cloudflare.yml`。在 GitHub 仓库加好 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID` 两个 secret 后，`/admin` 里发布文章会提交到 `main`，GitHub Action 自动构建并部署到 `marginalia-jin`，不用再跑本地命令。
+
 完整步骤、自动部署与自定义域名见 [`docs/cloudflare-pages.md`](docs/cloudflare-pages.md)。Git 集成构建时设置：
 
 - `NODE_VERSION=22`
 - `SITE_URL=https://你的域名`（影响 sitemap、RSS、canonical 与 `robots.txt`）
 
-域名只有一个来源：优先读构建环境变量 `SITE_URL`，未设置时才退回旧的 Netlify 域名。`robots.txt` 已改为构建期生成，不需要再手改静态文件。
+域名只有一个来源：优先读构建环境变量 `SITE_URL`，未设置时退回 `https://marginalia-jin.pages.dev`。`robots.txt` 已改为构建期生成，不需要再手改静态文件。
 
 ---
 

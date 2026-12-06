@@ -120,9 +120,9 @@ Token 存在浏览器 localStorage，只适合自己一个人用。不要把 tok
 
 当前 `marginalia-jin` 是 Direct Upload，push 不会自动构建。两个选择：
 
-### A. GitHub Action（保留当前项目）
+### A. GitHub Action（保留当前项目，已加入 workflow）
 
-在仓库加 `.github/workflows/deploy-cloudflare.yml`，用 `cloudflare/wrangler-action@v3` 在 push 后执行：
+仓库已有 [`.github/workflows/deploy-cloudflare.yml`](../.github/workflows/deploy-cloudflare.yml)，在 `main` 有新提交时自动执行：
 
 ```bash
 npm ci
@@ -130,10 +130,17 @@ npm run build
 npx wrangler pages deploy dist --project-name marginalia-jin --branch main
 ```
 
-需要在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 加两个 secret：
+现在只差两个 GitHub secret：
 
-- `CLOUDFLARE_API_TOKEN`：Cloudflare Dashboard → My Profile → API Tokens → Create Token，权限至少包含 **Cloudflare Pages: Edit**
-- `CLOUDFLARE_ACCOUNT_ID`：`16603d2eb681ba29bbc1692562a2dde9`
+1. 打开 <https://github.com/LuoJynx/My_Blog/settings/secrets/actions>
+2. **New repository secret** → `CLOUDFLARE_API_TOKEN`
+   - Cloudflare Dashboard → My Profile → API Tokens → Create Token
+   - 权限：**Account → Cloudflare Pages → Edit**
+   - Account Resources：选 `your-account's Account`
+3. **New repository secret** → `CLOUDFLARE_ACCOUNT_ID`
+   - 值：`16603d2eb681ba29bbc1692562a2dde9`
+
+没有 secret 时 workflow 会打印 warning 并跳过，不会把站点弄坏；加好后下一次 publish 就会自动部署。
 
 ### B. 删掉 Direct Upload 项目，重建为 Git 项目
 

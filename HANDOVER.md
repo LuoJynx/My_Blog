@@ -374,8 +374,9 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 - **已上线**：https://marginalia-jin.pages.dev
 - **Pages 项目**：`marginalia-jin`，生产分支 `main`，类型是 **Direct Upload**（不是 Git 自动构建）。
 - **已改仓库**：`SITE_URL`、`public/_headers`、`.node-version`、构建期 `robots.txt`、CMS token 登录、迁移手册 `docs/cloudflare-pages.md`。
-- **更新方式**：`npm run deploy:cf`（本地构建 + Wrangler 上传）。
-- **未完成**：自定义域名、push 自动部署（Direct Upload 不能切 Git；可加 GitHub Action 或重建项目）。
+- **更新方式**：`npm run deploy:cf`（本地构建 + Wrangler 上传）；仓库已加 `.github/workflows/deploy-cloudflare.yml`。
+- **自动发布**：在 GitHub 加 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` 两个 secret 后，`/admin` 发布文章 → push `main` → Action 自动部署；没有 secret 时 Action 会跳过，不会弄坏站点。
+- **未完成**：自定义域名、两个 GitHub secret。
 - **旧 Netlify**：Free credits 耗尽，生产部署暂停；保留作回滚，稳定后再删。
 - **以后迁服务器**：Nginx/Caddy 指向 `dist/`；DNS A/AAAA 改到服务器 IP；`SITE_URL` 保持同一个正式域名。
 

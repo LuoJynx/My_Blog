@@ -76,7 +76,8 @@ backend:
 3. 按提示到 GitHub 创建 **Fine-grained personal access token**：
    - Repository access：只选 `LuoJynx/My_Blog`
    - Contents：Read and write
-   - Pull requests：Read and write（当前用了 `editorial_workflow`，没有这个权限会在发布时失败）
+
+当前是 Simple Workflow，Save 直接提交 `main`；不需要 Pull requests 权限。
 4. 粘贴 token，登录。
 
 Token 存在浏览器 localStorage，只适合自己一个人用。不要把 token 提交到仓库。

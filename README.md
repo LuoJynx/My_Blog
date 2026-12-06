@@ -113,7 +113,8 @@ backend:
 
 - Repository access：只选 `LuoJynx/My_Blog`
 - Contents：Read and write
-- Pull requests：Read and write（当前用了 `editorial_workflow`，发布时需要）
+
+当前用 Simple Workflow：在后台按 **Save** 会直接提交到 `main`，触发 GitHub Action 自动部署。想先写后发，把文章字段「草稿」打开。
 
 如果想恢复「Sign In with GitHub」按钮，再部署 [`sveltia-cms-auth`](https://github.com/sveltia/sveltia-cms-auth) Worker，把 `base_url` 填进 `config.yml`，并把 `auth_methods` 改成 `[oauth, token]`。
 
@@ -124,7 +125,7 @@ backend:
 > 后台地址：本地 `http://localhost:4321/admin`，线上 `https://你的域名/admin`。带不带末尾斜杠都可以；开发服务器与静态托管的行为一致（因为它是一个路由页面，不是 `public/` 下的静态文件）。
 > 未填写 `repo` 时，页面会直接显示配置指引而不是一个无法登录的界面。
 
-后台能力：新建/编辑/删除文章、草稿与审核流程（`publish_mode: editorial_workflow`）、图片上传（落到 `public/images/`）、按标题或日期排序。字段定义在 `config.yml`，改字段不需要动代码。
+后台能力：新建/编辑/删除文章、`draft` 草稿、图片上传（落到 `public/images/`）、按标题或日期排序。保存即提交 `main`，由 GitHub Action 自动部署。字段定义在 `config.yml`，改字段不需要动代码。
 
 ---
 

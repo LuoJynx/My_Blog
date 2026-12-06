@@ -209,7 +209,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 - 入口：`/admin`（`src/pages/admin/index.astro` 真路由，开发与生产行为一致）。
 - 引擎：Sveltia CMS，GitHub 后端，直接向仓库提交。
 - 两个集合（`public/admin/config.yml`）：
-  - `posts`：文章，字段与 frontmatter 一一对应，`publish_mode: editorial_workflow`。
+  - `posts`：文章，字段与 frontmatter 一一对应；使用 Simple Workflow，Save 直接提交 `main`，用 `draft` 控制是否上线。
   - `settings`：单文件 `src/data/settings.json`，字段见第 6 节。
 - 鉴权：GitHub OAuth App「边际博客后台」，回调固定 `https://api.netlify.com/auth/done`，在 Netlify Site configuration → Access & security → OAuth 安装 GitHub provider。
 - 未填 `repo` 时页面显示配置引导，而不是无法登录的界面。

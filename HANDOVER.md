@@ -62,7 +62,7 @@
 ```
 Blog/
 ├── astro.config.mjs          # site 优先读 SITE_URL、sitemap、Shiki 双主题、构建格式
-├── netlify.toml              # 保留作回滚；Cloudflare Pages 会忽略
+├── netlify.toml              # 历史遗留（Netlify 回滚位，已锁定）；Cloudflare 与 Nginx 都忽略它
 ├── .node-version             # 22，Cloudflare Pages 构建版本
 ├── package.json
 ├── README.md                 # 面向使用者的说明（安装、写作、部署、后台）
@@ -311,7 +311,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 | 文件 | 关键内容 |
 | --- | --- |
 | `astro.config.mjs` | `site: process.env.SITE_URL ?? 旧 Netlify 域名`；`trailingSlash: 'ignore'`；`build.format: 'directory'`；sitemap 过滤 `/admin` |
-| `netlify.toml` | 保留作回滚；`npm run build` → `dist`；Node 22；`/_astro/*` 长缓存；HTML 不缓存；`/admin/*` noindex |
+| `netlify.toml` | 历史遗留，仅 Netlify 会读；Cloudflare 与 Nginx 均忽略。Netlify 免费额度耗尽后已无实际作用，可安全删除（需要时用 `git show <提交>:netlify.toml` 取回） |
 | `public/_headers` | Cloudflare Pages 缓存/安全头；`/_astro/*` 长缓存，`/admin/*` noindex |
 | `public/admin/config.yml` | 两个集合；**YAML 只能用 `#` 注释**；`auth_methods: [token]`，不再依赖 Netlify OAuth |
 | `src/pages/robots.txt.ts` | sitemap 地址跟随 `Astro.site`，换域名不用手改 |

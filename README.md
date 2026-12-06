@@ -180,7 +180,7 @@ npm run build      # 产出 dist/
 | Cloudflare Pages | `npm run build` | `dist` |
 | GitHub Pages | `npm run build` | `dist` |
 
-仓库内保留 `netlify.toml` 作为回滚入口；Cloudflare Pages 会忽略它。
+仓库里的 `netlify.toml` 是历史遗留（Netlify 免费额度已耗尽），Cloudflare 与 Nginx 都忽略它，可安全删除。真正的迁移资产在 `deploy/` 目录。
 
 **当前线上是 Cloudflare Pages**：`marginalia-jin`（Direct Upload），地址 https://marginalia-jin.pages.dev。改完内容后运行：
 

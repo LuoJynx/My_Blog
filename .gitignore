@@ -9,6 +9,8 @@ Thumbs.db
 *.log
 # 封面变体由 scripts/optimize-covers.mjs 在构建前生成，不入库
 public/images/_opt/
+# wrangler 本地缓存（不影响仓库内容）
+.wrangler/
 # 本地截图与浏览器临时目录
 .shots/
 # Windows 控制台设备名，MSYS 系 git 会把它报成未跟踪条目（磁盘上并无此文件）

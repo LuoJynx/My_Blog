@@ -55,7 +55,7 @@ const facts = [
     {
       about.now.length > 0 && (
         <section class="block">
-          <h2 class="block__title">现在</h2>
+          {about.sections.now.trim() && <h2 class="block__title">{about.sections.now}</h2>}
           <div class="now-list">
             {about.now.map((item) => (
               <div class="now-item">
@@ -71,7 +71,7 @@ const facts = [
     {
       about.timeline.length > 0 && (
         <section class="block">
-          <h2 class="block__title">时间线</h2>
+          {about.sections.timeline.trim() && <h2 class="block__title">{about.sections.timeline}</h2>}
           <ol class="timeline" role="list">
             {about.timeline.map((item) => (
               <li class="timeline__item">
@@ -90,7 +90,7 @@ const facts = [
     {
       about.stack.length > 0 && (
         <section class="block">
-          <h2 class="block__title">常用工具</h2>
+          {about.sections.stack.trim() && <h2 class="block__title">{about.sections.stack}</h2>}
           <div class="chip-list">
             {about.stack.map((item) => <span class="chip">{item.name}</span>)}
           </div>

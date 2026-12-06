@@ -217,6 +217,23 @@ collections:
                     label: 在写
                     widget: string
                     hint: 右侧资料卡第三行的值；所在地、职业、联系分别跟随「作者」「联系方式」
+              - name: sections
+                label: 小节标题
+                widget: object
+                fields:
+                  - name: now
+                    label: 「现在」标题
+                    widget: string
+                    required: false
+                    hint: 留空则不显示这个小标题
+                  - name: timeline
+                    label: 「时间线」标题
+                    widget: string
+                    required: false
+                  - name: stack
+                    label: 「常用工具」标题
+                    widget: string
+                    required: false
               - name: now
                 label: 现在
                 widget: list

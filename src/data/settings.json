@@ -27,6 +27,11 @@
     "facts": {
       "writing": "设计、工程与长期主义"
     },
+    "sections": {
+      "now": "现在",
+      "timeline": "时间线",
+      "stack": "常用工具"
+    },
     "now": [
       {
         "label": "在做",

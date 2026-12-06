@@ -68,6 +68,9 @@ Blog/
 ├── README.md                 # 面向使用者的说明（安装、写作、部署、后台）
 ├── HANDOVER.md               # 本文件
 ├── docs/cloudflare-pages.md  # Netlify → Cloudflare Pages → 自建服务器迁移手册
+├── deploy/                   # ★ 腾讯云搬迁包：Nginx / Caddy / systemd / 推送脚本 + 总纲
+├── functions/api/            # Pages Functions（动态端点，目前只有 daylight）
+├── server/index.mjs          # 搬迁后的 Node 版端点骨架（零依赖，接口契约与 Functions 一致）
 ├── push-to-github.bat        # 本机一键推送（未入库，见 .gitignore）
 ├── public/
 │   ├── _headers              # Cloudflare Pages 缓存与安全头
@@ -602,6 +605,19 @@ curl -s https://marginalia-jin.pages.dev/api/<名字>
 表单另说：如果只有零星来信，**保持现在的 mailto 反而是最优解**——零后端、零费用、零维护，读者点一下就能写。要不要真收信，取决于你想不想要"不打开邮件客户端也能提交"。
 
 ### 13.4 搬到腾讯云那天要做什么
+
+**现成资产在 `deploy/` 目录**，不用从零写配置：
+
+| 文件 | 用途 |
+| --- | --- |
+| `deploy/README.md` | 九步总纲：服务器准备 → 部署 → Web 服务器 → 动态端点 → DNS → 验证 → 回滚 → 收尾 |
+| `deploy/nginx/marginalia.conf` | 与 `public/_headers` 逐条对齐的 Nginx 配置（缓存、安全头、noindex、404） |
+| `deploy/caddy/Caddyfile` | 自动 HTTPS 的等价配置 |
+| `deploy/systemd/marginalia-api.service` | 需要用 Node 跑端点时的服务单元 |
+| `deploy/scripts/push.sh` | 一键：隐私扫描 → 构建 → rsync |
+| `server/index.mjs` | Node 版 `/api/daylight` 骨架，契约与 Functions 完全相同 |
+
+命令模板见 `deploy/README.md`；下面是手动流程，用于理解每一步在做什么。
 
 ```bash
 # 1. 构建产物照搬

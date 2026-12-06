@@ -1,0 +1,55 @@
+# 边际 Marginalia · Caddyfile
+#
+# 比 Nginx 短得多，而且自动申请/续期证书，不想折腾 certbot 就选这个。
+#
+# 用法：
+#   sudo cp deploy/caddy/Caddyfile /etc/caddy/Caddyfile
+#   sudo systemctl reload caddy
+#
+# 替换清单：把所有 marginalia.example.com 换成你的正式域名，
+#           把 root 路径换成实际的 dist 位置。
+
+marginalia.example.com, www.marginalia.example.com {
+	root * /var/www/marginalia/dist
+	encode zstd gzip
+
+	# 带哈希的构建产物：一年缓存
+	@immutable path /_astro/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	# 后台不进搜索引擎
+	@admin path /admin/*
+	header @admin X-Robots-Tag "noindex, nofollow"
+
+	# 全站安全头
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	# Astro 的 directory 格式 + 允许省略结尾斜杠
+	try_files {path} {path}/index.html {path}.html
+
+	# 站点自己的 404
+	handle_errors {
+		@404 expression {err.status_code} == 404
+		rewrite @404 /404.html
+		file_server
+	}
+
+	file_server
+
+	# ---------- 可选：动态端点 ----------
+	# 不跑 Node 服务就整段删掉，前端会自动退回系统偏好。
+	#
+	# handle /api/* {
+	# 	reverse_proxy 127.0.0.1:8787
+	# }
+}
+
+# www 跳主域
+www.marginalia.example.com {
+	redir https://marginalia.example.com{uri} permanent
+}

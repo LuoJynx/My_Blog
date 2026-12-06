@@ -409,7 +409,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 - **自动发布**：在 GitHub 加 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` 两个 secret 后，`/admin` 发布文章 → push `main` → Action 自动部署；没有 secret 时 Action 会跳过，不会弄坏站点。
 - **未完成**：自定义域名、两个 GitHub secret。
 - **旧 Netlify**：Free credits 耗尽，生产部署暂停；保留作回滚，稳定后再删。
-- **以后迁服务器**：Nginx/Caddy 指向 `dist/`；DNS A/AAAA 改到服务器 IP；`SITE_URL` 保持同一个正式域名。
+- **以后迁服务器**：静态部分 Nginx/Caddy 指向 `dist/`；DNS A/AAAA 改到服务器 IP；`SITE_URL` 保持同一个正式域名。动态端点与平台绑定项的处理见 **13.4**。
 
 ---
 
@@ -532,3 +532,102 @@ npm run privacy      # 扫工作区 + 全部提交历史
 1. 任何改动提交前，先 `npm run privacy`；有命中就先修，别用 `--no-verify` 绕过。
 2. 需要令牌才能跑的活儿（`npm run quota` 等），从 `~/_creds/tokens.txt` 读，**不要打印、不要写进任何文件、不要在对话里复述**。
 3. 新增文档时，示例一律用占位符：`<repo>`、`<本地凭据目录>`、`user@example.com`。
+
+---
+
+## 13. 动态功能与可移植性
+
+现状：站点仍是**静态优先**，`dist/` 可以直接丢给任何 Web 服务器。唯一的动态端点是 `functions/api/daylight.js`（取访客经纬度算日出日落）。这个站以后会长更多需要服务端的功能，而**最终目标是搬到腾讯云**——所以下面这套约定既是"怎么加"，也是"怎么搬"。
+
+### 13.1 平台绑定清单
+
+搬迁到腾讯云时，**只有下面这些是 Cloudflare 专属**，其余全是标准 Web 技术：
+
+| 绑定项 | 位置 | 搬迁处理 |
+| --- | --- | --- |
+| `functions/api/*.js`（Pages Functions） | 仓库 `functions/` | 逐个改写成 Node/Deno 的普通 HTTP 处理函数；代码里用的是标准 `Request`/`Response`，业务逻辑基本不用动 |
+| `request.cf`（位置、时区、国家） | `functions/api/daylight.js` | Cloudflare 专有。腾讯云换成解析 `X-Forwarded-For` + 自建 IP 库（或腾讯位置服务），或干脆去掉这个功能、退回系统偏好 |
+| `_headers` / `_redirects` | `public/` | 换成 Nginx 的 `add_header` / `location`，或 Caddyfile |
+| Pages 部署与回滚 | CI workflow | 改成 `rsync` 到服务器 + `systemctl reload nginx` |
+| `wrangler pages deploy` | `package.json`、CI | 换成你自己的部署脚本 |
+| CMS 的 GitHub 后端 | `public/admin/config.yml` | **不受影响**，它直接打 GitHub API，与托管平台无关 |
+
+**不绑定的部分**：Astro 构建、Markdown 内容、`settings.json`、设计令牌、客户端脚本、`scripts/*.mjs`。这些搬到哪都一样跑。
+
+### 13.2 新增动态端点的完整流程
+
+```bash
+# 1. 写文件：必须是 functions/api/<名字>.js，导出 onRequestGet / onRequestPost
+#    路由 = 文件名。/api/stats.js → GET /api/stats
+
+# 2. 本地调试：Astro 的 preview 不跑 Functions，要用 wrangler 的本地运行时
+npm run build
+npx --yes wrangler@latest pages dev dist --port 8788
+#   然后在 http://localhost:8788/api/<名字> 测
+
+# 3. 类型与构建自检
+npm run check && npm run build
+
+# 4. 隐私扫描（钩子也会拦，但先自己跑一次）
+npm run privacy
+
+# 5. 提交推送，CI 自动部署
+git add -A && git commit -m "feat: ..." && git push
+
+# 6. 上线后实测端点
+curl -s https://marginalia-jin.pages.dev/api/<名字>
+```
+
+**硬性约定：**
+
+1. **只放 `functions/api/`，不要放到根 `functions/`**。放在根目录会接管所有路径，静态站直接失效。
+2. **端点必须无状态或显式声明存储**。静态资源不经过 Functions，端点是独立附加层。
+3. **错误不能拖垮静态站**。Functions 运行时抛错只影响该路由（返回 500），静态页面照常。若 Functions 文件本身语法错误，wrangler 会拒绝部署，线上保持旧版——**这两种情况都不会让站点白屏**。
+4. **响应头必须带 `cache-control: private` 或明确的 `s-maxage`**，否则可能把个人化数据缓存到 CDN。
+5. **不要引入 Cloudflare 专属能力做核心功能**（KV / D1 / Durable Objects / R2）。真要存储，先看 13.3 的取舍。
+
+### 13.3 两个半成品的补法（都是"以后要补"）
+
+现状：点赞与阅读量只写 `localStorage`，换设备就归零；联系表单点发送会打开邮件客户端。
+
+| 功能 | 方案 A（留在 Cloudflare） | 方案 B（可迁移） | 搬迁成本 |
+| --- | --- | --- | --- |
+| 点赞 / 阅读量 | Pages Function + **KV**（键值对，一个 key 存一个数字） | Pages Function + **D1**（SQLite，标准 SQL） | KV：导出成 JSON 容易，但 KV API 要重写；D1：导出 `.sql`，换 MySQL/PG 只改连接层 |
+| 联系表单 | Pages Function 转发到邮件服务（Resend / SMTP） | 直接用 Formspree 之类，前端换 `action` 即可 | 转发逻辑 20 行，搬迁时改收件配置；第三方方案则完全不动 |
+
+**推荐：点赞用 D1。** 理由不是性能，是**可迁移**——SQL 是标准，`mysqldump` 那套你搬到腾讯云也认得；KV 的 API 是 Cloudflare 自定义形状，换平台等于重写。
+
+**无论选哪个，都要做一层薄封装**：页面只调 `/api/stats`，不关心后端是 KV 还是 D1。这样搬迁只改函数内部，前端零改动。
+
+表单另说：如果只有零星来信，**保持现在的 mailto 反而是最优解**——零后端、零费用、零维护，读者点一下就能写。要不要真收信，取决于你想不想要"不打开邮件客户端也能提交"。
+
+### 13.4 搬到腾讯云那天要做什么
+
+```bash
+# 1. 构建产物照搬
+npm ci && npm run build        # 得到 dist/
+
+# 2. 静态部分：Nginx 指向 dist（与现在完全一致）
+#    root /var/www/marginalia/dist;
+#    try_files $uri $uri/ $uri.html =404;
+
+# 3. 动态部分：把 functions/api/*.js 改写成独立的 Node 服务
+#    或在腾讯云函数 SCF / 轻量应用服务器上跑一个小 Express/Hono
+#    路由保持 /api/*，前端不用改
+
+# 4. 域名与 DNS
+#    A/AAAA 指向服务器；把 astro.config.mjs 的 SITE_URL 保持同一个正式域名，canonical / sitemap / RSS 不会变
+
+# 5. CMS 不用动（它直接打 GitHub API）
+
+# 6. 部署方式换成 git pull + build + reload，或 rsync
+```
+
+**证伪检查**：搬完后访问 `/`、`/posts/xxx/`、`/tags/工程/`、`/rss.xml`、`/search.json`、`/admin/`，以及每一个 `/api/*`。静态站只要 `dist/` 完整就不会错，出问题一定在服务器配置或动态端点。
+
+### 13.5 接手须知
+
+- 加动态端点前先问：**这个功能真的需要服务器吗**？能用 localStorage、静态 JSON、纯前端算出来的，一律不加。
+- 加之前把 13.2 的六步走完；不要跳过 `wrangler pages dev` 的本地验证。
+- 涉及存储时，默认选 **D1 而不是 KV**，并在函数内部把存储访问收成一个函数，方便整体替换。
+- 任何新端点都要在本文档 13.1 的绑定清单里登记——否则搬迁时会被忘掉。

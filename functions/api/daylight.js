@@ -3,6 +3,11 @@
 // 位置直接取自 Cloudflare 请求上下文 request.cf —— 不经过任何第三方 IP 定位服务，
 // 访客 IP 不会因此交给别人。免费计划的精度是城市级，够判断昼夜。
 //
+// ⚠️ 平台绑定：request.cf 是 Cloudflare 专有能力。搬到腾讯云时这一行要换掉
+//    （解析 X-Forwarded-For + IP 库，或直接删掉这个功能让主题退回系统偏好）。
+//    契约不变：返回 { latitude, longitude, timezone }，前端不用改。
+//    绑定清单见 HANDOVER.md 第 13.1 节。
+//
 // 只在 /api/daylight 上跑，静态资源不受影响。
 export async function onRequestGet({ request }) {
   const cf = request.cf ?? {};

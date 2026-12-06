@@ -53,6 +53,7 @@
 | `npm run check` | 类型与模板检查 |
 | `npm run write` | 本机写作台，http://localhost:4400 |
 | `npm run quota` | 查 GitHub Actions 与 Cloudflare Pages 用量（凭据见 10.12） |
+| `npm run privacy` | 隐私与凭据扫描（工作区 + 全历史）；提交与推送前由钩子自动运行，见第 12 节 |
 
 ---
 
@@ -454,3 +455,77 @@ Cloudflare Pages 构建环境记得设 `NODE_VERSION=22` 与 `SITE_URL=https://�
 - [ ] `/admin` 能打开；用 GitHub token 登录后能看到「文章」「站点信息」两个集合
 - [ ] 后台新建一篇测试文章 → 发布 → 1–2 分钟后首页出现，点击进入详情有标题位移转场
 - [ ] 删除测试文章后，列表与标签页恢复；首页回到「1 篇精选」或空状态
+
+---
+
+## 12. 安全与隐私规则（公开仓库，必读）
+
+仓库自 2026-12-06 起是 **public**。任何推上去的内容等于永久公开——即使事后删除，也已经进了别人的缓存、镜像与爬虫。以下规则不是建议，是硬约束。
+
+### 12.1 三条铁律
+
+1. **凭据永不入库**。GitHub / Cloudflare 等令牌只放在 `~/_creds/tokens.txt`（Windows：`%USERPROFILE%\_creds\tokens.txt`），或用环境变量。写进仓库会被 GitHub secret scanning 扫到并**自动撤销令牌**，部署链路直接断掉。
+2. **真实邮箱不入库**。个人邮箱、账号名会出现在提交历史与文件内容里，被爬虫长期收集。Git 提交身份统一用 `350630916+LuoJynx@users.noreply.github.com`；文件里需要举例时写占位符。
+3. **本机绝对路径不入库**。带盘符的完整路径会暴露本机目录结构与用户名，统一写成 `~/`、`<repo>` 或相对路径。
+
+### 12.2 每次改动后必须做
+
+```bash
+npm run privacy      # 扫工作区 + 全部提交历史
+```
+
+**这是每次交付前的固定动作**，不是可选项。扫描干净再提交、再推送。
+
+配套的三道闸门：
+
+| 闸门 | 触发 | 行为 |
+| --- | --- | --- |
+| `.githooks/pre-commit` | `git commit` | 只扫暂存区，命中即中止提交 |
+| `.githooks/pre-push` | `git push` | 扫工作区 + 全历史，命中即中止推送 |
+| `.github/workflows/privacy.yml` | push / PR | CI 兜底，`fetch-depth: 0` 拉全历史再扫 |
+
+钩子目录通过 `core.hooksPath = .githooks` 生效，由 `npm install` 的 `prepare` 钩子自动配置（`scripts/setup-hooks.mjs`）。**新克隆后若 `git config --get core.hooksPath` 为空，先跑一次 `npm run prepare`**，否则钩子不生效。
+
+确属误报时：`git commit --no-verify` / `git push --no-verify`。用之前先确认真的无害。
+
+### 12.3 扫描器覆盖什么
+
+`scripts/check-privacy.mjs` 命中下列模式即报错（退出码 1）：
+
+| 类别 | 具体 |
+| --- | --- |
+| 令牌 | `ghp_` / `github_pat_` / `sk-` / `AKIA` / `AIza` / `xox[baprs]-` / `-----BEGIN … PRIVATE KEY-----` |
+| 邮箱 | 白名单外的任何地址；提交作者与提交者身份也单独检查 |
+| 路径 | 盘符绝对路径（URL 里的 `https://` 已排除） |
+| 个人信息 | 中国大陆手机号、18 位身份证号 |
+
+白名单：站点公开的联系邮箱、`noreply@github.com`、`users.noreply.github.com`、`example.com`。
+
+输出做了掩码（邮箱只留前两位、路径只留盘符与末段），避免扫描结果本身又泄露一次。
+
+### 12.4 已经做过的历史清理
+
+公开前做过**两轮历史重写**，不要再"优化"回去：
+
+| 轮次 | 处理 | 后果 |
+| --- | --- | --- |
+| 第一轮 | 5 个提交的 gmail 作者邮箱 → noreply | 全部 commit SHA 变化，`HANDOVER.md` 里的 SHA 引用已按新链重排 |
+| 第二轮 | `docs/cloudflare-pages.md` 里的账号名、`check-quota.mjs` 与文档里的盘符路径 → 占位符 | 同样重写 SHA |
+
+用的是 `git filter-repo --replace-text`（`pip install git-filter-repo`）。它**会删掉 origin remote**，跑完要重新 `git remote add origin https://github.com/LuoJynx/My_Blog.git` 再推送。
+
+备份：`~/_creds/backup-*.bundle`，可 `git clone <bundle>` 还原任意一轮之前的状态。
+
+### 12.5 已知的残留风险
+
+- force push 后的旧提交在 GitHub 上变成"不可达"，正常浏览看不到，但**知道旧 SHA 仍能直接访问**。这些 SHA 从未公开过、仓库此前是 private、也没有 fork，实际风险接近于零；GitHub 最终会回收。
+- `Cloudflare Account ID` 是公开可见的（README、迁移文档、检查脚本）。它不是密钥，没有 API Token 无法利用，脚本运行也需要它——判断为可接受。
+- 站点公开的联系邮箱本来就在页面上展示，不算新增泄露，已加入白名单。
+
+### 12.6 接手须知
+
+读到这里，请把下面三条当成开工前置：
+
+1. 任何改动提交前，先 `npm run privacy`；有命中就先修，别用 `--no-verify` 绕过。
+2. 需要令牌才能跑的活儿（`npm run quota` 等），从 `~/_creds/tokens.txt` 读，**不要打印、不要写进任何文件、不要在对话里复述**。
+3. 新增文档时，示例一律用占位符：`<repo>`、`<本地凭据目录>`、`user@example.com`。

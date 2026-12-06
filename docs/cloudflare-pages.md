@@ -137,7 +137,7 @@ npx wrangler pages deploy dist --project-name marginalia-jin --branch main
 
    <https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22page%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=16603d2eb681ba29bbc1692562a2dde9&zoneId=all&name=marginalia-pages-deploy>
 
-   它会自动填好 **Account → Cloudflare Pages → Edit**，确认账户是 `your-account's Account`，点 Continue → Create Token，复制 token。
+   它会自动填好 **Account → Cloudflare Pages → Edit**，确认账户选的是你自己的那个，点 Continue → Create Token，复制 token。
 
 2. 打开 <https://github.com/LuoJynx/My_Blog/settings/secrets/actions>
 3. **New repository secret** → `CLOUDFLARE_API_TOKEN`，粘贴刚才的 token

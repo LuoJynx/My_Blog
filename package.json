@@ -14,6 +14,8 @@
     "check": "astro check",
     "write": "node scripts/write-server.mjs",
     "quota": "node scripts/check-quota.mjs",
+    "privacy": "node scripts/check-privacy.mjs",
+    "prepare": "node scripts/setup-hooks.mjs",
     "deploy:cf": "npm run build && npx --yes wrangler@latest pages deploy dist --project-name marginalia-jin --branch main --commit-dirty=true"
   },
   "dependencies": {

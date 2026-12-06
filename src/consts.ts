@@ -79,10 +79,10 @@ export const SITE = {
    * 在 https://giscus.app 填入仓库后即可拿到这四个值；留空则显示配置引导。
    */
   giscus: {
-    repo: '',
-    repoId: '',
+    repo: 'LuoJynx/My_Blog',
+    repoId: 'R_kgDOWH-K_w',
     category: 'Announcements',
-    categoryId: '',
+    categoryId: 'DIC_kwDOWH-K_84DMzfg',
   },
 
   /**

@@ -1,0 +1,26 @@
+name: Privacy check
+
+# 公开仓库的兜底防线：本地钩子可能被 --no-verify 跳过，这里再扫一遍。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 需要完整历史
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Scan worktree and full history
+        run: node scripts/check-privacy.mjs

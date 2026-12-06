@@ -1,0 +1,9 @@
+#!/bin/sh
+# 推送前：扫工作区 + 全部提交历史。公开仓库一旦推上去就收不回来，这里必须拦。
+# 跳过方式：git push --no-verify
+node scripts/check-privacy.mjs --quiet || {
+  echo ""
+  echo "推送已中止：工作区或提交历史里发现隐私/凭据内容。"
+  echo "仓库是公开的，推出去等于永久公开。修好后重试；确属误报可加 --no-verify。"
+  exit 1
+}

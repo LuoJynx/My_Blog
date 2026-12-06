@@ -15,7 +15,7 @@
 | 目标 | 一个长期运营、可在线阅读与写作的个人站点：设计克制、内容以 Markdown 为唯一真源、零后端零月费 |
 | 作者 | Jin（高中生，广东） |
 | 线上地址 | https://marginalia-jin.pages.dev（Cloudflare Pages，Direct Upload）；旧 Netlify 保留回滚 |
-| 仓库 | https://github.com/LuoJynx/My_Blog（**private**，默认分支 `main`） |
+| 仓库 | https://github.com/LuoJynx/My_Blog（**public**，默认分支 `main`；2026-12-06 由 private 转为 public，转换前已重写历史清除个人邮箱并脱敏本机路径） |
 | 当前状态 | **1 篇文章**（开站文 `hello-marginalia`）；Cloudflare Pages 已上线 |
 | 构建产物 | 11 个页面（1 篇文章 + 3 个标签页 + 基础页），文章增加时自动扩展 |
 
@@ -298,7 +298,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 
 - `url`：兜底域名，**实际以 `astro.config.mjs` 的 `site` 为准**（`Astro.site ?? SITE.url`）。
 - `FALLBACK_NAV`：导航兜底，只在后台把 `nav` 清空时生效。
-- `giscus`：`repo / repoId / category / categoryId`，当前为空；仓库为 private，Giscus 需要 public 仓库，启用前先确认可见性。
+- `giscus`：`repo / repoId / category / categoryId`，当前为空；仓库已于 2026-12-06 转为 public，Giscus 的前置条件已满足，缺的只是这四个值（在 giscus.app 授权后取）。
 - `statsEndpoint`：点赞与阅读量端点，当前为空。
 - `formEndpoint`：联系表单端点，当前为空。
 
@@ -428,7 +428,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 12. **配额自查的凭据不在仓库里**：`npm run quota`（`scripts/check-quota.mjs`）从环境变量 `GITHUB_QUOTA_TOKEN` / `CLOUDFLARE_QUOTA_TOKEN`，或本地文件 `~/_creds/tokens.txt`（Windows 上是 `%USERPROFILE%\_creds\tokens.txt`，可用 `QUOTA_CREDS_DIR` 覆盖目录）读令牌——该文件每行一个，按前缀自动识别（`ghp_`/`github_pat_` 归 GitHub，其余归 Cloudflare），`#` 开头的行忽略。**令牌绝不写进仓库或聊天**：GitHub 有 secret scanning，扫到会直接撤销令牌，部署链路就断了。令牌内容一旦泄露就作废重建。
    - GitHub 侧需要 classic PAT 的 `user` 权限（fine-grained 不支持账单接口，`read:user` 也不够）。
    - Cloudflare 侧需要 `Cloudflare Pages:Read` + `Account Analytics:Read`，且 Account Resources 必须包含目标账号，否则账号级接口返回 403。
-   - 已知上限：GitHub Actions 2000 分钟/月（私有仓库，按分钟向上取整，一次部署计 1 分钟）；Cloudflare Pages 20000 文件/站、单文件 25 MiB、静态带宽不限量；500 次/月的构建限额只对 Pages 自建 Git 集成计数，本项目构建在 GitHub 跑，不占。部署历史保留 30 天或最近 100 次，更早的不可回滚（Git 才是真备份）。
+   - 已知上限：GitHub Actions 公开仓库**不限分钟**（私有仓库才是 2000 分钟/月，按分钟向上取整，一次部署计 1 分钟）；Cloudflare Pages 20000 文件/站、单文件 25 MiB、静态带宽不限量；500 次/月的构建限额只对 Pages 自建 Git 集成计数，本项目构建在 GitHub 跑，不占。部署历史保留 30 天或最近 100 次，更早的不可回滚（Git 才是真备份）。
 
 ---
 

@@ -463,106 +463,137 @@ Cloudflare Pages 构建环境记得设 `NODE_VERSION=22` 与 `SITE_URL=https://�
 
 ## 12. 安全与隐私规则（公开仓库，必读）
 
-仓库自 2026-12-06 起是 **public**。任何推上去的内容等于永久公开——即使事后删除，也已经进了别人的缓存、镜像与爬虫。以下规则不是建议，是硬约束。
+仓库自 2026-12-06 起是 **public**。推上去的内容等于永久公开——即使事后删除，也已经进了别人的缓存、镜像与爬虫。以下不是建议，是硬约束。
 
 ### 12.1 四条铁律
 
-1. **凭据永不入库**。GitHub / Cloudflare 等令牌只放在 `~/_creds/tokens.txt`（Windows：`%USERPROFILE%\_creds\tokens.txt`），或用环境变量。写进仓库会被 GitHub secret scanning 扫到并**自动撤销令牌**，部署链路直接断掉。
-2. **真实邮箱不入库**。个人邮箱、账号名会出现在提交历史与文件内容里，被爬虫长期收集。Git 提交身份统一用 `350630916+LuoJynx@users.noreply.github.com`；文件里需要举例时写占位符。
-3. **本机绝对路径不入库**。带盘符的完整路径会暴露本机目录结构与用户名，统一写成 `~/`、`<repo>` 或相对路径。
-4. **工作端名称不入库**。不要记录你在用什么编辑器、什么助手、什么工作端干活。这类信息泄露的是**工作方式与工具链**，比一句"用了某个软件"更敏感——它会暴露你的写作/开发流程、是否由工具代笔、用了哪家服务。覆盖范围包括：
-   - 文件内容（文档、注释、配置）
-   - **提交信息**（`git log` 里一眼能看到）
-   - 文件名与目录名
-   - 分支名
+| # | 铁律 | 为什么 | 怎么做 |
+| --- | --- | --- | --- |
+| 1 | **凭据永不入库** | GitHub secret scanning 扫到会自动撤销令牌，部署链路断掉 | 令牌只放 `~/_creds/tokens.txt`（`%USERPROFILE%\_creds\tokens.txt`）或环境变量 |
+| 2 | **真实邮箱不入库** | 提交历史会被爬虫长期收集 | 提交身份统一用 noreply 地址；文档举例一律占位符 |
+| 3 | **本机绝对路径不入库** | 暴露目录结构与用户名 | 写 `~/`、`<repo>` 或相对路径 |
+| 4 | **工作端名称不入库** | 泄露的是工作方式与工具链，比"用了某个软件"更敏感 | 需要指代就说「编辑器」「本地环境」「构建脚本」 |
 
-   具体词表以 `scripts/check-privacy.mjs` 的 `TOOL_WORDS` 常量为唯一真源（本文不重复列举，避免文档自己触发扫描）。需要新增时只改那个常量。
+第 4 条的覆盖范围比想象中广：**文件内容、提交信息、文件名、分支名**都算。具体词表以 `scripts/check-privacy.mjs` 的 `TOOL_WORDS` 为唯一真源（本文不列举，避免文档自己触发扫描）；要加词只改那个常量。
 
-   写法建议：需要指代时用中性描述——「编辑器」「本地环境」「构建脚本」，而不是具体产品名。
-
-### 12.2 每次改动后必须做
+### 12.2 提交前 30 秒自检
 
 ```bash
-npm run privacy      # 扫工作区 + 全部提交历史
+npm run privacy              # ① 扫工作区 + 全历史，必须 0 命中
+git log -1 --format='%s%n%b' # ② 看一眼提交信息（钩子管不到这里）
+git status --short           # ③ 看文件名（钩子也不管）
+git branch --show-current    # ④ 看分支名
 ```
 
-**这是每次交付前的固定动作**，不是可选项。扫描干净再提交、再推送。
+第 ② 步最容易漏：`pre-commit` 跑在提交信息定稿**之前**，钩子永远看不到你写的 message。
 
-配套的三道闸门：
+四道闸门：
 
-| 闸门 | 触发 | 行为 |
-| --- | --- | --- |
-| `.githooks/pre-commit` | `git commit` | 只扫暂存区，命中即中止提交 |
-| `.githooks/pre-push` | `git push` | 扫工作区 + 全历史，命中即中止推送 |
-| `.github/workflows/privacy.yml` | push / PR | CI 兜底，`fetch-depth: 0` 拉全历史再扫 |
+| 闸门 | 时机 | 扫什么 | 拦不住的 |
+| --- | --- | --- | --- |
+| `.githooks/pre-commit` | `git commit` | 暂存区内容 | 提交信息、文件名 |
+| `.githooks/pre-push` | `git push` | 工作区 + 全历史 | 文件名、分支名 |
+| `deploy-cloudflare.yml` | push 到 main | 全历史，**失败则不构建不部署** | 同上 |
+| `privacy.yml` | push / PR | 全历史 | 同上 |
 
-钩子目录通过 `core.hooksPath = .githooks` 生效，由 `npm install` 的 `prepare` 钩子自动配置（`scripts/setup-hooks.mjs`）。**新克隆后若 `git config --get core.hooksPath` 为空，先跑一次 `npm run prepare`**，否则钩子不生效。
+钩子靠 `core.hooksPath = .githooks` 生效，`npm install` 时由 `prepare` 自动配置。**新克隆后若 `git config --get core.hooksPath` 为空，跑一次 `npm run prepare`。**
 
-确属误报时：`git commit --no-verify` / `git push --no-verify`。用之前先确认真的无害。
+**关于 `--no-verify`**：只用于确认过的误报，且必须写清理由。默认态度是"宁可修，不绕过"——绕过一次，闸门就等于不存在。
 
-### 12.3 扫描器覆盖什么
+### 12.3 扫描器
 
-`scripts/check-privacy.mjs` 命中下列模式即报错（退出码 1）：
+`npm run privacy` → `scripts/check-privacy.mjs`，零依赖，命中即退出码 1。
 
-| 类别 | 具体 |
+| 类别 | 覆盖 |
 | --- | --- |
-| 令牌 | `ghp_` / `github_pat_` / `sk-` / `AKIA` / `AIza` / `xox[baprs]-` / `-----BEGIN … PRIVATE KEY-----` |
-| 邮箱 | 白名单外的任何地址；提交作者与提交者身份也单独检查 |
+| 令牌 | `ghp_` / `github_pat_` / `sk-` / `AKIA` / `AIza` / `xox[baprs]-` / 私钥头 |
+| 邮箱 | 白名单外全部；提交作者与提交者身份单独查 |
 | 路径 | 盘符绝对路径（URL 里的 `https://` 已排除） |
 | 个人信息 | 中国大陆手机号、18 位身份证号 |
-| **工作端名称** | `TOOL_WORDS` 里的品牌名与缩写；同时覆盖文件内容与**全部提交信息** |
+| 工作端名称 | `TOOL_WORDS`；文件内容 + 全部提交信息 |
 
-白名单：站点公开的联系邮箱、`noreply@github.com`、`users.noreply.github.com`、`example.com`。
+**白名单（唯一出处）**：站点公开的联系邮箱、`noreply@github.com`、`*.users.noreply.github.com`、`example.com`。改白名单只改脚本里的 `EMAIL_ALLOW`。
 
-输出做了掩码（邮箱只留前两位、路径只留盘符与末段、品牌名只留前 7 个字符），避免扫描结果本身又泄露一次。
+输出做掩码（邮箱留前 2 位、路径留盘符与末段、品牌名留前 6 字符），避免扫描结果本身又泄露一次。
 
-**扫描器覆盖不到、只能靠人守的两处**：文件名 / 目录名、分支名。提交前自己扫一眼 `git status` 和 `git branch`。
+**扫描器管不到、只能靠人守**：文件名 / 目录名、分支名、`--no-verify` 的绕过记录。
 
-### 12.4 已经做过的历史清理
+### 12.4 已经泄露了怎么办
 
-公开前做过**三轮**、公开后补了**一轮**历史重写，不要再"优化"回去。每轮都会改变全部 commit SHA：
+按"影响面"分三档，处理方式完全不同：
 
-| 轮次 | 处理 |
-| --- | --- |
-| 第一轮 | 5 个提交的 gmail 作者邮箱 → noreply（脚本重建提交链） |
-| 第二轮 | `docs/cloudflare-pages.md` 里的账号名、`check-quota.mjs` 与文档里的盘符路径 → 占位符（`git filter-repo`） |
-| 第三轮 | 补漏：早期文档里的编辑器便携版路径 → `~` |
-| 第四轮（公开后） | **工作端名称**：26 处文件内容 + 1 条提交信息 → 中性词（`--replace-text` 同时用 `--replace-message`） |
+| 情况 | 例子 | 处理 |
+| --- | --- | --- |
+| 还没提交 | 编辑器里刚写下 | 直接改掉 |
+| 已提交未推送 | `git log` 里有，远端没有 | `git commit --amend` 或 `git rebase -i` 改掉 |
+| **已推送** | 公开仓库里能搜到 | **必须重写历史**，删当前版本没用——历史里留着等于没删 |
 
-第四轮的经验值得记住：**`--replace-text` 只改文件内容，不改 commit message**。当时 `git log` 里还留着一条带品牌名的提交标题，必须额外加 `--replace-message` 才清干净。查漏方法：
+已推送时的完整流程：
 
 ```bash
-git log --format='%s%n%b' | grep -iE '关键词1|关键词2'
+# 1. 先备份（改坏了能整体还原）
+git bundle create ~/_creds/backup-$(date +%H%M%S).bundle --all
+
+# 2. 写替换规则（一律写文件，不写在命令行里，避免编码问题）
+#    格式：原文==>替换词
+#    规则文件与服务路径都用 shell 变量表示，不写死盘符
+
+# 3. 重写（文件内容 + 提交信息，两个都要）
+CREDS="$(cygpath -m "$HOME")/_creds"   # 正斜杠形式，Windows 下的 python 才认
+python -m git_filter_repo \
+  --replace-text    "$CREDS/replacements.txt" \
+  --replace-message "$CREDS/messages.txt" \
+  --force
+
+# 4. filter-repo 会删掉 origin，重新加回来
+git remote add origin https://github.com/LuoJynx/My_Blog.git
+
+# 5. 确认干净再强推
+npm run privacy
+git push -f origin main
 ```
 
-`HANDOVER.md` 里的 SHA 引用已改成按提交信息查找（不再写死 SHA），所以以后重写历史不会让文档失效。
+**如果是令牌泄露**：先撤销令牌，再清历史——顺序不能反，撤销永远优先于清理。清完历史后，GitHub 上旧的不可达对象仍可能在，但知道 SHA 才能访问，实际风险取决于这些 SHA 是否公开过。
 
-用的是 `git filter-repo --replace-text`（`pip install git-filter-repo`）。三个坑：
+### 12.5 历史清理记录
 
-1. 它**会删掉 origin remote**，跑完要重新 `git remote add origin https://github.com/LuoJynx/My_Blog.git`。
-2. replacements 文件里的反斜杠必须按字面写（一个），写成两个就不匹配。
-3. Windows 下传文件路径用正斜杠，中文可能被命令行编码破坏——规则一律写进文件再传。
+做过四轮重写，**不要再"优化"回去**。每轮都会改变全部 commit SHA：
 
-备份：`~/_creds/backup-*.bundle`，可 `git clone <bundle>` 还原任意一轮之前的状态。
+| 轮次 | 清掉什么 | 工具 |
+| --- | --- | --- |
+| 一 | 5 个提交的 gmail 作者邮箱 | 脚本重建提交链 |
+| 二 | 账号名、脚本与文档里的盘符路径 | `git filter-repo` |
+| 三 | 补漏：早期文档里的编辑器便携版路径 | `git filter-repo` |
+| 四 | 工作端名称：26 处内容 + 1 条提交信息 | `--replace-text` + `--replace-message` |
 
-### 12.5 已知的残留风险
+三条教训：
 
-- force push 后的旧提交在 GitHub 上变成"不可达"，正常浏览看不到，但**知道旧 SHA 仍能直接访问**。这些 SHA 从未公开过、仓库此前是 private、也没有 fork，实际风险接近于零；GitHub 最终会回收。
-- `Cloudflare Account ID` 是公开可见的（README、迁移文档、检查脚本）。它不是密钥，没有 API Token 无法利用，脚本运行也需要它——判断为可接受。
-- 站点公开的联系邮箱本来就在页面上展示，不算新增泄露，已加入白名单。
+1. **`--replace-text` 不改 commit message。** 第四轮就栽在这：文件清了，`git log` 里还留着一条带品牌名的标题。查漏：`git log --format='%s%n%b' | grep -iE '关键词'`。
+2. **replacements 里的反斜杠按字面写一个**，写成两个就静默不匹配。
+3. **`filter-repo` 会删掉 origin remote**，推之前要重新 `git remote add`。
 
-### 12.6 接手须知
+文档里已不再引用具体 SHA（改成按提交信息查找），所以重写历史不会让文档失效。
 
-读到这里，请把下面五条当成开工前置：
+备份：`~/_creds/backup-*.bundle`，`git clone <bundle>` 可还原任意一轮之前的状态。
 
-1. 任何改动提交前，先 `npm run privacy`；有命中就先修，别用 `--no-verify` 绕过。
-2. 需要令牌才能跑的活儿（`npm run quota` 等），从 `~/_creds/tokens.txt` 读，**不要打印、不要写进任何文件、不要在对话里复述**。
-3. 新增文档时，示例一律用占位符：`<repo>`、`<本地凭据目录>`、`user@example.com`。
-4. **写任何文字进仓库时（文档、注释、提交信息、文件名、分支名），不要出现工作端名称。** 需要指代就说「编辑器」「本地环境」「构建脚本」。这条最容易犯，因为写文档时容易带上工具的署名。提交信息尤其要检查，它不在文件内容里，`--replace-text` 也管不到。
-5. 发现自己已经写进去了：**当场修文件 + 改提交信息重写历史**，不要只删当前版本——公开仓库的历史里留着等于没删。
+### 12.6 已知残留风险
 
----
+| 项 | 风险 | 判断 |
+| --- | --- | --- |
+| force push 后的旧提交 | 不可达但知道 SHA 仍能访问 | 可接受：SHA 从未公开、无 fork、GitHub 最终回收 |
+| `Cloudflare Account ID` | README、迁移文档、脚本里可见 | 可接受：不是密钥，无 Token 无法利用，脚本运行需要 |
+| 站点联系邮箱 | 页面上本来就公开 | 可接受：不算新增泄露，已入白名单 |
+| 部署历史 | 只留 30 天或最近 100 次 | 与隐私无关，但同样"删了就没"——Git 才是真备份 |
 
+### 12.7 接手须知
+
+开工前置，五条：
+
+1. 提交前跑 `npm run privacy`；有命中先修，别用 `--no-verify`。
+2. 令牌从 `~/_creds/tokens.txt` 读，**不打印、不写文件、不在对话里复述**。
+3. 新增文档的示例一律占位符：`<repo>`、`<本地凭据目录>`、`user@example.com`。
+4. **写进仓库的任何文字都不提工作端名称**——文档、注释、提交信息、文件名、分支名。这条最容易犯，因为写文档时容易带上工具的署名。
+5. 发现已经写进去了：按 12.4 处理，**只删当前版本等于没删**。
 ## 13. 动态功能与可移植性
 
 现状：站点仍是**静态优先**，`dist/` 可以直接丢给任何 Web 服务器。唯一的动态端点是 `functions/api/daylight.js`（取访客经纬度算日出日落）。这个站以后会长更多需要服务端的功能，而**最终目标是搬到腾讯云**——所以下面这套约定既是"怎么加"，也是"怎么搬"。

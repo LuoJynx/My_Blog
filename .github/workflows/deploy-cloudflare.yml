@@ -17,6 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 隐私扫描需要完整历史，否则只能看到最后一个提交
+          fetch-depth: 0
+
+      - name: Privacy gate
+        # 零依赖脚本，放在最前面：扫描不过就不构建、不部署，线上保持旧版
+        run: node scripts/check-privacy.mjs
 
       - uses: actions/setup-node@v4
         with:

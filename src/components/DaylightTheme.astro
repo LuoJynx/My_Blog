@@ -1,0 +1,189 @@
+---
+/**
+ * 按访客所在地的日出日落自动切换深浅色。
+ *
+ * 规则（与 ThemeToggle 一致）：
+ *   1. 手动选过的主题永远优先；
+ *   2. 否则按当地日出/日落决定：日出后到日落前是浅色，其余是深色；
+ *   3. 拿不到位置（离线、Functions 不可用）时退回系统偏好。
+ *
+ * 位置来自同源 /api/daylight（Cloudflare 请求上下文），不经过第三方。
+ * 首屏的即时判断在 BaseLayout 的 inline 脚本里做，这里只负责异步校正与到点切换。
+ */
+---
+
+<script>
+  const THEME_KEY = 'marginalia-theme';
+  const CACHE_KEY = 'marginalia-daylight';
+  const CACHE_MS = 6 * 60 * 60 * 1000; // 位置缓存 6 小时
+
+  interface DaylightCache {
+    latitude: number;
+    longitude: number;
+    sunrise: number | null;
+    sunset: number | null;
+    fetchedAt: number;
+  }
+
+  const root = document.documentElement;
+
+  const readManual = (): string | null => {
+    try {
+      const value = localStorage.getItem(THEME_KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const readCache = (): DaylightCache | null => {
+    try {
+      return JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') as DaylightCache | null;
+    } catch {
+      return null;
+    }
+  };
+
+  const writeCache = (cache: DaylightCache) => {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+    } catch {
+      /* 隐私模式忽略 */
+    }
+  };
+
+  /**
+   * 日出日落时刻（太阳高度角 -0.833°，含大气折射与日面半径）。
+   * 公式来自 suncalc（MIT）的精简版，只保留 sunrise / sunset。
+   */
+  function sunTimes(date: Date, latitude: number, longitude: number) {
+    const rad = Math.PI / 180;
+    const dayMs = 86400000;
+    const J1970 = 2440588;
+    const J2000 = 2451545;
+    const e = rad * 23.4397;
+
+    const toJulian = (d: Date) => d.valueOf() / dayMs - 0.5 + J1970;
+    const fromJulian = (j: number) => new Date((j + 0.5 - J1970) * dayMs);
+    const toDays = (d: Date) => toJulian(d) - J2000;
+
+    const solarMeanAnomaly = (d: number) => rad * (357.5291 + 0.98560028 * d);
+    const eclipticLongitude = (M: number) => {
+      const C = rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+      const P = rad * 102.9372;
+      return M + C + P + Math.PI;
+    };
+    const declination = (L: number) => Math.asin(Math.sin(e) * Math.sin(L));
+
+    const J0 = 0.0009;
+    const lw = rad * -longitude;
+    const phi = rad * latitude;
+    const d = toDays(date);
+    const n = Math.round(d - J0 - lw / (2 * Math.PI));
+    const ds = J0 + (0 + lw) / (2 * Math.PI) + n;
+    const M = solarMeanAnomaly(ds);
+    const L = eclipticLongitude(M);
+    const dec = declination(L);
+    const Jnoon = J2000 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+
+    const h0 = rad * -0.833;
+    const cosW = (Math.sin(h0) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec));
+    if (!Number.isFinite(cosW) || cosW > 1 || cosW < -1) {
+      // 极昼或极夜：用固定边界兜底
+      const noon = fromJulian(Jnoon).valueOf();
+      return cosW > 1
+        ? { sunrise: null, sunset: null, polar: 'night' as const }
+        : { sunrise: noon - 6 * 3600000, sunset: noon + 6 * 3600000, polar: 'day' as const };
+    }
+
+    const w = Math.acos(cosW);
+    const a = J0 + (w + lw) / (2 * Math.PI) + n;
+    const Jset = J2000 + a + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+    const Jrise = Jnoon - (Jset - Jnoon);
+
+    return { sunrise: fromJulian(Jrise).valueOf(), sunset: fromJulian(Jset).valueOf(), polar: null };
+  }
+
+  const prefersDark = () =>
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  /** 只在没有手动选择时改主题；返回是否真的改了 */
+  const autoApply = (theme: 'light' | 'dark'): boolean => {
+    if (readManual()) return false;
+    if (root.dataset.theme === theme) return false;
+    root.dataset.theme = theme;
+    return true;
+  };
+
+  let current: DaylightCache | null = readCache();
+
+  const decideFromCache = (): 'light' | 'dark' | null => {
+    if (!current || current.sunrise === null || current.sunset === null) return null;
+    const now = Date.now();
+    return now >= current.sunrise && now < current.sunset ? 'light' : 'dark';
+  };
+
+  const refresh = async () => {
+    try {
+      const res = await fetch('/api/daylight', { headers: { accept: 'application/json' } });
+      if (!res.ok) return;
+      const geo = (await res.json()) as { latitude: number | null; longitude: number | null };
+      if (geo.latitude === null || geo.longitude === null) return;
+
+      const times = sunTimes(new Date(), geo.latitude, geo.longitude);
+      current = {
+        latitude: geo.latitude,
+        longitude: geo.longitude,
+        sunrise: times.sunrise,
+        sunset: times.sunset,
+        fetchedAt: Date.now(),
+      };
+      writeCache(current);
+      tick();
+    } catch {
+      /* 网络失败就保持现状 */
+    }
+  };
+
+  /** 每分钟看一次是否该切换（跨过日出或日落） */
+  const tick = () => {
+    const theme = decideFromCache();
+    if (!theme) return;
+    autoApply(theme);
+  };
+
+  // 首屏 inline 脚本已用缓存设过主题，这里只在缓存过期或缺失时重新取位置
+  const stale = !current || Date.now() - current.fetchedAt > CACHE_MS;
+  if (stale) {
+    void refresh();
+  } else {
+    tick();
+  }
+
+  window.setInterval(tick, 60 * 1000);
+  // 页面从后台回来时补一次（浏览器会节流定时器）
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') tick();
+  });
+
+  // 系统偏好变化：只有在既没有手动选择、也没有位置数据时才跟随
+  if (typeof window.matchMedia === 'function') {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+      if (readManual()) return;
+      if (decideFromCache()) return;
+      autoApply(event.matches ? 'dark' : 'light');
+    });
+  }
+
+  // 供调试：控制台里 __marginaliaDaylight.refresh() 可强制重新取位置
+  (window as unknown as Record<string, unknown>).__marginaliaDaylight = {
+    refresh,
+    get cache() {
+      return current;
+    },
+    get prefersDark() {
+      return prefersDark();
+    },
+  };
+</script>

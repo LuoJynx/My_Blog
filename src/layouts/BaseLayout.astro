@@ -3,6 +3,7 @@ import { SITE } from '../consts';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchDialog from '../components/SearchDialog.astro';
+import DaylightTheme from '../components/DaylightTheme.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -57,26 +58,41 @@ const isHome = Astro.url.pathname === '/';
     <meta name="generator" content={Astro.generator} />
 
     {/*
-      外观：默认跟随系统（prefers-color-scheme），允许手动覆盖。
-      手动选择写入 localStorage；未选择时系统切换会实时同步。
-      此脚本在首次绘制前执行，避免刷新白闪。
+      外观：手动选择 > 当地日出日落 > 系统偏好。
+      首屏在这里同步定主题（避免白闪），异步校正由 DaylightTheme 负责。
+      手动选择写入 localStorage 后，日出日落不再覆盖它。
     */}
     <script is:inline>
       (function () {
-        var KEY = 'marginalia-theme';
-        var stored = null;
+        var THEME_KEY = 'marginalia-theme';
+        var CACHE_KEY = 'marginalia-daylight';
+        var theme = null;
 
         try {
-          stored = localStorage.getItem(KEY);
+          var stored = localStorage.getItem(THEME_KEY);
+          if (stored === 'light' || stored === 'dark') theme = stored;
         } catch (e) {
-          stored = null;
+          /* 隐私模式：按下面的兜底走 */
         }
 
-        if (stored !== 'light' && stored !== 'dark') {
-          stored = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (!theme) {
+          try {
+            var cache = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+            var fresh = cache && Date.now() - cache.fetchedAt < 6 * 3600000;
+            if (fresh && typeof cache.sunrise === 'number' && typeof cache.sunset === 'number') {
+              var now = Date.now();
+              theme = now >= cache.sunrise && now < cache.sunset ? 'light' : 'dark';
+            }
+          } catch (e) {
+            /* 缓存损坏就退回系统偏好 */
+          }
         }
 
-        document.documentElement.dataset.theme = stored;
+        if (!theme) {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+
+        document.documentElement.dataset.theme = theme;
       })();
 
       // 入场动画：仅每个会话的首次加载播放一次
@@ -108,6 +124,7 @@ const isHome = Astro.url.pathname === '/';
     </main>
     <Footer />
     <SearchDialog />
+    <DaylightTheme />
 
     <script>
       // 首次进场：元素进入视口后归位；无 .entrance 时内容保持可见

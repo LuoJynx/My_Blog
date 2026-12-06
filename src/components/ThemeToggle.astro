@@ -221,18 +221,8 @@
   const KEY = 'marginalia-theme';
   const root = document.documentElement;
   const toggle = document.getElementById('theme-toggle');
-  const media = window.matchMedia('(prefers-color-scheme: dark)');
 
-  const readStored = (): string | null => {
-    try {
-      return localStorage.getItem(KEY);
-    } catch {
-      return null;
-    }
-  };
-
-  const apply = (theme: 'light' | 'dark') => {
-    root.dataset.theme = theme;
+  const syncUI = (theme: 'light' | 'dark') => {
     if (!toggle) return;
     toggle.setAttribute('aria-pressed', String(theme === 'dark'));
     toggle.setAttribute('aria-label', theme === 'dark' ? '切换到浅色外观' : '切换到深色外观');
@@ -241,7 +231,17 @@
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#fbfbfd');
   };
 
+  const apply = (theme: 'light' | 'dark') => {
+    root.dataset.theme = theme;
+    syncUI(theme);
+  };
+
   apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  // 主题也可能被别处改（日出日落自动切换）：同步按钮外观，但不回写 localStorage
+  new MutationObserver(() => {
+    syncUI(root.dataset.theme === 'dark' ? 'dark' : 'light');
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   toggle?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -253,8 +253,5 @@
     }
   });
 
-  // 未手动选择时，跟随系统变化
-  media.addEventListener('change', (event) => {
-    if (!readStored()) apply(event.matches ? 'dark' : 'light');
-  });
+  // 自动切换（系统偏好 / 日出日落）统一由 DaylightTheme 处理，这里只管点按与同步
 </script>

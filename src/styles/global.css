@@ -100,6 +100,7 @@ ol[role='list'] {
   --accent: #007aff; /* systemBlue：填充、焦点环、状态 */
   --accent-hover: #0071e3;
   --accent-text: #0066cc; /* 5.57:1，小号链接文字需 4.5:1 */
+  --accent-on-soft: #0066cc; /* 4.84:1，小号文字压在 accent-soft 上 */
   --accent-soft: rgba(0, 122, 255, 0.1);
   --selection: rgba(0, 122, 255, 0.18);
 
@@ -187,6 +188,7 @@ html[data-theme='dark'] {
   --accent: #0a84ff;
   --accent-hover: #409cff;
   --accent-text: #0a84ff; /* 5.76:1 on #000 */
+  --accent-on-soft: #64a8ff; /* 5.8:1 on accent-soft over #1c1c1e */
   --accent-soft: rgba(10, 132, 255, 0.16);
   --selection: rgba(10, 132, 255, 0.3);
 
@@ -207,6 +209,7 @@ html[data-theme='dark'] {
     --accent: #0066cc;
     --accent-hover: #0055aa;
     --accent-text: #004f9e;
+    --accent-on-soft: #004f9e;
   }
 
   html[data-theme='dark'] {
@@ -489,6 +492,11 @@ p {
     height: 44px;
   }
 
+  .brand {
+    min-height: 44px;
+    align-items: center;
+  }
+
   .nav__link {
     min-height: 44px;
   }
@@ -586,7 +594,11 @@ p {
 }
 
 .btn--primary {
-  /* 白字 4.02:1，按 accessibility.md 的「加粗 3:1」条款通过 */
+  /*
+   * 白字 4.02:1（浅）/ 3.65:1（深），默认低于 4.5:1。
+   * 按 accessibility.md › Vision 的允许条款，在 Increase Contrast 下
+   * 切到 #0066CC（5.57:1）/ #0a6fdb（4.87:1）。
+   */
   background: var(--accent);
   color: #fff;
 }
@@ -663,7 +675,7 @@ a.chip:hover {
 }
 
 .chip--accent {
-  color: var(--accent-text);
+  color: var(--accent-on-soft);
   background: var(--accent-soft);
   border-color: transparent;
 }
@@ -1098,6 +1110,23 @@ html[data-theme='dark'] .astro-code span {
   }
 }
 
+@media (pointer: coarse) {
+  .copy-code {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .section-head__link {
+    min-height: 44px;
+  }
+
+  .toc__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 .prose img {
   border-radius: var(--r-md);
   border: var(--hairline) solid var(--separator);
@@ -1323,7 +1352,7 @@ html[data-theme='dark'] .astro-code span {
 }
 
 .like-btn[data-liked='true'] {
-  color: var(--accent-text);
+  color: var(--accent-on-soft);
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   background: var(--accent-soft);
 }
@@ -1621,7 +1650,9 @@ html[data-theme='dark'] .astro-code span {
 }
 
 .search-panel__input:focus {
-  outline: none;
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: var(--r-xs);
 }
 
 .search-panel__kbd,
@@ -1752,6 +1783,7 @@ html[data-theme='dark'] .astro-code span {
 
   .search-panel__close {
     display: inline-flex;
+    min-height: 44px;
   }
 
   .search-foot__keys {

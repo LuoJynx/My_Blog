@@ -19,7 +19,7 @@
 | 当前状态 | **1 篇文章**（开站文 `hello-marginalia`）；Cloudflare Pages 已上线 |
 | 构建产物 | 11 个页面（1 篇文章 + 3 个标签页 + 基础页），文章增加时自动扩展 |
 
-设计基准：`apple-design-skill`（HIG）。Web 应用只采用其 principles 与 foundations（accessibility / color / typography / layout / writing），Apple 平台约定（tab bar、toolbar、sheet、safe area、SF Symbols）显式豁免。
+设计基准：`apple-design-skill`（HIG）。Web 应用只采用其 principles 与 foundations（accessibility / color / typography / layout / writing），Apple 平台约定（tab bar、toolbar、sheet、safe area、SF Symbols）显式豁免。逐项审计见 `docs/design-audit.md`。
 
 ---
 

@@ -200,6 +200,8 @@ npm run deploy:cf
 
 按 [apple-design-skill](https://github.com/dickwu/apple-design-skill) 的 HIG 条款逐条对齐。Web 应用只适用其 principles 与 foundations（accessibility / color / typography / layout / writing），Apple 平台约定（tab bar、toolbar、sheet、safe area、SF Symbols）不适用，已显式豁免。
 
+逐项审计与剩余偏离见 [`docs/design-audit.md`](docs/design-audit.md)。
+
 | 类别 | 取值 | 依据 |
 | --- | --- | --- |
 | 字体 | 系统字体优先（SF Pro / PingFang SC） | `typography.md › Using system fonts` |

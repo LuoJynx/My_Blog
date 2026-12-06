@@ -140,6 +140,12 @@ const jsonLd = {
     color: var(--text);
   }
 
+  @media (pointer: coarse) {
+    .back-link {
+      min-height: 44px;
+    }
+  }
+
   .prevnext__label {
     display: block;
     font-size: var(--type-caption);
@@ -165,8 +171,8 @@ const jsonLd = {
         button.textContent = '已复制';
         window.setTimeout(() => (button.textContent = '复制'), 1600);
       } catch {
-        button.textContent = '复制失败';
-        window.setTimeout(() => (button.textContent = '复制'), 1600);
+        button.textContent = '复制失败，请手动选择';
+        window.setTimeout(() => (button.textContent = '复制'), 2400);
       }
     });
 

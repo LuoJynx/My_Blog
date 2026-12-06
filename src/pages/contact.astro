@@ -135,7 +135,7 @@ const hasEndpoint = Boolean(SITE.formEndpoint);
 
           <div class="form-actions">
             <button class="btn btn--primary" type="submit">发送</button>
-            <span class="form-note" id="form-status">
+            <span class="form-note" id="form-status" role="status" aria-live="polite">
               {hasEndpoint ? '提交后将由表单服务转发到我的邮箱。' : SITE.formNote}
             </span>
           </div>
@@ -157,7 +157,6 @@ const hasEndpoint = Boolean(SITE.formEndpoint);
     font-size: var(--type-caption);
     font-weight: 500;
     letter-spacing: var(--tracking-footnote);
-    text-transform: uppercase;
     color: var(--text-tertiary);
     margin-bottom: 22px;
   }

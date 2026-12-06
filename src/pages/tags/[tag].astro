@@ -40,6 +40,8 @@ const { tag, count, entries } = Astro.props;
 
 <style>
   .back-link {
+    display: inline-flex;
+    align-items: center;
     font-size: var(--type-subhead);
     color: var(--text-tertiary);
     transition: color var(--dur-fast) var(--ease-standard);
@@ -47,6 +49,12 @@ const { tag, count, entries } = Astro.props;
 
   .back-link:hover {
     color: var(--text);
+  }
+
+  @media (pointer: coarse) {
+    .back-link {
+      min-height: 44px;
+    }
   }
 
   .tag-foot {

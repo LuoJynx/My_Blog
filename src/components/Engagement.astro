@@ -8,7 +8,14 @@ const { slug } = Astro.props;
 ---
 
 <div class="engagement" data-slug={slug} data-endpoint={SITE.statsEndpoint}>
-  <button class="like-btn" id="like-btn" type="button" data-liked="false" aria-pressed="false">
+  <button
+    class="like-btn"
+    id="like-btn"
+    type="button"
+    data-liked="false"
+    aria-pressed="false"
+    aria-label="点赞这篇文章"
+  >
     <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <path
         d="M10 16.2S3.2 12.4 3.2 7.9A3.7 3.7 0 0 1 10 5.7a3.7 3.7 0 0 1 6.8 2.2c0 4.5-6.8 8.3-6.8 8.3Z"
@@ -68,6 +75,7 @@ const { slug } = Astro.props;
       })();
       likeBtn.dataset.liked = String(liked);
       likeBtn.setAttribute('aria-pressed', String(liked));
+      likeBtn.setAttribute('aria-label', liked ? '取消点赞' : '点赞这篇文章');
     };
 
     const load = async (): Promise<Stats> => {

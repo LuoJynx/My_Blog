@@ -64,7 +64,7 @@ description: 一句话摘要（必填）
 date: 2026-12-05                 # 必填，YYYY-MM-DD
 updated: 2026-12-08              # 可选
 tags: [设计, 工程]                # 可选
-cover: /images/cover.jpg         # 可选
+cover: /images/cover.jpg         # 可选，文章详情页头图（16:9，与正文同宽）
 featured: true                   # 可选，首页精选
 quote: 一句话作为精选卡引文       # 可选，仅首页精选卡右侧使用
 draft: true                      # 可选，生产构建会跳过

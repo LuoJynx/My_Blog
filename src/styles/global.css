@@ -1165,6 +1165,21 @@ html[data-theme='dark'] .astro-code span {
 }
 
 /* ---------- 11. Article ---------- */
+.article-cover {
+  margin: var(--sp-8) 0 0;
+  /* 与正文列同宽：头图右缘和正文右缘对齐，避免压在右侧目录列上方 */
+  max-width: var(--content);
+}
+
+.article-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--hairline) solid var(--separator);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
 .article-head {
   padding-block: var(--sp-10) var(--sp-8);
   border-bottom: var(--hairline) solid var(--separator);

@@ -6,6 +6,7 @@ import ReadingProgress from '../../components/ReadingProgress.astro';
 import Engagement from '../../components/Engagement.astro';
 import Comments from '../../components/Comments.astro';
 import { SITE } from '../../consts';
+import { coverOf } from '../../utils/covers';
 import {
   formatDate,
   getAdjacent,
@@ -26,11 +27,12 @@ export async function getStaticPaths() {
 
 const { post, posts } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, description, date, updated, tags } = post.data;
+const { title, description, date, updated, tags, cover } = post.data;
 const slug = slugOf(post);
 const minutes = readingTime(post.body);
 const words = wordCount(post.body);
 const { prev, next } = await getAdjacent(posts, slug);
+const coverRender = coverOf(cover);
 
 const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 
@@ -49,7 +51,12 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={`${title} · ${SITE.name}`} description={description} jsonLd={jsonLd}>
+<BaseLayout
+  title={`${title} · ${SITE.name}`}
+  description={description}
+  jsonLd={jsonLd}
+  image={coverRender ? `${siteUrl}${coverRender.src}` : undefined}
+>
   <ReadingProgress />
 
   <div class="container">
@@ -76,6 +83,24 @@ const jsonLd = {
         <h1 class="article-title" style={`view-transition-name: post-${slug}`}>{title}</h1>
         <p class="article-desc">{description}</p>
       </header>
+
+      {
+        coverRender && (
+          <figure class="article-cover">
+            <img
+              src={coverRender.src}
+              srcset={coverRender.srcset}
+              sizes="(max-width: 1120px) 100vw, 700px"
+              width={coverRender.width}
+              height={coverRender.height}
+              alt=""
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </figure>
+        )
+      }
 
       <div class="article-layout">
         <div class="article-body">

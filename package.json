@@ -5,8 +5,10 @@
   "type": "module",
   "description": "一个遵循 Apple HIG 视觉语言的个人博客，纯静态产物，内容以 Markdown 为唯一真源。",
   "scripts": {
+    "predev": "node scripts/optimize-covers.mjs",
     "dev": "astro dev",
     "start": "astro dev",
+    "prebuild": "node scripts/optimize-covers.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
@@ -20,6 +22,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "sharp": "^0.34.5",
     "typescript": "^5.8.3"
   }
 }

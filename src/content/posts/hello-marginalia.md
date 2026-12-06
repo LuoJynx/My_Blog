@@ -4,6 +4,7 @@ slug: hello-marginalia
 description: 为什么叫边际，这里准备写什么，以及为什么它不追热点。
 date: 2026-12-06
 tags: [写作, 设计, 工程]
+cover: /images/cover-placeholder.jpg
 featured: true
 quote: 慢不是效率低，是允许一件事被反复修改。
 ---

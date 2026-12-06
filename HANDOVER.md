@@ -47,8 +47,8 @@
 | 命令 | 作用 |
 | --- | --- |
 | `npm install` | 安装依赖 |
-| `npm run dev` | 开发服务器，http://localhost:4321 |
-| `npm run build` | 构建到 `dist/` |
+| `npm run dev` | 开发服务器，http://localhost:4321（先跑 `predev` 压封面） |
+| `npm run build` | 构建到 `dist/`（先跑 `prebuild` 压封面） |
 | `npm run preview` | 预览构建产物 |
 | `npm run check` | 类型与模板检查 |
 | `npm run write` | 本机写作台，http://localhost:4400 |
@@ -71,9 +71,10 @@ Blog/
 │   ├── _headers              # Cloudflare Pages 缓存与安全头
 │   ├── admin/config.yml      # 后台字段定义（posts + settings 两个集合）
 │   ├── favicon.svg
-│   └── images/.gitkeep       # 后台上传图片的落点
+│   └── images/               # 后台上传图片的落点；_opt/ 是构建前生成的封面变体（不入库）
 ├── scripts/
 │   ├── write-server.mjs      # 本机写作台服务（零依赖，仅 127.0.0.1:4400）
+│   ├── optimize-covers.mjs   # 构建前把 images/ 下的封面压成 800/1600 两档 + manifest
 │   └── writer/               # 写作台前端（index.html / style.css / app.js）
 └── src/
     ├── consts.ts             # 站点常量：导入 settings.json，另含导航、Giscus、端点
@@ -106,7 +107,8 @@ Blog/
     │   ├── rss.xml.ts              # RSS
     │   └── search.json.ts          # 搜索索引（含正文）
     ├── styles/global.css           # ★ 全套设计令牌与组件样式（唯一 CSS 文件）
-    └── utils/posts.ts              # 文章读取、slug、日期、阅读时长、标签汇总
+    ├── utils/posts.ts              # 文章读取、slug、日期、阅读时长、标签汇总
+    └── utils/covers.ts             # 封面解析：读 manifest，产出 src / srcset / 尺寸
 ```
 
 ---
@@ -197,7 +199,7 @@ Netlify 拉取 → npm run build → dist/
 | `date` | 是 | `YYYY-MM-DD` |
 | `updated` | 否 | 更新时间 |
 | `tags` | 否 | 数组 |
-| `cover` | 否 | 封面图路径 |
+| `cover` | 否 | 封面图路径，如 `/images/xxx.jpg`；渲染为文章详情页头图，为空不渲染 |
 | `featured` | 否 | 首页精选（取第一篇） |
 | `quote` | 否 | 首页精选卡右侧引文；留空用站点默认句 |
 | `draft` | 否 | 生产构建跳过 |
@@ -235,6 +237,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 | 运行时长 | `RuntimeCounter.astro` | 见 5.6 |
 | 评论 | `Comments.astro` | 未配置 Giscus 时：生产环境只显示「评论暂未开启」，开发环境显示配置引导 |
 | 计数 | `Engagement.astro` | 默认 localStorage；填 `statsEndpoint` 切云端 |
+| 封面 | `posts/[...slug].astro` | 详情页头图；16:9、与正文列同宽、`srcset` 两档、`og:image`；为空不渲染。见 5.7 |
 
 ### 5.6 运行时长与时间校准
 
@@ -242,6 +245,25 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 - 显示：页脚 `已运行 N 天 HH:MM:SS`，每秒跳变，对齐整秒。
 - 校准：默认 `HEAD /` 读响应头 `Date`（Netlify 边缘节点 NTP 同步），取该秒中点修正本机时钟；失败则回退本地时钟。
 - **腾讯云（ntp.tencent.com）与国家授时中心（ntsc.ac.cn）只有 NTP/UDP 123，浏览器不可达，也无公开 CORS 接口**。如需指定来源，在 `site.timeSourceUrl` 填一个支持 HEAD 的地址。
+
+### 5.7 封面图
+
+```
+后台传图 → public/images/xxx.jpg
+   ↓  npm run build 的 prebuild / npm run dev 的 predev
+scripts/optimize-covers.mjs：sharp 压成 _opt/xxx-800.jpg、_opt/xxx-1600.jpg，写 _opt/manifest.json
+   ↓
+src/utils/covers.ts：按文件名查 manifest，产出 src / srcset / width / height
+   ↓
+posts/[...slug].astro：<figure class="article-cover"> 渲染头图
+```
+
+- **为什么不用 `astro:assets`**：后台上传落在 `public/`，Astro 不处理 `public` 里的图片；把 `media_folder` 挪进 `src/` 会让 Sveltia 后台的图片预览失效。这里改成构建前统一压缩，后台零感知。
+- 变体只压不放大（原图窄于 1600 就不出 1600 档）；`sharp` 已显式列入 devDependencies，避免依赖 Astro 的可选依赖。
+- 渲染约束：与正文同宽（`--content` 700px）、16:9 不裁切、显式 `width`/`height` 防 CLS、`loading="eager"` + `fetchpriority="high"`（头图是 LCP 元素）、装饰图 `alt=""`。
+- 顺手产出 `og:image` / `twitter:image`（绝对地址，取最大档）。
+- **降级**：manifest 缺失或文件名对不上时，`covers.ts` 直接返回原图 `src`，页面不报错；只有真没图才不渲染。
+- 后台换封面时，`public/images/` 里的旧图不会自动删，需要手动清理。
 
 ---
 
@@ -338,6 +360,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 - 交互测试：搜索打开/输入/Esc 归位、移动菜单 Tab 循环与 Esc 归位、主题切换与刷新持久化全部通过。
 - 旧结论保留：后台 OAuth 登录成功；改站点信息后 1–3 分钟线上生效。
 - 主题：初始化、点击、刷新持久、清存储后跟随系统（dark→light→dark）全部通过。
+- 封面（2026-12-06）：占位图 `public/images/cover-placeholder.jpg` 1600×900 → 变体 1600 档 11.4KB / 800 档 2.8KB；详情页 `srcset`、`og:image` 已核对；1440 浅/深色与 390 浅/深色 CDP 截图均正常，无横向溢出。首页精选卡未受影响。
 
 ---
 
@@ -360,7 +383,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 7. **音乐播放器**（用户提过，未做）：参考站有唱片旋转/均衡器/面板滑入。需要先确定音频来源与授权，且不应自动播放。
 8. **首屏 loader**：未做。静态站首屏 <1s，人为遮挡与 `launching.md` 冲突，建议不做。
 9. ~~**搜索增强**~~ **已完成**：正文全文索引、相关性排序、摘要、命中高亮、ARIA combobox、↑↓/Home/End/Enter 键盘操作与焦点陷阱。
-10. **图片处理**：`astro:assets` 接入，自动生成多尺寸与懒加载；当前 `cover` 字段已进 schema/CMS，但页面尚未渲染封面。
+10. ~~**封面渲染**~~ **已完成**：详情页头图 + 多档 `srcset` + `og:image`，见 5.7。列表缩略图与精选卡封面仍未做（等文章多了再谈）。原文保留：图片处理接入 `astro:assets` 的路线已放弃，改用 `scripts/optimize-covers.mjs`。
 11. **可访问性复测**：菜单与搜索已完成焦点管理；剩余屏幕阅读器朗读顺序、`/admin` 键盘走查与 200% 字号下的长文检查。
 
 ### P3（长期）

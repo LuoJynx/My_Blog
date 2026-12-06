@@ -188,7 +188,11 @@ npm run build      # 产出 dist/
 npm run deploy:cf
 ```
 
-**在线后台自动发布**：仓库已带 `.github/workflows/deploy-cloudflare.yml`。在 GitHub 仓库加好 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID` 两个 secret 后，`/admin` 里发布文章会提交到 `main`，GitHub Action 自动构建并部署到 `marginalia-jin`，不用再跑本地命令。
+**在线后台自动发布**：仓库已带 `.github/workflows/deploy-cloudflare.yml`。在 GitHub 仓库加好 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID` 两个 secret 后，`/admin` 里保存文章会提交到 `main`，GitHub Action 自动构建并部署到 `marginalia-jin`，不用再跑本地命令。
+
+创建 token 可以直接用预填权限的模板链接：
+
+<https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22page%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=16603d2eb681ba29bbc1692562a2dde9&zoneId=all&name=marginalia-pages-deploy>
 
 完整步骤、自动部署与自定义域名见 [`docs/cloudflare-pages.md`](docs/cloudflare-pages.md)。Git 集成构建时设置：
 
@@ -215,14 +219,14 @@ npm run deploy:cf
 | 强调色 | systemBlue `#007AFF`（深色 `#0A84FF`）用于焦点/装饰；小号链接 `#0066CC`；主按钮填充 `#0066CC` / `#0A6FDB`（5.57 / 4.87:1） | `color.md › Best practices` |
 | 控件尺寸 | 指针设备 ≥32×32；触屏 44×44，间距 12 | `accessibility.md › Mobility` |
 | 材质 | 仅吸顶导航与浮层；`saturate(180%) blur(20px)` | `materials.md › Liquid Glass`（内容层禁用） |
-| 动效 | 状态反馈 120–200ms；页面转场 160/240ms（View Transition）；首次进场 0.6s / 24px 递进 | `motion.md › Best practices` |
+| 动效 | 状态反馈 120–200ms；页面转场 140/200ms 纯淡入淡出（View Transition）；首次进场 0.4s 纯淡入 / 40ms 递进 | `motion.md › Best practices` |
 | 外观 | 默认跟随系统，可手动切换（覆盖值存 localStorage） | 用户需求优先；`dark-mode.md` 的原规则见「已知边界」 |
 
 无障碍开关全部有响应：`prefers-reduced-motion`、`prefers-reduced-transparency`、`prefers-contrast: more`（后者同时把强调色压到 `#0066CC`，以满足 4.5:1）。
 
 **主按钮填充**：白字压 `systemBlue` 只有 4.02:1，低于小号文字 4.5:1，因此填充按钮使用独立的 `--accent-fill`：浅色 `#0066CC`（5.57:1）、深色 `#0A6FDB`（4.87:1）。`systemBlue` 保留给焦点环、装饰和状态。
 
-**动效分层**：页面切换用跨文档 View Transition（同一套 CSS，全站生效，含文章详情）；首次进场只在每个会话的首个页面播放一次，避免与转场叠加。文章标题为共享元素，点击列表进入详情时会从原位移动到标题位。全部动效在 `prefers-reduced-motion` 下关闭。
+**动效分层**：页面切换用跨文档 View Transition（同一套 CSS，全站生效，含文章详情），只做 140/200ms 的纯淡出淡入，不做位移；手机端关闭文章标题共享元素，避免文字“从上方飞入”。桌面端保留标题从列表到详情标题位的共享元素。首次进场只在每个会话的首个页面播放一次，0.4s 纯淡入、每项 40ms 递进。全部动效在 `prefers-reduced-motion` 下关闭。
 
 **关于授时**：腾讯云与国家授时中心只提供 NTP（UDP 123）与 ICMP 时间服务，浏览器无法直接访问，也没有公开的 CORS 接口。运行时长默认以**本站服务器响应头 `Date`** 校准（Netlify 边缘节点由 NTP 同步），如需指定来源，在 `site.timeSourceUrl` 填一个支持 HEAD 请求的地址即可。
 

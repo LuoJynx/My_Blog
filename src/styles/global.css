@@ -1948,33 +1948,39 @@ html[data-theme='dark'] .astro-code span {
   animation: none;
 }
 
-/* 旧页：快速淡出并轻微上移，不拖住新页 */
+/* 旧页：快速淡出，不做位移，避免文字“从上方飞入”的错觉 */
 ::view-transition-old(root) {
-  animation: page-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: page-out 140ms var(--ease-standard) both;
 }
 
-/* 新页：从容落位，曲线与站内其他动效一致 */
+/* 新页：纯淡入，240ms 内完成，不拖住阅读 */
 ::view-transition-new(root) {
-  animation: page-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: page-in 200ms var(--ease-out) both;
 }
 
 @keyframes page-out {
   to {
     opacity: 0;
-    transform: translateY(-4px);
   }
 }
 
-/* 文章标题：列表行 -> 详情页的共享元素位移 */
+/* 文章标题：桌面保留共享元素位移；手机端在下方关闭 */
 ::view-transition-group(*) {
   animation-duration: 240ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-timing-function: var(--ease-out);
 }
 
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+  }
+}
+
+@media (max-width: 860px) {
+  .post-row__title,
+  .feature__title,
+  .article-title {
+    view-transition-name: none !important;
   }
 }
 
@@ -1990,33 +1996,29 @@ html[data-theme='dark'] .astro-code span {
 /*
  * 只在每个会话的首次加载播放：站内跳转由 View Transition 负责，
  * 避免同一次导航里出现两套动画（motion.md：避免为动而动）。
- * 结构取自目标站的"依次浮现"，幅度按 0.6s / 24px / 60ms 递进收敛。
+ * 只做淡入，不做位移：400ms / 40ms 递进；手机上不会出现文字从上方飞入。
  */
 .entrance .site-header {
-  animation: nav-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: nav-in 300ms var(--ease-out) both;
 }
 
 @keyframes nav-in {
   from {
     opacity: 0;
-    transform: translateY(-24px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
 .entrance .reveal {
   opacity: 0;
-  transform: translateY(24px);
 }
 
 .entrance .reveal.is-in {
   opacity: 1;
-  transform: none;
-  transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 60ms);
+  transition: opacity 400ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 40ms);
 }
 
 @media (prefers-reduced-motion: reduce) {

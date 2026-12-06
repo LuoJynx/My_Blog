@@ -133,13 +133,15 @@ npx wrangler pages deploy dist --project-name marginalia-jin --branch main
 
 现在只差两个 GitHub secret：
 
-1. 打开 <https://github.com/LuoJynx/My_Blog/settings/secrets/actions>
-2. **New repository secret** → `CLOUDFLARE_API_TOKEN`
-   - Cloudflare Dashboard → My Profile → API Tokens → Create Token
-   - 权限：**Account → Cloudflare Pages → Edit**
-   - Account Resources：选 `your-account's Account`
-3. **New repository secret** → `CLOUDFLARE_ACCOUNT_ID`
-   - 值：`16603d2eb681ba29bbc1692562a2dde9`
+1. 打开这个预填好权限的 Cloudflare 模板链接：
+
+   <https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22page%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=16603d2eb681ba29bbc1692562a2dde9&zoneId=all&name=marginalia-pages-deploy>
+
+   它会自动填好 **Account → Cloudflare Pages → Edit**，确认账户是 `your-account's Account`，点 Continue → Create Token，复制 token。
+
+2. 打开 <https://github.com/LuoJynx/My_Blog/settings/secrets/actions>
+3. **New repository secret** → `CLOUDFLARE_API_TOKEN`，粘贴刚才的 token
+4. **New repository secret** → `CLOUDFLARE_ACCOUNT_ID`，值 `16603d2eb681ba29bbc1692562a2dde9`
 
 没有 secret 时 workflow 会打印 warning 并跳过，不会把站点弄坏；加好后下一次 publish 就会自动部署。
 

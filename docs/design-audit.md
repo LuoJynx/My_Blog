@@ -74,8 +74,8 @@
 
 - 玻璃材质只出现在吸顶导航、移动菜单、搜索浮层这些功能层；内容卡片使用实色。符合 `materials.md › Liquid Glass` 的「不要用在内容层」。
 - `prefers-reduced-transparency` 下三个功能层变实色。
-- 页面转场 160/240ms、菜单 280ms、悬浮 160ms；`prefers-reduced-motion` 下全部关闭。符合 `motion.md › Best practices` 的 brief / purposeful / optional。
-- 首次进场 600ms，仅每个会话一次；不是高频交互上的动效。
+- 页面转场 140/200ms 纯淡入淡出，不做位移；手机端关闭文章标题共享元素，避免文字“从上方飞入”。菜单 280ms、悬浮 160ms；`prefers-reduced-motion` 下全部关闭。符合 `motion.md › Best practices` 的 brief / purposeful / optional。
+- 首次进场 400ms 纯淡入、每项 40ms 递进，仅每个会话一次；不是高频交互上的动效。
 
 ### 文案
 
@@ -106,7 +106,6 @@ HIG Body 的默认 leading 是 22/17 ≈ 1.29。站点把短 UI 文案收到 **1
 | --- | --- | --- |
 | Medium | 站内主题切换 | 与 `dark-mode.md › Best practices` 冲突；产品需求优先，保留默认跟随系统 |
 | Low | 中文 tracking | 沿用 SF Pro 数值，是近似，不是 HIG 中文专用规则 |
-| Low | 首屏进场 600ms | 比常规反馈动效长；仅会话首次，可接受 |
 | Low | 404 大数字 | 装饰性低对比，已 aria-hidden，由标题承载语义 |
 
 主按钮对比度已解决；UI 行高已从 1.7 收到 1.5。
@@ -116,7 +115,7 @@ HIG Body 的默认 leading 是 22/17 ≈ 1.29。站点把短 UI 文案收到 **1
 - **Critical：0**
 - **High：0**
 - **Medium：1 个**（站内主题切换，产品需求保留）
-- **Low：3 个**（中文 tracking 近似、600ms 进场、404 装饰数字）
+- **Low：2 个**（中文 tracking 近似、404 装饰数字）
 - **Craft：有明确观点**——安静的编辑型博客、精选深色引文面板作为唯一高对比块，不是模板化生成界面。
 
 按 `SKILL.md › Review process, Step 4` 的评级：**Excellent（Web 适用范围）**。基础层已无 Critical / High；唯一保留的是你明确要求的站内主题切换，属于产品性偏离，不是实现遗漏。

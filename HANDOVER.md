@@ -155,9 +155,9 @@ Blog/
 
 | 层 | 实现 | 参数 |
 | --- | --- | --- |
-| 页面切换 | 跨文档 View Transition（`@view-transition { navigation: auto }`） | 旧页 160ms 淡出上移 4px；新页 240ms 淡入下移 6px |
+| 页面切换 | 跨文档 View Transition（`@view-transition { navigation: auto }`） | 旧页 140ms 纯淡出；新页 200ms 纯淡入；手机端关闭标题共享元素 |
 | 文章标题 | 共享元素 `view-transition-name: post-<slug>` | 240ms，从列表行移动到详情标题 |
-| 首次进场 | `.entrance` + IntersectionObserver | 0.6s / 24px / 每项递进 60ms，仅会话首次加载 |
+| 首次进场 | `.entrance` + IntersectionObserver | 0.4s 纯淡入 / 每项递进 40ms，仅会话首次加载 |
 | 导航滚动 | `.is-scrolled` | 160ms 出现分隔线与轻投影 |
 | 卡片悬浮 | 标签卡 / 精选卡 / 上下篇 | 上浮 2px + 阴影，160ms |
 | 移动菜单 | `.sheet` + 链接递进 | 280ms，−12px + scale .98 |
@@ -415,7 +415,7 @@ Cloudflare Pages 构建环境记得设 `NODE_VERSION=22` 与 `SITE_URL=https://�
 
 - [ ] 首页出现精选文章、话题与订阅入口，页脚显示「已运行 N 天 HH:MM:SS」并每秒跳动
 - [ ] 首页右上角昼夜按钮可切换，刷新后保持；清 localStorage 后跟随系统
-- [ ] 点击导航有 160/240ms 交叉溶解，页头不跟着闪
+- [ ] 点击导航有 140/200ms 纯淡入淡出，页头不跟着闪；手机端文字不位移
 - [ ] 按 `⌘K` / `Ctrl+K` 打开搜索，输入正文里的词能命中；↑↓ 选择、Enter 打开、Esc 关闭并回到搜索按钮
 - [ ] 390px 打开移动菜单，焦点在「首页」；Tab 循环不跑出菜单，Esc 关闭并回到菜单按钮
 - [ ] `/admin` 能打开；用 GitHub token 登录后能看到「文章」「站点信息」两个集合

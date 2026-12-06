@@ -1,7 +1,7 @@
 # 边际 Marginalia · 项目交接说明
 
 > 生成时间：2026-12-06 00:35（GMT+8）；更新：2026-12-06 09:30
-> 基线提交：`a4f37f2 feat: 首篇文章、全文搜索与可访问性收尾`
+> 基线提交：`9a16665 feat: 首篇文章、全文搜索与可访问性收尾`
 > Cloudflare Pages 迁移改动已在本地提交（待推送；GitHub TLS 暂时不可达）。
 > 用途：在另一个环境（如 本地环境）继续开发时，先读这一份即可掌握全貌。
 
@@ -505,14 +505,17 @@ npm run privacy      # 扫工作区 + 全部提交历史
 
 ### 12.4 已经做过的历史清理
 
-公开前做过**两轮历史重写**，不要再"优化"回去：
+公开前做过**三轮历史重写**，不要再"优化"回去。每轮都会改变全部 commit SHA：
 
-| 轮次 | 处理 | 后果 |
-| --- | --- | --- |
-| 第一轮 | 5 个提交的 gmail 作者邮箱 → noreply | 全部 commit SHA 变化，`HANDOVER.md` 里的 SHA 引用已按新链重排 |
-| 第二轮 | `docs/cloudflare-pages.md` 里的账号名、`check-quota.mjs` 与文档里的盘符路径 → 占位符 | 同样重写 SHA |
+| 轮次 | 处理 |
+| --- | --- |
+| 第一轮 | 5 个提交的 gmail 作者邮箱 → noreply（脚本重建提交链） |
+| 第二轮 | `docs/cloudflare-pages.md` 里的账号名、`check-quota.mjs` 与文档里的盘符路径 → 占位符（`git filter-repo`） |
+| 第三轮 | 补漏：早期文档里的编辑器便携版路径 → `~` |
 
-用的是 `git filter-repo --replace-text`（`pip install git-filter-repo`）。它**会删掉 origin remote**，跑完要重新 `git remote add origin https://github.com/LuoJynx/My_Blog.git` 再推送。
+`HANDOVER.md` 里的 SHA 引用已按最后一轮的新链重排；**如果以后再重写历史，这些引用会再次失效**，届时按提交信息重新匹配即可。
+
+用的是 `git filter-repo --replace-text`（`pip install git-filter-repo`）。两个坑：它**会删掉 origin remote**，跑完要重新 `git remote add origin https://github.com/LuoJynx/My_Blog.git`；replacements 文件里的反斜杠必须按字面写（一个），写成两个就不匹配。
 
 备份：`~/_creds/backup-*.bundle`，可 `git clone <bundle>` 还原任意一轮之前的状态。
 

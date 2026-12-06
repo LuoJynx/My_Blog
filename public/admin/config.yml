@@ -22,9 +22,10 @@ backend:
 media_folder: public/images
 public_folder: /images
 
-site_url: https://my-blog-z1e9.netlify.app
-display_url: https://my-blog-z1e9.netlify.app
-logo_url: https://my-blog-z1e9.netlify.app/favicon.svg
+# 绑定自定义域名后，把这三处一起改成正式域名。
+site_url: https://marginalia-jin.pages.dev
+display_url: https://marginalia-jin.pages.dev
+logo_url: https://marginalia-jin.pages.dev/favicon.svg
 
 # 草稿 / 审核 / 发布三态，适合先写后发
 publish_mode: editorial_workflow

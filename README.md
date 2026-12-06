@@ -3,9 +3,10 @@
 一个可直接运行、纯静态产物的个人博客。视觉语言取自 Apple Human Interface Guidelines：
 克制的色彩、以排版建立层级、大留白、材质化的半透明层、短促自然的过渡。
 
+- **线上地址**：https://marginalia-jin.pages.dev （Cloudflare Pages）
 - **内容真源**：Markdown 文件（`src/content/posts/`），随时可迁移
 - **写入通道**：本机写作台 + 浏览器在线后台（Git-based CMS），两者写同一批文件
-- **部署目标**：任意静态托管（Netlify / Vercel / Cloudflare Pages / GitHub Pages），零后端、零月成本
+- **部署目标**：任意静态托管（Cloudflare Pages / Netlify / Vercel / GitHub Pages），零后端、零月成本
 - **当前产出**：11 个页面（1 篇文章 + 3 个标签页），最重的脚本约 5.6KB，无框架运行时
 
 ---
@@ -25,6 +26,7 @@ npm run dev        # http://localhost:4321
 | `npm run preview` | 本地预览构建结果 |
 | `npm run check` | 类型与模板检查 |
 | `npm run write` | 启动本机写作台（http://localhost:4400） |
+| `npm run deploy:cf` | 构建并部署到 Cloudflare Pages `marginalia-jin` |
 
 需要 Node 18+（开发时使用 Node 22 验证）。
 
@@ -179,7 +181,13 @@ npm run build      # 产出 dist/
 
 仓库内保留 `netlify.toml` 作为回滚入口；Cloudflare Pages 会忽略它。
 
-**当前推荐 Cloudflare Pages**，完整步骤见 [`docs/cloudflare-pages.md`](docs/cloudflare-pages.md)。构建时设置：
+**当前线上是 Cloudflare Pages**：`marginalia-jin`（Direct Upload），地址 https://marginalia-jin.pages.dev。改完内容后运行：
+
+```bash
+npm run deploy:cf
+```
+
+完整步骤、自动部署与自定义域名见 [`docs/cloudflare-pages.md`](docs/cloudflare-pages.md)。Git 集成构建时设置：
 
 - `NODE_VERSION=22`
 - `SITE_URL=https://你的域名`（影响 sitemap、RSS、canonical 与 `robots.txt`）

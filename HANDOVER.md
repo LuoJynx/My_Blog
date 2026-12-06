@@ -14,9 +14,9 @@
 | 名称 | 边际 · Marginalia（个人博客） |
 | 目标 | 一个长期运营、可在线阅读与写作的个人站点：设计克制、内容以 Markdown 为唯一真源、零后端零月费 |
 | 作者 | Jin（高中生，广东） |
-| 线上地址 | 旧：https://my-blog-z1e9.netlify.app（Netlify 额度耗尽，停在旧版）；新：Cloudflare Pages 迁移中 |
+| 线上地址 | https://marginalia-jin.pages.dev（Cloudflare Pages，Direct Upload）；旧 Netlify 保留回滚 |
 | 仓库 | https://github.com/LuoJynx/My_Blog（**private**，默认分支 `main`） |
-| 当前状态 | **1 篇文章**（开站文 `hello-marginalia`）；Cloudflare Pages 配置已就绪，等待建项目/绑域名 |
+| 当前状态 | **1 篇文章**（开站文 `hello-marginalia`）；Cloudflare Pages 已上线 |
 | 构建产物 | 11 个页面（1 篇文章 + 3 个标签页 + 基础页），文章增加时自动扩展 |
 
 设计基准：`apple-design-skill`（HIG）。Web 应用只采用其 principles 与 foundations（accessibility / color / typography / layout / writing），Apple 平台约定（tab bar、toolbar、sheet、safe area、SF Symbols）显式豁免。
@@ -368,12 +368,14 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 13. 多语言（`src/content/posts/zh|en`）。
 14. 自定义域名 + 备案（如需国内访问）。
 
-### 托管迁移（Netlify → Cloudflare Pages，进行中）
+### 托管迁移（Netlify → Cloudflare Pages）
 
-- **已完成**：仓库侧配置——`SITE_URL` 环境变量、`public/_headers`、`.node-version`、构建期 `robots.txt`、CMS token 登录、迁移手册 `docs/cloudflare-pages.md`、`.node-version`。
-- **未完成**：Cloudflare Pages 项目创建、绑定 GitHub、设置 `SITE_URL`/`NODE_VERSION`、绑定自定义域名。
-- **当前线上**：Netlify 因 Free credits 耗尽，生产部署暂停；旧站仍可访问但内容是旧版。
-- **回滚**：`netlify.toml` 保留；Cloudflare 验证稳定前不要删 Netlify 站。
+- **已上线**：https://marginalia-jin.pages.dev
+- **Pages 项目**：`marginalia-jin`，生产分支 `main`，类型是 **Direct Upload**（不是 Git 自动构建）。
+- **已改仓库**：`SITE_URL`、`public/_headers`、`.node-version`、构建期 `robots.txt`、CMS token 登录、迁移手册 `docs/cloudflare-pages.md`。
+- **更新方式**：`npm run deploy:cf`（本地构建 + Wrangler 上传）。
+- **未完成**：自定义域名、push 自动部署（Direct Upload 不能切 Git；可加 GitHub Action 或重建项目）。
+- **旧 Netlify**：Free credits 耗尽，生产部署暂停；保留作回滚，稳定后再删。
 - **以后迁服务器**：Nginx/Caddy 指向 `dist/`；DNS A/AAAA 改到服务器 IP；`SITE_URL` 保持同一个正式域名。
 
 ---

@@ -36,7 +36,7 @@ export const SITE = {
   /** 社交链接，页脚与联系页共用 */
   social: settings.social,
 
-  url: 'https://my-blog-z1e9.netlify.app',
+  url: 'https://marginalia-jin.pages.dev',
   locale: 'zh-CN',
   startYear: 2024,
 

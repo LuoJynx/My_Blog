@@ -10,22 +10,26 @@
 
 Netlify Free 的 300 credits/月、每次生产部署 15 credits，对频繁改样式的博客不够用。
 
-## 2. 先在 Cloudflare 建 Pages 项目
+## 2. 当前 Pages 项目
 
-推荐用 Git 集成，不要用一次性拖拽，否则以后 push 不会自动构建。
+已经建好并上线：
 
-1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**。
-2. 选择 `LuoJynx/My_Blog`，分支 `main`。
-3. 构建配置：
-   - Framework preset：**Astro**
-   - Build command：`npm run build`
-   - Build output directory：`dist`
-   - 环境变量：
-     - `NODE_VERSION=22`
-     - `SITE_URL=https://<项目名>.pages.dev`（绑定自定义域名后改成正式域名）
-4. 点 **Save and Deploy**。
+| 项 | 值 |
+| --- | --- |
+| 项目名 | `marginalia-jin` |
+| 生产分支 | `main` |
+| 地址 | https://marginalia-jin.pages.dev |
+| 类型 | **Direct Upload**（先快速上线，没有接 Git 自动构建） |
 
-`SITE_URL` 会传给 `astro.config.mjs`，决定 canonical、RSS、sitemap 和 `robots.txt` 里的绝对地址。没有设置时会退回旧的 Netlify 域名，所以这一步不要漏。
+更新流程：
+
+```powershell
+npm run deploy:cf
+```
+
+这个命令会先 `npm run build`，再用 Wrangler 把 `dist` 上传到 `marginalia-jin`。
+
+> Direct Upload 项目不能事后切换成 Git 集成（Cloudflare 的已知限制）。想要 push 后自动构建，要么删掉项目重建为 Git 项目，要么加一个 GitHub Action；见第 8 节。
 
 ## 3. 绑定自定义域名（强烈建议）
 
@@ -34,8 +38,14 @@ Netlify Free 的 300 credits/月、每次生产部署 15 credits，对频繁改�
 1. Pages 项目 → **Custom domains** → **Set up a custom domain**。
 2. 按提示在 Cloudflare DNS 添加 CNAME/AAAA。
 3. 等待证书签发。
-4. 回到 Pages → **Settings** → **Environment variables**，把 `SITE_URL` 改成正式域名。
-5. 重新部署一次。
+4. 用正式域名重新构建并部署：
+
+```powershell
+$env:SITE_URL="https://你的域名"
+npm run deploy:cf
+```
+
+Direct Upload 项目没有构建环境变量；`SITE_URL` 是在本地构建时传进去的。也可以把 `astro.config.mjs` 的 fallback 改成正式域名，这样以后直接 `npm run deploy:cf` 即可。
 
 然后把 `public/admin/config.yml` 里的三处域名改成正式域名：
 
@@ -89,11 +99,11 @@ Token 存在浏览器 localStorage，只适合自己一个人用。不要把 tok
 
 ## 6. 验证清单
 
-- [ ] Pages 构建日志显示 `11 page(s) built`
-- [ ] `https://你的域名/` 出现「在边缘处，写一点东西」
-- [ ] `https://你的域名/posts/hello-marginalia/` 200
-- [ ] `https://你的域名/robots.txt` 里的 Sitemap 是新域名
-- [ ] `https://你的域名/search.json` 含正文文本
+- [ ] 本地 `npm run deploy:cf` 显示 `Uploaded 22 files` 与 `Deployment complete`
+- [ ] `https://marginalia-jin.pages.dev/` 出现「在边缘处，写一点东西」
+- [ ] `https://marginalia-jin.pages.dev/posts/hello-marginalia/` 200
+- [ ] `https://marginalia-jin.pages.dev/robots.txt` 里的 Sitemap 是 pages.dev
+- [ ] `https://marginalia-jin.pages.dev/search.json` 含正文文本
 - [ ] `/admin/` 能用 token 登录并保存一篇测试草稿
 - [ ] 旧 Netlify 站先不要删；确认新站稳定后再处理
 
@@ -106,14 +116,31 @@ Token 存在浏览器 localStorage，只适合自己一个人用。不要把 tok
 5. `SITE_URL` 继续用同一个正式域名，所以 canonical、RSS、sitemap 都不用改。
 6. `/admin` 的 token 登录可以继续用；如果以后部署了 OAuth Worker，也可以继续用 Worker。
 
-## 8. 可选：Wrangler 直接上传
+## 8. 想 push 后自动部署
 
-不想接 Git 时，可以本地构建后直接上传：
+当前 `marginalia-jin` 是 Direct Upload，push 不会自动构建。两个选择：
+
+### A. GitHub Action（保留当前项目）
+
+在仓库加 `.github/workflows/deploy-cloudflare.yml`，用 `cloudflare/wrangler-action@v3` 在 push 后执行：
 
 ```bash
+npm ci
 npm run build
-npx wrangler pages project create <项目名> --production-branch main
-npx wrangler pages deploy dist --project-name <项目名> --branch main
+npx wrangler pages deploy dist --project-name marginalia-jin --branch main
 ```
 
-这种方式不会在 push 时自动构建；只适合临时验证。长期还是用 Git 集成。
+需要在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 加两个 secret：
+
+- `CLOUDFLARE_API_TOKEN`：Cloudflare Dashboard → My Profile → API Tokens → Create Token，权限至少包含 **Cloudflare Pages: Edit**
+- `CLOUDFLARE_ACCOUNT_ID`：`16603d2eb681ba29bbc1692562a2dde9`
+
+### B. 删掉 Direct Upload 项目，重建为 Git 项目
+
+Cloudflare 不允许 Direct Upload 项目切换成 Git 集成。重建会暂时失去 `marginalia-jin.pages.dev`，需要重新绑定自定义域名；不建议在已有流量后做。
+
+在接好自动构建前，更新站点就用：
+
+```powershell
+npm run deploy:cf
+```

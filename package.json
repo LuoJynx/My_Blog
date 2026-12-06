@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "write": "node scripts/write-server.mjs"
+    "write": "node scripts/write-server.mjs",
+    "deploy:cf": "npm run build && npx --yes wrangler@latest pages deploy dist --project-name marginalia-jin --branch main --commit-dirty=true"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.12",

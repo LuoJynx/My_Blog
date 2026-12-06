@@ -13,6 +13,35 @@ const featuredQuote =
 
 const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 
+/**
+ * 首页首屏：文案全部来自 settings.json → home（后台「站点信息 → 首页首屏」）。
+ * 标题用换行控制断行，accent 字段指定的词会被包上 <em> 换成强调色。
+ */
+const home = SITE.home;
+const titleLines = home.title
+  .split('\n')
+  .map((line) => line.trim())
+  .filter(Boolean);
+const accent = home.accent.trim();
+
+type TitlePart = { text: string; em: boolean };
+const partsOf = (line: string): TitlePart[] => {
+  if (!accent) return [{ text: line, em: false }];
+  const at = line.indexOf(accent);
+  if (at < 0) return [{ text: line, em: false }];
+  return [
+    { text: line.slice(0, at), em: false },
+    { text: accent, em: true },
+    { text: line.slice(at + accent.length), em: false },
+  ].filter((part) => part.text.length > 0);
+};
+
+/** 按钮样式白名单，避免后台填错类名 */
+const BTN_STYLES = new Set(['primary', 'ghost', 'quiet']);
+const btnClass = (style?: string) =>
+  BTN_STYLES.has(style ?? '') ? `btn btn--${style}` : 'btn btn--ghost';
+
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Blog',
@@ -32,23 +61,33 @@ const jsonLd = {
 <BaseLayout jsonLd={jsonLd}>
   <section class="hero">
     <div class="container hero__inner">
-      <p class="eyebrow">设计 · 工程 · 写作</p>
+      {home.eyebrow && <p class="eyebrow">{home.eyebrow}</p>}
 
       <h1 class="hero__title">
-        记录那些<br />没被写下的<em>细节</em>。
+        {
+          (titleLines.length > 0 ? titleLines : [SITE.name]).map((line, lineIndex) => (
+            <>
+              {lineIndex > 0 && <br />}
+              {partsOf(line).map((part) => (part.em ? <em>{part.text}</em> : part.text))}
+            </>
+          ))
+        }
       </h1>
 
-      <p class="hero__lede">
-        我是 {SITE.author}，{SITE.role}。这里存放关于界面设计、前端工程与长期写作的思考——不追热点，只写想清楚了的事。
-      </p>
+      {home.lede && <p class="hero__lede">{home.lede}</p>}
 
-      <div class="hero__actions">
-        <a class="btn btn--primary" href="/posts">
-          阅读文章
-          <span class="arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="btn btn--ghost" href="/about">了解作者</a>
-      </div>
+      {
+        home.buttons.length > 0 && (
+          <div class="hero__actions">
+            {home.buttons.map((button) => (
+              <a class={btnClass(button.style)} href={button.href}>
+                {button.label}
+                {button.style === 'primary' && <span class="arrow" aria-hidden="true">→</span>}
+              </a>
+            ))}
+          </div>
+        )
+      }
     </div>
   </section>
 

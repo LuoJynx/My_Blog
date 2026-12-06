@@ -146,6 +146,60 @@ collections:
                 required: false
                 hint: '留空则用本站服务器响应头时间；填写后请求该地址并读取其 Date 响应头'
 
+          - name: nav
+            label: 导航
+            widget: list
+            hint: 页头、移动菜单与页脚共用这一份，可拖动排序；清空则回退到默认五项
+            fields:
+              - name: label
+                label: 文字
+                widget: string
+              - name: href
+                label: 链接
+                widget: string
+                hint: '站内写 /posts；站外写完整 https 地址'
+
+          - name: home
+            label: 首页首屏
+            widget: object
+            fields:
+              - name: eyebrow
+                label: 眉标
+                widget: string
+                required: false
+                hint: 大标题上方的小字，留空则不显示
+              - name: title
+                label: 大标题
+                widget: text
+                hint: 需要断行直接回车，建议两行；留空则退回站名
+              - name: accent
+                label: 强调词
+                widget: string
+                required: false
+                hint: 标题里要用强调色显示的那个词，例如「细节」；留空则整句同色
+              - name: lede
+                label: 导语
+                widget: text
+                required: false
+                hint: '可用占位符 {author} {role} {site}，分别替换成作者名、身份与站名'
+              - name: buttons
+                label: 按钮
+                widget: list
+                hint: 建议一到两个；清空则整排按钮不显示
+                fields:
+                  - name: label
+                    label: 文字
+                    widget: string
+                  - name: href
+                    label: 链接
+                    widget: string
+                  - name: style
+                    label: 样式
+                    widget: select
+                    options: ['primary', 'ghost', 'quiet']
+                    default: ghost
+                    hint: primary 为蓝底主按钮，ghost 为描边按钮，quiet 为纯文字
+
           - name: author
             label: 作者
             widget: object

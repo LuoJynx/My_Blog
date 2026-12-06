@@ -77,7 +77,7 @@ Blog/
 │   ├── optimize-covers.mjs   # 构建前把 images/ 下的封面压成 800/1600 两档 + manifest
 │   └── writer/               # 写作台前端（index.html / style.css / app.js）
 └── src/
-    ├── consts.ts             # 站点常量：导入 settings.json，另含导航、Giscus、端点
+    ├── consts.ts             # 站点常量：导入 settings.json，另含导航兜底、Giscus、端点
     ├── content.config.ts     # 内容集合 Zod schema（文章字段校验）
     ├── data/settings.json    # ★ 对外信息的唯一真源（后台「站点信息」编辑此文件）
     ├── content/posts/        # Markdown 文章目录（当前 1 篇：hello-marginalia.md）
@@ -288,12 +288,14 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 | `footer.note` | 版权行右侧 | 空（已按要求删除） |
 | `footer.copyright` | 版权行左侧 | 空（自动生成 © 2024–当前年 作者） |
 | `social[]` | 页脚、联系页、移动菜单 | 仅 GitHub |
+| `nav[]` | 页头、移动菜单、页脚导航 | `label` / `href`；可增删排序，清空则回退到 `consts.ts` 的默认五项 |
+| `home.*` | 首页首屏 | 眉标、大标题（换行断行）、强调词（换成 `<em>`）、导语（`{author}`/`{role}`/`{site}` 占位符）、按钮列表（`primary`/`ghost`/`quiet`） |
 | `about.*` | 关于页全部文案 | 标题、SEO 描述、开头陈述、正文段落（空行分段）、资料卡「在写」、现在、时间线、常用工具、结尾引用、底部行动区 |
 
 ### 6.2 `src/consts.ts`（技术配置，不在后台）
 
 - `url`：兜底域名，**实际以 `astro.config.mjs` 的 `site` 为准**（`Astro.site ?? SITE.url`）。
-- `nav`：五项导航。
+- `FALLBACK_NAV`：导航兜底，只在后台把 `nav` 清空时生效。
 - `giscus`：`repo / repoId / category / categoryId`，当前为空；仓库为 private，Giscus 需要 public 仓库，启用前先确认可见性。
 - `statsEndpoint`：点赞与阅读量端点，当前为空。
 - `formEndpoint`：联系表单端点，当前为空。

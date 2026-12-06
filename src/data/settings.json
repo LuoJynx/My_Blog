@@ -7,6 +7,46 @@
     "launchedAt": "2026-12-05T21:00:00+08:00",
     "timeSourceUrl": ""
   },
+  "nav": [
+    {
+      "label": "首页",
+      "href": "/"
+    },
+    {
+      "label": "文章",
+      "href": "/posts"
+    },
+    {
+      "label": "标签",
+      "href": "/tags"
+    },
+    {
+      "label": "关于",
+      "href": "/about"
+    },
+    {
+      "label": "联系",
+      "href": "/contact"
+    }
+  ],
+  "home": {
+    "eyebrow": "设计 · 工程 · 写作",
+    "title": "记录那些\n没被写下的细节。",
+    "accent": "细节",
+    "lede": "我是 {author}，{role}。这里存放关于界面设计、前端工程与长期写作的思考——不追热点，只写想清楚了的事。",
+    "buttons": [
+      {
+        "label": "阅读文章",
+        "href": "/posts",
+        "style": "primary"
+      },
+      {
+        "label": "了解作者",
+        "href": "/about",
+        "style": "ghost"
+      }
+    ]
+  },
   "author": {
     "name": "Jin",
     "role": "高中生",
@@ -69,14 +109,30 @@
       }
     ],
     "stack": [
-      { "name": "TypeScript" },
-      { "name": "Astro" },
-      { "name": "React" },
-      { "name": "CSS" },
-      { "name": "Figma" },
-      { "name": "Node.js" },
-      { "name": "PostgreSQL" },
-      { "name": "Git" }
+      {
+        "name": "TypeScript"
+      },
+      {
+        "name": "Astro"
+      },
+      {
+        "name": "React"
+      },
+      {
+        "name": "CSS"
+      },
+      {
+        "name": "Figma"
+      },
+      {
+        "name": "Node.js"
+      },
+      {
+        "name": "PostgreSQL"
+      },
+      {
+        "name": "Git"
+      }
     ],
     "closing": {
       "quote": "我相信好的界面是被删出来的，好的文章是被改出来的，好的系统是被约束出来的。",

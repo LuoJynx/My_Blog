@@ -48,7 +48,7 @@ npm run dev        # http://localhost:4321
 | `/404` | `src/pages/404.astro` | 404 页 |
 | `/admin` | `src/pages/admin/index.astro` | 在线后台：文章 + 站点信息（Git-based CMS） |
 
-站点对外信息在 `src/data/settings.json`（后台「站点信息」可改）；导航、Giscus、计数与表单端点等技术配置在 `src/consts.ts`。搜索框支持标题、摘要、正文与标签的全文检索，按 `⌘K` / `Ctrl+K` 或 `/` 打开。
+站点对外信息在 `src/data/settings.json`（后台「站点信息」可改），含导航与首页首屏文案；Giscus、计数与表单端点等技术配置在 `src/consts.ts`。搜索框支持标题、摘要、正文与标签的全文检索，按 `⌘K` / `Ctrl+K` 或 `/` 打开。
 
 ---
 
@@ -240,7 +240,7 @@ npm run deploy:cf
 | --- | --- | --- | --- |
 | 在线后台 `/admin` → 「站点信息」 | 不碰代码的人 | 表单填写，保存后自动提交到仓库 | 提交触发重新构建，1–3 分钟后全站生效 |
 | 本地文件 `src/data/settings.json` | 用编辑器或脚本的人 | 直接改 JSON | `npm run dev` 即时热更新；生产需重新部署 |
-| 代码 `src/consts.ts` | 技术结构配置 | 导航、Giscus、计数与表单端点 | 同上 |
+| 代码 `src/consts.ts` | 技术结构配置 | Giscus、计数与表单端点、导航兜底 | 同上 |
 
 > 在线后台的字段定义为 `public/admin/config.yml` 中的 `settings` 集合。改字段名要同时改三处：`config.yml`、`settings.json`、`consts.ts`。只改文案不需要动代码。
 
@@ -259,6 +259,8 @@ npm run deploy:cf
 | `contact.availability` | 联系页绿色圆点提示 | 留空则整条隐藏 |
 | `contact.formNote` | 留言框下方说明 | 未接表单服务时显示 |
 | `social[]` | 页脚链接、联系页渠道、移动端菜单底部 | `label` / `href` / `handle`；`href` 以 `/` 开头视为站内 |
+| `nav[]` | 页头、移动菜单、页脚导航 | `label` / `href`；可增删排序，清空则回退默认五项 |
+| `home.*` | 首页首屏 | 眉标、大标题（回车断行）、强调词、导语、按钮；`{author}` `{role}` `{site}` 会被替换 |
 | `site.name` `site.nameEn` | 页脚品牌、页头、标题后缀 | 站名改动会同步到所有页面标题 |
 | `site.title` `site.description` | 浏览器标题、SEO、页脚简介 | — |
 | `site.launchedAt` | 页脚运行时长起点 | ISO 8601 带时区，例如 `2026-12-05T21:00:00+08:00` |

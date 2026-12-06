@@ -10,6 +10,27 @@
  */
 import settings from './data/settings.json';
 
+/** 导航兜底：settings.json 里的 nav 被清空时仍能渲染出可用菜单 */
+const FALLBACK_NAV: { label: string; href: string }[] = [
+  { label: '首页', href: '/' },
+  { label: '文章', href: '/posts' },
+  { label: '标签', href: '/tags' },
+  { label: '关于', href: '/about' },
+  { label: '联系', href: '/contact' },
+];
+
+/** 首页首屏文案：{author} / {role} / {site} 会被替换成对应值，其余按原样输出 */
+const homeCopy = {
+  eyebrow: settings.home?.eyebrow ?? '',
+  title: settings.home?.title ?? '',
+  accent: settings.home?.accent ?? '',
+  lede: (settings.home?.lede ?? '')
+    .replace(/\{author\}/g, settings.author.name)
+    .replace(/\{role\}/g, settings.author.role)
+    .replace(/\{site\}/g, settings.site.name),
+  buttons: settings.home?.buttons ?? [],
+};
+
 export const SITE = {
   name: settings.site.name,
   nameEn: settings.site.nameEn,
@@ -43,13 +64,11 @@ export const SITE = {
   locale: 'zh-CN',
   startYear: 2024,
 
-  nav: [
-    { label: '首页', href: '/' },
-    { label: '文章', href: '/posts' },
-    { label: '标签', href: '/tags' },
-    { label: '关于', href: '/about' },
-    { label: '联系', href: '/contact' },
-  ],
+  /** 导航项（后台「站点信息 → 导航」编辑）；清空时回退到默认五项 */
+  nav: settings.nav && settings.nav.length > 0 ? settings.nav : FALLBACK_NAV,
+
+  /** 首页首屏：眉标、标题、强调词、导语、两个按钮 */
+  home: homeCopy,
 
   /**
    * Giscus 评论（基于 GitHub Discussions，免费且无服务端）。

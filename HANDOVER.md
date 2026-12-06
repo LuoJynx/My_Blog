@@ -295,13 +295,13 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 | 2 | 后台配置完全不生效（白屏） | `config.yml` 里用了 `/** */` JS 块注释，YAML 解析直接失败 | 改为 `#` 注释 |
 | 3 | 后台配置第二次解析失败 | 流式映射里 `hint: ... mailto: 地址` 的冒号被当成键分隔 | 全部改为块格式，含冒号的 hint 加单引号；用 `yaml` 包校验 |
 | 4 | 用户终端 `git push` 连不上 127.0.0.1 代理 | 早前为沙箱排障写入仓库级 `http.proxy`，用户终端无法访问该代理 | `git config --local --unset http.proxy`；推送脚本清空 `HTTP(S)_PROXY` 并加 `-c http.proxy=` |
-| 5 | 用户 PowerShell 提示找不到 git | git 只在 编辑器 内置 PortableGit 中，未进 PATH | 提供绝对路径 `~\versions\5.12.3\resources\vendor\PortableGit\cmd\git.exe` 与 `push-to-github.bat` |
+| 5 | 用户 PowerShell 提示找不到 git | 系统 PATH 未包含 git（当时只有编辑器自带的 PortableGit） | `push-to-github.bat` 先找 PATH 里的 git，找不到再用 `~\Toolchain\Toolchain\PortableGit\cmd\git.exe` |
 | 6 | 线上 canonical / og:url 仍是 example.com | 域名有两个来源：`astro.config.site` 与 `SITE.url` | 统一为 `Astro.site ?? SITE.url`，三处（布局、首页、文章页 JSON-LD）同步 |
 | 7 | GitHub 连接器无法建仓库 | App 令牌缺 `administration` 权限，返回 403 `Resource not accessible by integration` | 由用户手动建仓库，连接器只做读取/校验 |
 | 8 | 首次接入时连接器工具全部报 `Unknown MCP connectionId` | 会话级 MCP 连接未建立，非授权问题 | 重启客户端后恢复 |
 | 9 | 入场动画若默认 `opacity:0`，脚本失败会导致正文不可见 | 隐藏依赖 JS | 改为 `.entrance` 渐进增强 + 1.6–1.8s 兜底；减少动效时不加该类 |
 | 10 | 同一标签页刷新看不到入场动画 | 设计为 `sessionStorage` 会话首个页面播放一次 | 属预期行为；测试请用新标签页或无痕窗口 |
-| 11 | 编辑器 环境内自动化截图/浏览器校验中途失效 | Edge 静默退出，无法启动 | 当时改为构建产物静态校验；在 本地环境 中已用 headless Edge + CDP 恢复截图与交互验证 |
+| 11 | 早期批量截图/浏览器校验中途失效 | Edge 静默退出，无法启动 | 当时改为构建产物静态校验；后续用 headless Edge + CDP 恢复截图与交互验证 |
 | 12 | `/posts` 只有 1 篇文章时误显示「这个标签下还没有文章」 | `hidden={posts.length === 0 \|\| undefined}` 恒为 `undefined`，初始不隐藏 | 初始固定 `hidden`，由筛选脚本在无匹配时显示 |
 | 13 | 首页只有 1 篇精选时仍出现「最新文章 / 这里还没有文章」 | `others.length === 0` 进入了空状态分支 | 无其他文章时整段「最新文章」不渲染；0 篇时仍保留空状态引导 |
 | 14 | 移动端容器内边距规则失效 | `@media (max-width:560px)` 中误插入了整段 `.site-header.is-scrolled`，把 `.container` 选择器列表截断 | 恢复选择器列表，并把 `.site-footer__inner` 一并纳入 20px 内边距 |
@@ -392,10 +392,9 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 6. **密钥不入库**：OAuth Client Secret 只存在于 Netlify 设置里；仓库内没有任何 token。
 7. **本机写作台不可公网部署**：`scripts/write-server.mjs` 无鉴权，仅监听 127.0.0.1。
 8. **动效改动集中在 `global.css` 第 19、20 节**；参数调整不影响其他样式。
-9. **`.cache/`** 是本地代理记忆目录，已加入 `.gitignore`，不随仓库分发。
-10. **`quote` 字段要同步三处**：`src/content.config.ts`（schema）、`public/admin/config.yml`（后台表单）、`src/pages/index.astro`（精选卡渲染）。
-11. **搜索索引含正文**：`src/pages/search.json.ts` 会把 Markdown 压成纯文本，单篇截断 2 万字；文章很多时注意 `search.json` 体积。
-12. **评论的生产/开发差异**：`Comments.astro` 用 `import.meta.env.DEV` 区分；生产只显示读者提示，开发才显示配置引导。
+9. **`quote` 字段要同步三处**：`src/content.config.ts`（schema）、`public/admin/config.yml`（后台表单）、`src/pages/index.astro`（精选卡渲染）。
+10. **搜索索引含正文**：`src/pages/search.json.ts` 会把 Markdown 压成纯文本，单篇截断 2 万字；文章很多时注意 `search.json` 体积。
+11. **评论的生产/开发差异**：`Comments.astro` 用 `import.meta.env.DEV` 区分；生产只显示读者提示，开发才显示配置引导。
 
 ---
 

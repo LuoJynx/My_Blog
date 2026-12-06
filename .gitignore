@@ -7,5 +7,4 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
-.cache/
 push-to-github.bat

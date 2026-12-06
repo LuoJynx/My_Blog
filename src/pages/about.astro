@@ -2,65 +2,32 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../consts';
 
+const { about } = SITE;
+
+/** 正文段落：后台一个文本框，空行分段 */
+const paragraphs = about.paragraphs
+  .split(/\n\s*\n/)
+  .map((item) => item.trim())
+  .filter(Boolean);
+
 const facts = [
   { label: '所在地', value: SITE.location },
   { label: '职业', value: SITE.role },
-  { label: '在写', value: '设计、工程与长期主义' },
+  { label: '在写', value: about.facts.writing },
   { label: '联系', value: SITE.email },
-];
-
-const timeline = [
-  {
-    year: '2026',
-    title: '开始认真写博客',
-    body: '把散落在各种笔记里的判断整理成文章，要求每一篇都有一个可被反驳的断言。',
-  },
-  {
-    year: '2024',
-    title: '转向设计工程',
-    body: '从纯前端转向同时负责界面设计与实现，开始用系统的视角看组件、令牌与动效。',
-  },
-  {
-    year: '2021',
-    title: '第一次做设计系统',
-    body: '为一个小团队搭建设计令牌与组件库，第一次体会到"约束"比"自由度"更有价值。',
-  },
-  {
-    year: '2019',
-    title: '写第一行生产代码',
-    body: '从静态页面开始，逐渐理解浏览器、排版与可访问性之间的关系。',
-  },
-];
-
-const stack = [
-  'TypeScript',
-  'Astro',
-  'React',
-  'CSS',
-  'Figma',
-  'Node.js',
-  'PostgreSQL',
-  'Git',
 ];
 ---
 
-<BaseLayout title={`关于我 · ${SITE.name}`} description={`${SITE.author}，${SITE.role}。关于这个博客和我的工作方式。`}>
+<BaseLayout title={`${about.title} · ${SITE.name}`} description={about.description}>
   <div class="container">
     <header class="page-head">
-      <h1 class="page-title">关于我</h1>
+      <h1 class="page-title">{about.title}</h1>
     </header>
 
     <section class="intro">
       <div class="intro__main">
-        <p class="intro__statement">
-          我做界面设计，也写实现它的代码。这个博客是我把两者对齐的地方。
-        </p>
-        <p>
-          我关心的问题是：为什么有些界面让人一眼就知道该做什么，而另一些需要说明书。答案通常不在功能列表里，而在层级、间距、措辞与反馈这些细节中。
-        </p>
-        <p>
-          所以这里的文章大多是关于"怎么做决定"的——为什么这个标题要收紧字距、为什么这个动效应该被删掉、为什么内容应该先是纯文本再是数据库。
-        </p>
+        <p class="intro__statement">{about.statement}</p>
+        {paragraphs.map((text) => <p>{text}</p>)}
       </div>
 
       <aside class="intro__side">
@@ -85,59 +52,75 @@ const stack = [
       </aside>
     </section>
 
-    <section class="block">
-      <h2 class="block__title">现在</h2>
-      <div class="now-list">
-        <div class="now-item">
-          <span class="now-item__label">在做</span>
-          <p>维护一个内部设计系统，重点是把设计决策写成代码里的令牌与约束，而不是文档里的规范。</p>
-        </div>
-        <div class="now-item">
-          <span class="now-item__label">在学</span>
-          <p>中文排版。行高、字距、标点避头尾，这些看起来微小的参数决定了长文能不能读下去。</p>
-        </div>
-        <div class="now-item">
-          <span class="now-item__label">在写</span>
-          <p>每月两到三篇。不追热点，只写已经想清楚、且能给出具体做法的事。</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="block">
-      <h2 class="block__title">时间线</h2>
-      <ol class="timeline" role="list">
-        {
-          timeline.map((item) => (
-            <li class="timeline__item">
-              <span class="timeline__year">{item.year}</span>
-              <div>
-                <h3 class="timeline__title">{item.title}</h3>
-                <p class="timeline__body">{item.body}</p>
+    {
+      about.now.length > 0 && (
+        <section class="block">
+          <h2 class="block__title">现在</h2>
+          <div class="now-list">
+            {about.now.map((item) => (
+              <div class="now-item">
+                <span class="now-item__label">{item.label}</span>
+                <p>{item.text}</p>
               </div>
-            </li>
-          ))
-        }
-      </ol>
-    </section>
+            ))}
+          </div>
+        </section>
+      )
+    }
 
-    <section class="block">
-      <h2 class="block__title">常用工具</h2>
-      <div class="chip-list">
-        {stack.map((item) => <span class="chip">{item}</span>)}
-      </div>
-    </section>
+    {
+      about.timeline.length > 0 && (
+        <section class="block">
+          <h2 class="block__title">时间线</h2>
+          <ol class="timeline" role="list">
+            {about.timeline.map((item) => (
+              <li class="timeline__item">
+                <span class="timeline__year">{item.year}</span>
+                <div>
+                  <h3 class="timeline__title">{item.title}</h3>
+                  <p class="timeline__body">{item.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
 
-    <section class="block">
-      <blockquote class="closing">
-        我相信好的界面是被删出来的，好的文章是被改出来的，好的系统是被约束出来的。
-        <cite>—— 也是这个博客反复在讲的事</cite>
-      </blockquote>
-    </section>
+    {
+      about.stack.length > 0 && (
+        <section class="block">
+          <h2 class="block__title">常用工具</h2>
+          <div class="chip-list">
+            {about.stack.map((item) => <span class="chip">{item.name}</span>)}
+          </div>
+        </section>
+      )
+    }
 
-    <section class="block block--cta">
-      <p>如果你想聊聊设计系统、排版，或者只是指出文中的错误，欢迎来信。</p>
-      <a class="btn btn--primary" href="/contact">写信给我 <span class="arrow" aria-hidden="true">→</span></a>
-    </section>
+    {
+      about.closing.quote.trim() && (
+        <section class="block">
+          <blockquote class="closing">
+            {about.closing.quote}
+            {about.closing.cite.trim() && <cite>{about.closing.cite}</cite>}
+          </blockquote>
+        </section>
+      )
+    }
+
+    {
+      about.cta.text.trim() && (
+        <section class="block block--cta">
+          <p>{about.cta.text}</p>
+          {about.cta.href.trim() && (
+            <a class="btn btn--primary" href={about.cta.href}>
+              {about.cta.label} <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          )}
+        </section>
+      )
+    }
   </div>
 </BaseLayout>
 

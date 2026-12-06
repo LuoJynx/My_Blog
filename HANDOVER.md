@@ -212,7 +212,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 - 引擎：Sveltia CMS，GitHub 后端，直接向仓库提交。
 - 两个集合（`public/admin/config.yml`）：
   - `posts`：文章，字段与 frontmatter 一一对应；使用 Simple Workflow，Save 直接提交 `main`，用 `draft` 控制是否上线。
-  - `settings`：单文件 `src/data/settings.json`，字段见第 6 节。
+  - `settings`：单文件 `src/data/settings.json`，分「站点 / 作者 / 联系方式 / 关于页 / 页脚 / 社交链接」六组，字段见第 6 节。关于页的标题、陈述、段落、现在、时间线、工具、引用、底部按钮全部在这一组里，改文案不用碰代码。
 - 鉴权：GitHub OAuth App「边际博客后台」，回调固定 `https://api.netlify.com/auth/done`，在 Netlify Site configuration → Access & security → OAuth 安装 GitHub provider。
 - 未填 `repo` 时页面显示配置引导，而不是无法登录的界面。
 
@@ -288,6 +288,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 | `footer.note` | 版权行右侧 | 空（已按要求删除） |
 | `footer.copyright` | 版权行左侧 | 空（自动生成 © 2024–当前年 作者） |
 | `social[]` | 页脚、联系页、移动菜单 | 仅 GitHub |
+| `about.*` | 关于页全部文案 | 标题、SEO 描述、开头陈述、正文段落（空行分段）、资料卡「在写」、现在、时间线、常用工具、结尾引用、底部行动区 |
 
 ### 6.2 `src/consts.ts`（技术配置，不在后台）
 
@@ -345,6 +346,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 - 深浅色：默认跟随系统、手动覆盖、`prefers-contrast` / `prefers-reduced-transparency` / `prefers-reduced-motion` 均有响应。
 - 动效：页面转场、文章标题共享元素、首次进场、导航滚动、卡片悬浮、移动菜单。
 - 站点信息后台化：页脚文案、联系方式、社交链接、运行时长起点均可在线修改。
+- 关于页后台化：标题、描述、开头陈述、正文段落、资料卡、现在、时间线、常用工具、结尾引用、底部行动区全部走 `settings.json → about`，后台「站点信息 → 关于页」可改，空值或空列表整段隐藏。
 - 运行时长：服务器时间校准，精确到秒。
 - 首篇文章 `hello-marginalia`：首屏精选、文章详情、TOC、标签页、RSS、搜索索引全链路已跑通。
 - 全文搜索：索引含标题/摘要/正文/标签，结果按标题→标签→摘要→正文排序，命中词高亮，支持 ↑↓/Home/End/Enter/Esc 与焦点陷阱。
@@ -361,6 +363,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 - 旧结论保留：后台 OAuth 登录成功；改站点信息后 1–3 分钟线上生效。
 - 主题：初始化、点击、刷新持久、清存储后跟随系统（dark→light→dark）全部通过。
 - 封面（2026-12-06）：占位图 `public/images/cover-placeholder.jpg` 1600×900 → 变体 1600 档 11.4KB / 800 档 2.8KB；详情页 `srcset`、`og:image` 已核对；1440 浅/深色与 390 浅/深色 CDP 截图均正常，无横向溢出。首页精选卡未受影响。
+- 关于页后台化（2026-12-06）：`about.astro` 里原本写死的文案全部迁到 `settings.json → about`，CMS 新增「关于页」10 个字段（含三个列表 + 两个嵌套对象）。`config.yml` 用 `yaml` 包解析校验通过；`astro check` 0 error、构建 11 页；1440 浅/深色截图与迁移前逐块一致。
 
 ---
 

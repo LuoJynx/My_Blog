@@ -189,6 +189,100 @@ collections:
                 required: false
                 hint: 未接表单服务时，留言框下方的说明文字
 
+          - name: about
+            label: 关于页
+            widget: object
+            fields:
+              - name: title
+                label: 页面标题
+                widget: string
+                hint: 同时作为浏览器标题的前半段
+              - name: description
+                label: 页面描述（SEO）
+                widget: text
+                hint: 搜索结果与分享卡片里的摘要
+              - name: statement
+                label: 开头陈述
+                widget: text
+                hint: 页面顶部那句大字，建议一到两句
+              - name: paragraphs
+                label: 正文段落
+                widget: text
+                hint: 空一行分段，会渲染成多个段落
+              - name: facts
+                label: 资料卡「在写」一行
+                widget: object
+                fields:
+                  - name: writing
+                    label: 在写
+                    widget: string
+                    hint: 右侧资料卡第三行的值；所在地、职业、联系分别跟随「作者」「联系方式」
+              - name: now
+                label: 现在
+                widget: list
+                hint: 可增删、可拖动排序；清空则整段隐藏
+                fields:
+                  - name: label
+                    label: 标签
+                    widget: string
+                    hint: 例如「在做」「在学」「在写」
+                  - name: text
+                    label: 内容
+                    widget: text
+              - name: timeline
+                label: 时间线
+                widget: list
+                hint: 建议按年份从新到旧排列；清空则整段隐藏
+                fields:
+                  - name: year
+                    label: 年份
+                    widget: string
+                  - name: title
+                    label: 标题
+                    widget: string
+                  - name: body
+                    label: 说明
+                    widget: text
+              - name: stack
+                label: 常用工具
+                widget: list
+                hint: 渲染成标签；清空则整段隐藏
+                fields:
+                  - name: name
+                    label: 工具名
+                    widget: string
+              - name: closing
+                label: 结尾引用
+                widget: object
+                fields:
+                  - name: quote
+                    label: 引用正文
+                    widget: text
+                    required: false
+                    hint: 留空则整段隐藏
+                  - name: cite
+                    label: 出处
+                    widget: string
+                    required: false
+              - name: cta
+                label: 底部行动区
+                widget: object
+                fields:
+                  - name: text
+                    label: 文案
+                    widget: text
+                    required: false
+                    hint: 留空则整段隐藏
+                  - name: label
+                    label: 按钮文字
+                    widget: string
+                    required: false
+                  - name: href
+                    label: 按钮链接
+                    widget: string
+                    required: false
+                    hint: '站内写 /contact；也可写 mailto:邮箱'
+
           - name: footer
             label: 页脚
             widget: object

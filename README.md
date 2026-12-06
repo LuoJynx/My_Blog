@@ -125,7 +125,7 @@ backend:
 > 后台地址：本地 `http://localhost:4321/admin`，线上 `https://你的域名/admin`。带不带末尾斜杠都可以；开发服务器与静态托管的行为一致（因为它是一个路由页面，不是 `public/` 下的静态文件）。
 > 未填写 `repo` 时，页面会直接显示配置指引而不是一个无法登录的界面。
 
-后台能力：新建/编辑/删除文章、`draft` 草稿、图片上传（落到 `public/images/`）、按标题或日期排序。保存即提交 `main`，由 GitHub Action 自动部署。字段定义在 `config.yml`，改字段不需要动代码。
+后台能力：新建/编辑/删除文章、`draft` 草稿、图片上传（落到 `public/images/`）、按标题或日期排序；「站点信息」里可改全站基本信息、联系方式、页脚文案、社交链接，以及**关于页的全部文字**（标题、陈述、段落、现在、时间线、工具、引用、底部按钮）。保存即提交 `main`，由 GitHub Action 自动部署。字段定义在 `config.yml`，改字段不需要动代码。
 
 ---
 
@@ -264,6 +264,7 @@ npm run deploy:cf
 | `site.launchedAt` | 页脚运行时长起点 | ISO 8601 带时区，例如 `2026-12-05T21:00:00+08:00` |
 | `site.timeSourceUrl` | 运行时长的时间校准来源 | 留空则读本站响应头 `Date`；填写后请求该地址取 `Date` 头 |
 | `author.name` `author.role` `author.location` | 关于页、首页问候语、版权行 | — |
+| `about.*` | 关于页全部文案 | 标题、描述、开头陈述、正文段落、资料卡「在写」、现在、时间线、常用工具、结尾引用、底部行动区；`now` / `timeline` / `stack` 清空则整段隐藏，`closing.quote` / `cta.text` 留空也隐藏 |
 
 ### 生效链路
 

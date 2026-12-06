@@ -33,6 +33,9 @@ export const SITE = {
   /** 页脚文案：标题、按钮文案与链接、版权与授权说明 */
   footer: settings.footer,
 
+  /** 关于页全部文案（后台「站点信息 → 关于页」编辑） */
+  about: settings.about,
+
   /** 社交链接，页脚与联系页共用 */
   social: settings.social,
 

@@ -3,7 +3,7 @@
 > 审计时间：2026-12-06
 > 审计对象：https://marginalia-jin.pages.dev （Astro 静态站，Web）
 > 参考：`apple-design-skill` 的 `SKILL.md` 与 `references/hig/` 原文
-> 结论：**Good**。Web 适用范围内已逐项对齐；不是字面意义上的 100%，剩余偏离见第 5 节。
+> 结论：**Excellent（Web 适用范围）**。无 Critical / High；唯一保留的产品性偏离是站内主题切换，见第 5 节。
 
 ## 1. 范围
 
@@ -18,6 +18,8 @@
 | 搜索输入框 `outline: none`，键盘焦点不可见 | `accessibility.md › Vision`：键盘可用、焦点可见 | 加 2px accent 内描边；键盘与鼠标聚焦都能看见 |
 | 点赞按钮只有心形图标和数字，无文本名称 | `accessibility.md › Vision`：图标控件要有文本标签 | 加 `aria-label="点赞这篇文章"`，点赞后变「取消点赞」 |
 | 深色模式精选标签／已点赞态约 3.9:1 | `accessibility.md › Vision`：≤17pt 需 4.5:1 | 新增 `--accent-on-soft`：浅色 #0066CC（4.91:1）、深色 #64A8FF（5.74:1） |
+| 主按钮白字默认 4.02:1 / 3.65:1 | `accessibility.md › Vision`：小字需 4.5:1 | 新增 `--accent-fill`：浅色 #0066CC（5.57:1）、深色 #0A6FDB（4.87:1）；hover 7.29:1 / 5.84:1 |
+| 短 UI 文案继承长文 1.7 行高 | `typography.md › Specifications`：HIG Body 22/17 ≈ 1.29 | 短 UI 改 1.5；文章 `.prose` 仍保留 HIG 允许的 loose leading 1.7 |
 | 复制代码按钮触屏高 28px；搜索「取消」高 32px；返回/TOC 链接不足 44px | `accessibility.md › Mobility`：移动端默认 44×44 | 触屏下统一到 44px |
 | 复制失败只报错，不告诉用户怎么办 | `writing.md › Best practices`：错误要说明如何修复 | 改为「复制失败，请手动选择」 |
 | 关于/联系页小标题使用 `text-transform: uppercase` | `writing.md › Best practices`：大小写规则要一致 | 移除；中文小标题不再依赖大写转换 |
@@ -55,7 +57,7 @@
 | 小号链接 | 5.39:1 | 5.76:1 | 通过 |
 | accent-on-soft 标签 | 4.91:1 | 5.74:1 | 通过 |
 | 精选引文 | 15.46:1 | — | 通过 |
-| 主按钮白字 | 4.02:1 | 3.65:1 | **条件通过**：Increase Contrast 下 5.57:1 / 4.87:1 |
+| 主按钮白字 | 5.57:1 | 4.87:1 | 通过；hover 7.29:1 / 5.84:1 |
 
 依据：`accessibility.md › Vision` 给出「≤17pt 4.5:1；18pt+ 或加粗 3:1」，并允许默认不达标时由 Increase Contrast 提供更高对比方案。站点实现了 `prefers-contrast: more` 的对应变体。
 
@@ -88,13 +90,11 @@
 
 ### 主按钮对比度
 
-默认白字压 systemBlue 是 4.02:1（深色 3.65:1），低于小字 4.5:1；但 `accessibility.md › Vision` 明确允许「默认不达标时，Increase Contrast 提供更高对比方案」。站点在 `prefers-contrast: more` 下切到 5.57:1 / 4.87:1，因此按 HIG 条款合规。
+已改为无条件满足：填充按钮使用 `--accent-fill`，浅色 `#0066CC`（5.57:1）、深色 `#0A6FDB`（4.87:1），hover 分别为 7.29:1 / 5.84:1。systemBlue 仍保留给焦点环、装饰和状态，不再承担小字白底填充。
 
-如果要把「严格」理解为**无条件 4.5:1**，应把填充按钮改成 `#0066CC` / `#0a6fdb`，但这会偏离 systemBlue 的平台观感；目前保留平台色 + Increase Contrast 方案。
+### 正文与 UI 行高
 
-### 中文正文行高 1.7
-
-HIG Body 的默认 leading 是 22/17 ≈ 1.29；站点长文用 1.7。`typography.md › Using system fonts` 明确说宽栏或长段落可以用 loose leading，因此文章正文合规。短 UI 文案也继承了 1.7，偏松，但不影响可读性；属于编辑性选择。
+HIG Body 的默认 leading 是 22/17 ≈ 1.29。站点把短 UI 文案收到 **1.5**，文章 `.prose` 保留 **1.7**；`typography.md › Using system fonts` 明确说宽栏或长段落可以用 loose leading，因此长文合规，短文案也不再过度松散。
 
 ### 站内主题切换
 
@@ -104,18 +104,19 @@ HIG Body 的默认 leading 是 22/17 ≈ 1.29；站点长文用 1.7。`typograph
 
 | 级别 | 项 | 说明 |
 | --- | --- | --- |
-| High（条件） | 主按钮默认对比度 | 4.02:1 / 3.65:1，靠 Increase Contrast 满足；无条件严格需改填充色 |
-| Medium | UI 短文案行高 | 继承 1.7，比 HIG Body 1.29 松；长文允许，短文案可收到 1.4–1.5 |
-| Medium | 站内主题切换 | 与 `dark-mode.md › Best practices` 冲突；产品需求优先 |
+| Medium | 站内主题切换 | 与 `dark-mode.md › Best practices` 冲突；产品需求优先，保留默认跟随系统 |
 | Low | 中文 tracking | 沿用 SF Pro 数值，是近似，不是 HIG 中文专用规则 |
 | Low | 首屏进场 600ms | 比常规反馈动效长；仅会话首次，可接受 |
 | Low | 404 大数字 | 装饰性低对比，已 aria-hidden，由标题承载语义 |
 
+主按钮对比度已解决；UI 行高已从 1.7 收到 1.5。
+
 ## 6. 结论
 
 - **Critical：0**
-- **High：1 个条件项**（主按钮默认对比度，HIG 允许条款已覆盖）
-- **Medium：2 个**（UI 行高、主题切换的产品偏离）
+- **High：0**
+- **Medium：1 个**（站内主题切换，产品需求保留）
+- **Low：3 个**（中文 tracking 近似、600ms 进场、404 装饰数字）
 - **Craft：有明确观点**——安静的编辑型博客、精选深色引文面板作为唯一高对比块，不是模板化生成界面。
 
-按 `SKILL.md › Review process, Step 4` 的评级：**Good**。基础层已经对齐得很完整；如果要把「严格」做到字面 100%，只需处理主按钮填充色和 UI 行高，但会牺牲一部分 systemBlue 观感与编辑性留白。
+按 `SKILL.md › Review process, Step 4` 的评级：**Excellent（Web 适用范围）**。基础层已无 Critical / High；唯一保留的是你明确要求的站内主题切换，属于产品性偏离，不是实现遗漏。

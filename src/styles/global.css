@@ -97,10 +97,13 @@ ol[role='list'] {
   --text-tertiary: #636366; /* 5.79:1，满足 4.5:1 */
   --separator: rgba(0, 0, 0, 0.1);
   --separator-strong: rgba(0, 0, 0, 0.2);
-  --accent: #007aff; /* systemBlue：填充、焦点环、状态 */
+  --accent: #007aff; /* systemBlue：焦点环、状态、装饰 */
   --accent-hover: #0071e3;
   --accent-text: #0066cc; /* 5.57:1，小号链接文字需 4.5:1 */
-  --accent-on-soft: #0066cc; /* 4.84:1，小号文字压在 accent-soft 上 */
+  --accent-on-soft: #0066cc; /* 4.91:1，小号文字压在 accent-soft 上 */
+  /* 填充按钮单独用更深一档，保证白字无条件 ≥4.5:1 */
+  --accent-fill: #0066cc; /* 5.57:1 */
+  --accent-fill-hover: #0055aa; /* 7.29:1 */
   --accent-soft: rgba(0, 122, 255, 0.1);
   --selection: rgba(0, 122, 255, 0.18);
 
@@ -138,6 +141,7 @@ ol[role='list'] {
 
   --lh-title: 1.2;
   --lh-body: 1.29;
+  --lh-ui: 1.5; /* 短 UI 文案：介于 HIG Body 1.29 与长文 1.7 之间 */
   --lh-prose: 1.7; /* typography.md：长段落用 loose leading */
 
   /* 圆角与间距（4/8 网格） */
@@ -188,7 +192,9 @@ html[data-theme='dark'] {
   --accent: #0a84ff;
   --accent-hover: #409cff;
   --accent-text: #0a84ff; /* 5.76:1 on #000 */
-  --accent-on-soft: #64a8ff; /* 5.8:1 on accent-soft over #1c1c1e */
+  --accent-on-soft: #64a8ff; /* 5.74:1 on accent-soft over #1c1c1e */
+  --accent-fill: #0a6fdb; /* 4.87:1 */
+  --accent-fill-hover: #0a63c4; /* 5.84:1 */
   --accent-soft: rgba(10, 132, 255, 0.16);
   --selection: rgba(10, 132, 255, 0.3);
 
@@ -210,6 +216,8 @@ html[data-theme='dark'] {
     --accent-hover: #0055aa;
     --accent-text: #004f9e;
     --accent-on-soft: #004f9e;
+    --accent-fill: #004f9e;
+    --accent-fill-hover: #003f7f;
   }
 
   html[data-theme='dark'] {
@@ -220,6 +228,8 @@ html[data-theme='dark'] {
     --accent: #0a6fdb;
     --accent-hover: #1a7fe8;
     --accent-text: #64a8ff;
+    --accent-fill: #0a63c4;
+    --accent-fill-hover: #0959b0;
   }
 
   .btn--primary {
@@ -252,7 +262,7 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--type-body);
-  line-height: var(--lh-prose);
+  line-height: var(--lh-ui);
   letter-spacing: var(--tracking-body);
 }
 
@@ -594,17 +604,13 @@ p {
 }
 
 .btn--primary {
-  /*
-   * 白字 4.02:1（浅）/ 3.65:1（深），默认低于 4.5:1。
-   * 按 accessibility.md › Vision 的允许条款，在 Increase Contrast 下
-   * 切到 #0066CC（5.57:1）/ #0a6fdb（4.87:1）。
-   */
-  background: var(--accent);
+  /* 白字 5.57:1（浅）/ 4.87:1（深），无条件满足小字 4.5:1 */
+  background: var(--accent-fill);
   color: #fff;
 }
 
 .btn--primary:hover {
-  background: var(--accent-hover);
+  background: var(--accent-fill-hover);
 }
 
 .btn--ghost {

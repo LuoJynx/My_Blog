@@ -209,7 +209,7 @@ npm run deploy:cf
 | 字距 | Large Title +0.012em，Body −0.026em，Footnote −0.006em | `typography.md › Tracking values` |
 | 行高 | 标题 1.2；正文 1.7（长段落用 loose leading） | `typography.md › Conveying hierarchy` |
 | 前景色 | `#1c1c1e` / `#48484a` / `#636366`，实测 16.46 / 8.83 / 5.79 : 1 | `accessibility.md › Vision` |
-| 强调色 | systemBlue `#007AFF`（深色 `#0A84FF`）；小号链接文字用 `#0066CC`（5.57:1） | `color.md › Best practices` |
+| 强调色 | systemBlue `#007AFF`（深色 `#0A84FF`）用于焦点/装饰；小号链接 `#0066CC`；主按钮填充 `#0066CC` / `#0A6FDB`（5.57 / 4.87:1） | `color.md › Best practices` |
 | 控件尺寸 | 指针设备 ≥32×32；触屏 44×44，间距 12 | `accessibility.md › Mobility` |
 | 材质 | 仅吸顶导航与浮层；`saturate(180%) blur(20px)` | `materials.md › Liquid Glass`（内容层禁用） |
 | 动效 | 状态反馈 120–200ms；页面转场 160/240ms（View Transition）；首次进场 0.6s / 24px 递进 | `motion.md › Best practices` |
@@ -217,7 +217,7 @@ npm run deploy:cf
 
 无障碍开关全部有响应：`prefers-reduced-motion`、`prefers-reduced-transparency`、`prefers-contrast: more`（后者同时把强调色压到 `#0066CC`，以满足 4.5:1）。
 
-**已知取舍**：`systemBlue` 填充配白字实测 4.02:1，低于小号文字 4.5:1。按 `accessibility.md` 的允许条款，默认保留平台色，在 Increase Contrast 下切换为 5.57:1 的深蓝。
+**主按钮填充**：白字压 `systemBlue` 只有 4.02:1，低于小号文字 4.5:1，因此填充按钮使用独立的 `--accent-fill`：浅色 `#0066CC`（5.57:1）、深色 `#0A6FDB`（4.87:1）。`systemBlue` 保留给焦点环、装饰和状态。
 
 **动效分层**：页面切换用跨文档 View Transition（同一套 CSS，全站生效，含文章详情）；首次进场只在每个会话的首个页面播放一次，避免与转场叠加。文章标题为共享元素，点击列表进入详情时会从原位移动到标题位。全部动效在 `prefers-reduced-motion` 下关闭。
 

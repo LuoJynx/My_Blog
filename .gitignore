@@ -7,4 +7,6 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+# Windows 控制台设备名，MSYS 系 git 会把它报成未跟踪条目（磁盘上并无此文件）
+CON
 push-to-github.bat

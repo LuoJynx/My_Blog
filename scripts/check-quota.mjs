@@ -9,11 +9,13 @@
 //   npm run quota            人类可读报告
 //   npm run quota -- --json  机器可读
 import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 
 const ACCOUNT_ID = '16603d2eb681ba29bbc1692562a2dde9';
 const PROJECT = 'marginalia-jin';
 const REPO = 'LuoJynx/My_Blog';
-const CREDS_DIR = '~/_creds';
+const CREDS_DIR = process.env.QUOTA_CREDS_DIR || join(homedir(), '_creds');
 const MONTHLY_MINUTES = 2000;
 const MAX_FILES = 20000;
 

@@ -1,7 +1,7 @@
 # 边际 Marginalia · 项目交接说明
 
 > 生成时间：2026-12-06 00:35（GMT+8）；更新：2026-12-06 09:30
-> 基线提交：`5f0beae feat: 首篇文章、全文搜索与可访问性收尾`
+> 基线提交：`a4f37f2 feat: 首篇文章、全文搜索与可访问性收尾`
 > Cloudflare Pages 迁移改动已在本地提交（待推送；GitHub TLS 暂时不可达）。
 > 用途：在另一个环境（如 本地环境）继续开发时，先读这一份即可掌握全貌。
 
@@ -322,7 +322,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 | 2 | 后台配置完全不生效（白屏） | `config.yml` 里用了 `/** */` JS 块注释，YAML 解析直接失败 | 改为 `#` 注释 |
 | 3 | 后台配置第二次解析失败 | 流式映射里 `hint: ... mailto: 地址` 的冒号被当成键分隔 | 全部改为块格式，含冒号的 hint 加单引号；用 `yaml` 包校验 |
 | 4 | 用户终端 `git push` 连不上 127.0.0.1 代理 | 早前为沙箱排障写入仓库级 `http.proxy`，用户终端无法访问该代理 | `git config --local --unset http.proxy`；推送脚本清空 `HTTP(S)_PROXY` 并加 `-c http.proxy=` |
-| 5 | 用户 PowerShell 提示找不到 git | 系统 PATH 未包含 git（当时只有编辑器自带的 PortableGit） | `push-to-github.bat` 先找 PATH 里的 git，找不到再用 `~\Toolchain\Toolchain\PortableGit\cmd\git.exe` |
+| 5 | 用户 PowerShell 提示找不到 git | 系统 PATH 未包含 git（当时只有编辑器自带的 PortableGit） | `push-to-github.bat` 先找 PATH 里的 git，找不到再用便携版 `Toolchain\PortableGit\cmd\git.exe` |
 | 6 | 线上 canonical / og:url 仍是 example.com | 域名有两个来源：`astro.config.site` 与 `SITE.url` | 统一为 `Astro.site ?? SITE.url`，三处（布局、首页、文章页 JSON-LD）同步 |
 | 7 | GitHub 连接器无法建仓库 | App 令牌缺 `administration` 权限，返回 403 `Resource not accessible by integration` | 由用户手动建仓库，连接器只做读取/校验 |
 | 8 | 首次接入时连接器工具全部报 `Unknown MCP connectionId` | 会话级 MCP 连接未建立，非授权问题 | 重启客户端后恢复 |
@@ -417,7 +417,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 1. **域名只有一个来源**：构建环境变量 `SITE_URL` → `astro.config.mjs` 的 `site`；未设置时才退回旧 Netlify 域名。`SITE.url` 仅作最后 fallback，不要再在组件里硬编码域名。
 2. **改 CMS 字段要同步三处**：`public/admin/config.yml`、`src/data/settings.json`、`src/consts.ts`（仅当该字段被代码消费）。
 3. **`config.yml` 是 YAML**：只能用 `#` 注释；含冒号的字符串必须加引号。
-4. **首篇文章已加入**；此前的示例文章在提交 `9f0cac6`，可用 `git show 9f0cac6:src/content/posts/<file>.md` 取回任意一篇作参考。
+4. **首篇文章已加入**；此前的示例文章在提交 `be9989b`，可用 `git show be9989b:src/content/posts/<file>.md` 取回任意一篇作参考。
 5. **后台私密性**：`/admin` 现在用 GitHub Personal Access Token 登录（`auth_methods: [token]`）；token 只存在浏览器 localStorage，不要提交到仓库。以后要 OAuth 按钮，再部署 `sveltia-cms-auth` Worker。
 6. **密钥不入库**：OAuth Client Secret 只存在于 Netlify 设置里；仓库内没有任何 token。
 7. **本机写作台不可公网部署**：`scripts/write-server.mjs` 无鉴权，仅监听 127.0.0.1。
@@ -425,7 +425,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 9. **`quote` 字段要同步三处**：`src/content.config.ts`（schema）、`public/admin/config.yml`（后台表单）、`src/pages/index.astro`（精选卡渲染）。
 10. **搜索索引含正文**：`src/pages/search.json.ts` 会把 Markdown 压成纯文本，单篇截断 2 万字；文章很多时注意 `search.json` 体积。
 11. **评论的生产/开发差异**：`Comments.astro` 用 `import.meta.env.DEV` 区分；生产只显示读者提示，开发才显示配置引导。
-12. **配额自查的凭据不在仓库里**：`npm run quota`（`scripts/check-quota.mjs`）从环境变量 `GITHUB_QUOTA_TOKEN` / `CLOUDFLARE_QUOTA_TOKEN`，或本地文件 `~/_creds/tokens.txt` 读令牌——该文件每行一个，按前缀自动识别（`ghp_`/`github_pat_` 归 GitHub，其余归 Cloudflare），`#` 开头的行忽略。**令牌绝不写进仓库或聊天**：GitHub 有 secret scanning，扫到会直接撤销令牌，部署链路就断了。令牌内容一旦泄露就作废重建。
+12. **配额自查的凭据不在仓库里**：`npm run quota`（`scripts/check-quota.mjs`）从环境变量 `GITHUB_QUOTA_TOKEN` / `CLOUDFLARE_QUOTA_TOKEN`，或本地文件 `~/_creds/tokens.txt`（Windows 上是 `%USERPROFILE%\_creds\tokens.txt`，可用 `QUOTA_CREDS_DIR` 覆盖目录）读令牌——该文件每行一个，按前缀自动识别（`ghp_`/`github_pat_` 归 GitHub，其余归 Cloudflare），`#` 开头的行忽略。**令牌绝不写进仓库或聊天**：GitHub 有 secret scanning，扫到会直接撤销令牌，部署链路就断了。令牌内容一旦泄露就作废重建。
    - GitHub 侧需要 classic PAT 的 `user` 权限（fine-grained 不支持账单接口，`read:user` 也不够）。
    - Cloudflare 侧需要 `Cloudflare Pages:Read` + `Account Analytics:Read`，且 Account Resources 必须包含目标账号，否则账号级接口返回 403。
    - 已知上限：GitHub Actions 2000 分钟/月（私有仓库，按分钟向上取整，一次部署计 1 分钟）；Cloudflare Pages 20000 文件/站、单文件 25 MiB、静态带宽不限量；500 次/月的构建限额只对 Pages 自建 Git 集成计数，本项目构建在 GitHub 跑，不占。部署历史保留 30 天或最近 100 次，更早的不可回滚（Git 才是真备份）。

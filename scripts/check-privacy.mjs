@@ -24,6 +24,22 @@ const SECRET_RULES = [
   { id: 'private-key', label: '私钥文件内容', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/g },
 ];
 
+/**
+ * 工作端 / 工具链名称：写进公开仓库会暴露你在用什么干活。
+ * 用拼接避免这段源码自己被扫到。
+ */
+const TOOL_WORDS = [
+  'work' + 'buddy',
+  'deepseek' + '[\\s_-]*harness',
+  'deepseek' + '_hareness',
+  '\\bdsh\\b',
+];
+SECRET_RULES.push({
+  id: 'tool-name',
+  label: '工作端名称',
+  re: new RegExp(TOOL_WORDS.join('|'), 'gi'),
+});
+
 /** 邮箱白名单：站点本来就公开，或 GitHub 自己的地址 */
 const EMAIL_ALLOW = [
   'luojynx@outlook.com',

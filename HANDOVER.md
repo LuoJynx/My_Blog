@@ -1,9 +1,9 @@
 # 边际 Marginalia · 项目交接说明
 
 > 生成时间：2026-12-06 00:35（GMT+8）；更新：2026-12-06 09:30
-> 基线提交：`9a16665 feat: 首篇文章、全文搜索与可访问性收尾`
+> 基线提交：《feat: 首篇文章、全文搜索与可访问性收尾》（按提交信息查，历史重写后 SHA 会变）
 > Cloudflare Pages 迁移改动已在本地提交（待推送；GitHub TLS 暂时不可达）。
-> 用途：在另一个环境（如 本地环境）继续开发时，先读这一份即可掌握全貌。
+> 用途：接手这个项目时，先读这一份即可掌握全貌。
 
 ---
 
@@ -421,7 +421,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 1. **域名只有一个来源**：构建环境变量 `SITE_URL` → `astro.config.mjs` 的 `site`；未设置时才退回旧 Netlify 域名。`SITE.url` 仅作最后 fallback，不要再在组件里硬编码域名。
 2. **改 CMS 字段要同步三处**：`public/admin/config.yml`、`src/data/settings.json`、`src/consts.ts`（仅当该字段被代码消费）。
 3. **`config.yml` 是 YAML**：只能用 `#` 注释；含冒号的字符串必须加引号。
-4. **首篇文章已加入**；此前的示例文章在提交 `be9989b`，可用 `git show be9989b:src/content/posts/<file>.md` 取回任意一篇作参考。
+4. **首篇文章已加入**；此前的示例文章在提交《feat: 首次进场动效…》里，可用 `git show <该提交>:src/content/posts/<file>.md` 取回任意一篇作参考。
 5. **后台私密性**：`/admin` 现在用 GitHub Personal Access Token 登录（`auth_methods: [token]`）；token 只存在浏览器 localStorage，不要提交到仓库。以后要 OAuth 按钮，再部署 `sveltia-cms-auth` Worker。
 6. **密钥不入库**：OAuth Client Secret 只存在于 Netlify 设置里；仓库内没有任何 token。
 7. **本机写作台不可公网部署**：`scripts/write-server.mjs` 无鉴权，仅监听 127.0.0.1。

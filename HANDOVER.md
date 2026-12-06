@@ -52,6 +52,7 @@
 | `npm run preview` | 预览构建产物 |
 | `npm run check` | 类型与模板检查 |
 | `npm run write` | 本机写作台，http://localhost:4400 |
+| `npm run quota` | 查 GitHub Actions 与 Cloudflare Pages 用量（凭据见 10.12） |
 
 ---
 
@@ -424,6 +425,10 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 9. **`quote` 字段要同步三处**：`src/content.config.ts`（schema）、`public/admin/config.yml`（后台表单）、`src/pages/index.astro`（精选卡渲染）。
 10. **搜索索引含正文**：`src/pages/search.json.ts` 会把 Markdown 压成纯文本，单篇截断 2 万字；文章很多时注意 `search.json` 体积。
 11. **评论的生产/开发差异**：`Comments.astro` 用 `import.meta.env.DEV` 区分；生产只显示读者提示，开发才显示配置引导。
+12. **配额自查的凭据不在仓库里**：`npm run quota`（`scripts/check-quota.mjs`）从环境变量 `GITHUB_QUOTA_TOKEN` / `CLOUDFLARE_QUOTA_TOKEN`，或本地文件 `~/_creds/tokens.txt` 读令牌——该文件每行一个，按前缀自动识别（`ghp_`/`github_pat_` 归 GitHub，其余归 Cloudflare），`#` 开头的行忽略。**令牌绝不写进仓库或聊天**：GitHub 有 secret scanning，扫到会直接撤销令牌，部署链路就断了。令牌内容一旦泄露就作废重建。
+   - GitHub 侧需要 classic PAT 的 `user` 权限（fine-grained 不支持账单接口，`read:user` 也不够）。
+   - Cloudflare 侧需要 `Cloudflare Pages:Read` + `Account Analytics:Read`，且 Account Resources 必须包含目标账号，否则账号级接口返回 403。
+   - 已知上限：GitHub Actions 2000 分钟/月（私有仓库，按分钟向上取整，一次部署计 1 分钟）；Cloudflare Pages 20000 文件/站、单文件 25 MiB、静态带宽不限量；500 次/月的构建限额只对 Pages 自建 Git 集成计数，本项目构建在 GitHub 跑，不占。部署历史保留 30 天或最近 100 次，更早的不可回滚（Git 才是真备份）。
 
 ---
 

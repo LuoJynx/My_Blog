@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "write": "node scripts/write-server.mjs",
+    "quota": "node scripts/check-quota.mjs",
     "deploy:cf": "npm run build && npx --yes wrangler@latest pages deploy dist --project-name marginalia-jin --branch main --commit-dirty=true"
   },
   "dependencies": {

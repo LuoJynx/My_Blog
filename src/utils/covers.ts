@@ -5,7 +5,8 @@ import path from 'node:path';
  * 封面图解析：把 frontmatter 里的 /images/xxx.jpg 变成可直接渲染的 src/srcset/尺寸。
  *
  * 变体由 `scripts/optimize-covers.mjs` 在构建前生成（npm run build 的 prebuild 钩子），
- * 清单写到 public/images/_opt/manifest.json。清单缺失时退回原图，页面不会因为没跑脚本而报错。
+ * 清单由构建前的脚本写到 .cache/covers-manifest.json（不进 public/，不会部署上线）。
+ * 清单缺失时退回原图，页面不会因为没跑脚本而报错。
  */
 interface CoverVariant {
   w: number;
@@ -30,7 +31,7 @@ let cache: Record<string, CoverRecord> | null = null;
 function loadManifest(): Record<string, CoverRecord> {
   if (cache) return cache;
   try {
-    const file = path.join(process.cwd(), 'public', 'images', '_opt', 'manifest.json');
+    const file = path.join(process.cwd(), '.cache', 'covers-manifest.json');
     cache = JSON.parse(readFileSync(file, 'utf8')) as Record<string, CoverRecord>;
   } catch {
     cache = {};

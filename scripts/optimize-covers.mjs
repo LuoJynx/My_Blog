@@ -7,7 +7,8 @@ import sharp from 'sharp';
 
 const SRC_DIR = path.join(process.cwd(), 'public', 'images');
 const OUT_DIR = path.join(SRC_DIR, '_opt');
-const MANIFEST = path.join(OUT_DIR, 'manifest.json');
+// 清单只给构建期读，不放进 public/，避免被部署到线上
+const MANIFEST = path.join(process.cwd(), '.cache', 'covers-manifest.json');
 const WIDTHS = [800, 1600];
 const SOURCE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
 
@@ -35,6 +36,7 @@ async function main() {
   }
 
   await mkdir(OUT_DIR, { recursive: true });
+  await mkdir(path.dirname(MANIFEST), { recursive: true });
 
   const manifest = {};
   let made = 0;

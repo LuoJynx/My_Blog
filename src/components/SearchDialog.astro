@@ -3,6 +3,7 @@
  * 搜索面板：构建期生成索引（标题 / 摘要 / 正文 / 标签），
  * 客户端只做一次内存过滤与排序，不依赖任何搜索服务。
  */
+import { SITE } from '../consts';
 ---
 
 <div
@@ -14,7 +15,7 @@
   aria-labelledby="search-title"
 >
   <div class="search-panel">
-    <h2 class="sr-only" id="search-title">搜索文章</h2>
+    <h2 class="sr-only" id="search-title">{SITE.ui.search.title}</h2>
 
     <div class="search-panel__bar">
       <svg class="search-panel__icon" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -26,7 +27,7 @@
         class="search-panel__input"
         id="search-input"
         type="search"
-        placeholder="搜索标题、摘要、正文或标签…"
+        placeholder={SITE.ui.search.placeholder}
         autocomplete="off"
         spellcheck="false"
         enterkeyhint="go"
@@ -35,21 +36,21 @@
         aria-expanded="false"
         aria-controls="search-results"
         aria-activedescendant=""
-        aria-label="搜索关键词"
+        aria-label={SITE.ui.search.inputLabel}
       />
 
-      <button class="search-panel__close" type="button" data-search-close aria-label="关闭搜索">
+      <button class="search-panel__close" type="button" data-search-close aria-label={SITE.ui.search.closeLabel}>
         取消
       </button>
       <kbd class="search-panel__kbd" aria-hidden="true">Esc</kbd>
     </div>
 
-    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果"></div>
+    <div class="search-results" id="search-results" role="listbox" aria-label={SITE.ui.search.resultsLabel}></div>
 
     <div class="search-foot" aria-hidden="true">
-      <span class="search-foot__keys"><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-      <span class="search-foot__keys"><kbd>↵</kbd> 打开</span>
-      <span class="search-foot__keys"><kbd>esc</kbd> 关闭</span>
+      <span class="search-foot__keys"><kbd>↑</kbd><kbd>↓</kbd> {SITE.ui.search.keySelect}</span>
+      <span class="search-foot__keys"><kbd>↵</kbd> {SITE.ui.search.keyOpen}</span>
+      <span class="search-foot__keys"><kbd>esc</kbd> {SITE.ui.search.keyClose}</span>
       <span class="search-foot__count" id="search-count"></span>
     </div>
 

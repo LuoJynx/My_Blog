@@ -289,6 +289,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 | `pages.json` | 页面文案 | 列表页 / 标签页 / 联系页 / 404 | `posts` `tags` `contact` `notFound` 四个子对象 |
 | `footer.json` | 页脚 | 联系栏标题与按钮、版权行 | `contactHeading` `contactLabel` `contactHref` `note` `copyright` |
 | `social.json` | 社交链接 | 页脚与联系页共用 | `items[]`：`label` `href` `handle` |
+| `ui.json` | 界面文案 | 文章页、搜索、评论、点赞、运行时长、页脚栏目标题、404 数字 | 组件里所有非正文文案 |
 
 几个约定：
 
@@ -296,6 +297,8 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 - `pages.*` 支持占位符 `{count}`（篇数）、`{admin}`（内容后台链接）、`{author}`（作者名）。
 - `home.lede` 支持 `{author}` `{role}` `{site}` 三个占位符。
 - 空值行为：`about` 的 `now` / `timeline` / `stack` 清空则整段隐藏；`closing.quote`、`cta.text` 留空同样隐藏。
+- `home.blocks` 是四个开关（精选 / 最新文章 / 常写的话题 / 订阅区），关掉的区块整段消失，不影响其他部分；`home.limits` 控制「最新文章」条数（默认 6）与首页话题个数（默认 8）。
+- `ui.json` 管组件级文案：文章页的「所有文章 / 上一篇 / 下一篇 / 更新于 / 分钟阅读 / 字 / 本文目录」、搜索面板的提示与快捷键说明、评论区的标题与未启用提示、点赞与阅读量的无障碍文案、运行时长前缀、页脚「浏览」栏标题、404 装饰数字。
 
 ### 6.2 `src/consts.ts`（技术配置，不在后台）
 

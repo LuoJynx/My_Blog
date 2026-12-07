@@ -17,6 +17,7 @@ import about from './data/about.json';
 import pages from './data/pages.json';
 import footer from './data/footer.json';
 import socialData from './data/social.json';
+import ui from './data/ui.json';
 
 /** 导航兜底：后台把导航项清空时仍能渲染出可用菜单 */
 const FALLBACK_NAV: { label: string; href: string }[] = [
@@ -84,6 +85,9 @@ export const SITE = {
 
   /** 首页：首屏、小节标题、订阅区、空态 */
   home: homeCopy,
+
+  /** 组件级界面文案：文章页、搜索、评论、点赞、运行时长、页脚栏目标题 */
+  ui,
 
   /**
    * Giscus 评论（基于 GitHub Discussions，免费且无服务端）。

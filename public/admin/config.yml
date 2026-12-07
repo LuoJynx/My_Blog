@@ -254,6 +254,45 @@ collections:
                     widget: select
                     options: ['primary', 'ghost', 'quiet']
                     default: ghost
+          - name: blocks
+            label: 显示哪些区块
+            widget: object
+            hint: 关掉的区块会整段消失，不影响其他部分
+            fields:
+              - name: featured
+                label: 精选
+                widget: boolean
+                default: true
+              - name: latest
+                label: 最新文章
+                widget: boolean
+                default: true
+              - name: topics
+                label: 常写的话题
+                widget: boolean
+                default: true
+              - name: subscribe
+                label: 订阅区
+                widget: boolean
+                default: true
+          - name: limits
+            label: 显示数量
+            widget: object
+            fields:
+              - name: latest
+                label: 最新文章条数
+                widget: number
+                value_type: int
+                min: 1
+                max: 20
+                default: 6
+              - name: topics
+                label: 首页话题个数
+                widget: number
+                value_type: int
+                min: 1
+                max: 20
+                default: 8
 
       - name: author
         label: 作者
@@ -621,3 +660,141 @@ collections:
                 widget: string
                 required: false
                 hint: 联系页显示的账号名
+
+      - name: ui
+        label: 界面文案
+        file: src/data/ui.json
+        fields:
+          - name: article
+            label: 文章页
+            widget: object
+            fields:
+              - name: backLink
+                label: 返回列表链接
+                widget: string
+                hint: 显示为「← 这里填的文字」
+              - name: prev
+                label: 上一篇
+                widget: string
+              - name: next
+                label: 下一篇
+                widget: string
+              - name: updatedPrefix
+                label: 「更新于」前缀
+                widget: string
+              - name: readingUnit
+                label: 阅读时长单位
+                widget: string
+                hint: 例如「分钟阅读」，会显示成「3 分钟阅读」
+              - name: wordUnit
+                label: 字数单位
+                widget: string
+                hint: 例如「字」，会显示成「471 字」
+              - name: tocTitle
+                label: 目录标题
+                widget: string
+          - name: search
+            label: 搜索面板
+            widget: object
+            fields:
+              - name: title
+                label: 对话框标题（无障碍）
+                widget: string
+              - name: placeholder
+                label: 输入框提示
+                widget: string
+              - name: inputLabel
+                label: 输入框无障碍名称
+                widget: string
+              - name: closeLabel
+                label: 关闭按钮无障碍名称
+                widget: string
+              - name: resultsLabel
+                label: 结果列表无障碍名称
+                widget: string
+              - name: loading
+                label: 载入中提示
+                widget: string
+                required: false
+              - name: empty
+                label: 无结果提示
+                widget: string
+                required: false
+              - name: keySelect
+                label: 快捷键说明（选择）
+                widget: string
+                hint: 前面会自动加 ↑↓ 图标
+              - name: keyOpen
+                label: 快捷键说明（打开）
+                widget: string
+              - name: keyClose
+                label: 快捷键说明（关闭）
+                widget: string
+          - name: comments
+            label: 评论区
+            widget: object
+            fields:
+              - name: title
+                label: 标题
+                widget: string
+              - name: poweredBy
+                label: 右侧说明
+                widget: string
+                hint: 评论启用后显示在标题右边
+              - name: disabled
+                label: 未启用提示
+                widget: string
+              - name: prompt
+                label: 引导语
+                widget: string
+                hint: 后面会跟一个链接
+              - name: contactLink
+                label: 引导链接文字
+                widget: string
+          - name: engagement
+            label: 点赞与阅读量
+            widget: object
+            fields:
+              - name: likeLabel
+                label: 点赞按钮（无障碍）
+                widget: string
+              - name: likedLabel
+                label: 已点赞后（无障碍）
+                widget: string
+              - name: viewsUnit
+                label: 阅读量单位
+                widget: string
+                hint: 例如「次阅读」，会显示成「12 次阅读」
+          - name: runtime
+            label: 运行时长
+            widget: object
+            fields:
+              - name: prefix
+                label: 前缀
+                widget: string
+                hint: 例如「已运行」，后面跟「12 天 03:21:45」
+              - name: sincePrefix
+                label: 悬停提示前缀
+                widget: string
+                hint: 鼠标停在时长上显示「自 2026-12-05… 起运行」
+              - name: sinceSuffix
+                label: 悬停提示后缀
+                widget: string
+              - name: dayUnit
+                label: 天单位
+                widget: string
+          - name: footer
+            label: 页脚
+            widget: object
+            fields:
+              - name: browseHeading
+                label: 「浏览」栏目标题
+                widget: string
+          - name: notFound
+            label: 404 页
+            widget: object
+            fields:
+              - name: code
+                label: 装饰性大数字
+                widget: string
+                hint: 屏幕阅读器会跳过它，纯装饰

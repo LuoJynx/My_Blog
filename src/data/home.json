@@ -39,5 +39,15 @@
         "style": "ghost"
       }
     ]
+  },
+  "blocks": {
+    "featured": true,
+    "latest": true,
+    "topics": true,
+    "subscribe": true
+  },
+  "limits": {
+    "latest": 6,
+    "topics": 8
   }
 }

@@ -5,16 +5,24 @@ interface Props {
   slug: string;
 }
 const { slug } = Astro.props;
+const ui = SITE.ui.engagement;
 ---
 
-<div class="engagement" data-slug={slug} data-endpoint={SITE.statsEndpoint}>
+<div
+  class="engagement"
+  data-slug={slug}
+  data-endpoint={SITE.statsEndpoint}
+  data-like-label={ui.likeLabel}
+  data-liked-label={ui.likedLabel}
+  data-views-unit={ui.viewsUnit}
+>
   <button
     class="like-btn"
     id="like-btn"
     type="button"
     data-liked="false"
     aria-pressed="false"
-    aria-label="点赞这篇文章"
+    aria-label={ui.likeLabel}
   >
     <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <path
@@ -33,6 +41,9 @@ const { slug } = Astro.props;
   type Stats = { likes: number; views: number };
 
   const root = document.querySelector<HTMLElement>('.engagement');
+  const likeLabel = root?.dataset.likeLabel ?? '';
+  const likedLabel = root?.dataset.likedLabel ?? '';
+  const viewsUnit = root?.dataset.viewsUnit ?? '';
   const likeBtn = document.getElementById('like-btn');
   const likeCount = document.getElementById('like-count');
   const viewCount = document.getElementById('view-count');
@@ -65,7 +76,7 @@ const { slug } = Astro.props;
 
     const paint = (stats: Stats) => {
       likeCount.textContent = format(stats.likes);
-      viewCount.textContent = `${format(Math.max(stats.views, 1))} 次阅读`;
+      viewCount.textContent = `${format(Math.max(stats.views, 1))} ${viewsUnit}`;
       const liked = (() => {
         try {
           return localStorage.getItem(likedKey) === '1';
@@ -75,7 +86,7 @@ const { slug } = Astro.props;
       })();
       likeBtn.dataset.liked = String(liked);
       likeBtn.setAttribute('aria-pressed', String(liked));
-      likeBtn.setAttribute('aria-label', liked ? '取消点赞' : '点赞这篇文章');
+      likeBtn.setAttribute('aria-label', liked ? likedLabel : likeLabel);
     };
 
     const load = async (): Promise<Stats> => {
@@ -152,3 +163,4 @@ const { slug } = Astro.props;
     });
   }
 </script>
+

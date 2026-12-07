@@ -7,8 +7,8 @@ import { collectTags, formatMonthDay, getPosts, readingTime, slugOf } from '../u
 
 const posts = await getPosts();
 const featured = posts.find((post) => post.data.featured) ?? posts[0];
-const others = posts.filter((post) => post.id !== featured?.id).slice(0, 6);
-const tags = collectTags(posts).slice(0, 8);
+const others = posts.filter((post) => post.id !== featured?.id).slice(0, SITE.home.limits.latest);
+const tags = collectTags(posts).slice(0, SITE.home.limits.topics);
 const featuredQuote = featured?.data.quote?.trim() || SITE.home.fallbackQuote;
 
 const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
@@ -92,7 +92,7 @@ const jsonLd = {
   </section>
 
   {
-    featured && (
+    home.blocks.featured && featured && (
       <section class="container" aria-labelledby="featured-title">
         <div class="section-head">
           <h2 id="featured-title">{home.sections.featured}</h2>
@@ -128,7 +128,7 @@ const jsonLd = {
   }
 
   {
-    (posts.length === 0 || others.length > 0) && (
+    home.blocks.latest && (posts.length === 0 || others.length > 0) && (
       <section class="section container" aria-labelledby="latest-title">
         <div class="section-head">
           <h2 id="latest-title">{home.sections.latest}</h2>
@@ -151,7 +151,7 @@ const jsonLd = {
   }
 
   {
-    tags.length > 0 && (
+    home.blocks.topics && tags.length > 0 && (
       <section class="container" aria-labelledby="topics-title">
         <div class="section-head">
           <h2 id="topics-title">{home.sections.topics}</h2>
@@ -169,6 +169,7 @@ const jsonLd = {
     )
   }
 
+  {home.blocks.subscribe && (
   <section class="section container">
     <div class="cta reveal">
       <div class="cta__text">
@@ -186,6 +187,7 @@ const jsonLd = {
       }
     </div>
   </section>
+  )}
 </BaseLayout>
 
 <style>

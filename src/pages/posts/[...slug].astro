@@ -62,19 +62,19 @@ const jsonLd = {
   <div class="container">
     <article class="article-shell">
       <header class="article-head">
-        <a class="back-link" href="/posts">← 所有文章</a>
+        <a class="back-link" href="/posts">← {SITE.ui.article.backLink}</a>
 
         <div class="article-head__meta" style="margin-top:20px">
           <time datetime={isoDate(date)}>{formatDate(date)}</time>
           <span class="dot" aria-hidden="true"></span>
-          <span>{minutes} 分钟阅读</span>
+          <span>{minutes} {SITE.ui.article.readingUnit}</span>
           <span class="dot" aria-hidden="true"></span>
-          <span>{words.toLocaleString('zh-CN')} 字</span>
+          <span>{words.toLocaleString('zh-CN')} {SITE.ui.article.wordUnit}</span>
           {
             updated && (
               <>
                 <span class="dot" aria-hidden="true"></span>
-                <span>更新于 {formatDate(updated)}</span>
+                <span>{SITE.ui.article.updatedPrefix} {formatDate(updated)}</span>
               </>
             )
           }
@@ -120,7 +120,7 @@ const jsonLd = {
               <nav class="prevnext" aria-label="相邻文章">
                 {prev ? (
                   <a class="prevnext__item" href={`/posts/${slugOf(prev)}`}>
-                    <span class="prevnext__label">← 上一篇</span>
+                    <span class="prevnext__label">← {SITE.ui.article.prev}</span>
                     <span class="prevnext__title">{prev.data.title}</span>
                   </a>
                 ) : (
@@ -128,7 +128,7 @@ const jsonLd = {
                 )}
                 {next ? (
                   <a class="prevnext__item prevnext__item--next" href={`/posts/${slugOf(next)}`}>
-                    <span class="prevnext__label">下一篇 →</span>
+                    <span class="prevnext__label">{SITE.ui.article.next} →</span>
                     <span class="prevnext__title">{next.data.title}</span>
                   </a>
                 ) : (

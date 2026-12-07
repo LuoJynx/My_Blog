@@ -2,14 +2,15 @@
 import { SITE } from '../consts';
 
 const { repo, repoId, category, categoryId } = SITE.giscus;
+const ui = SITE.ui;
 const configured = Boolean(repo && repoId && categoryId);
 const isDev = import.meta.env.DEV;
 ---
 
 <section class="comments" id="comments" aria-label="评论">
   <div class="comments__head">
-    <h2>评论</h2>
-    {configured && <span class="stat-text">由 GitHub Discussions 驱动</span>}
+    <h2>{ui.comments.title}</h2>
+    {configured && <span class="stat-text">{ui.comments.poweredBy}</span>}
   </div>
 
   {
@@ -26,8 +27,8 @@ const isDev = import.meta.env.DEV;
       </div>
     ) : (
       <div class="comments__quiet">
-        <p>评论暂未开启。</p>
-        <p>想讨论这篇文章，欢迎<a href="/contact">写信给我</a>。</p>
+        <p>{ui.comments.disabled}</p>
+        <p>{ui.comments.prompt}<a href="/contact">{ui.comments.contactLink}</a>。</p>
       </div>
     )
   }

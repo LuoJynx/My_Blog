@@ -1,0 +1,47 @@
+{
+  "article": {
+    "backLink": "所有文章",
+    "prev": "上一篇",
+    "next": "下一篇",
+    "updatedPrefix": "更新于",
+    "readingUnit": "分钟阅读",
+    "wordUnit": "字",
+    "tocTitle": "本文目录"
+  },
+  "search": {
+    "title": "搜索文章",
+    "placeholder": "搜索标题、摘要、正文或标签…",
+    "inputLabel": "搜索关键词",
+    "closeLabel": "关闭搜索",
+    "resultsLabel": "搜索结果",
+    "loading": "正在载入索引…",
+    "empty": "没有找到相关内容",
+    "keySelect": "选择",
+    "keyOpen": "打开",
+    "keyClose": "关闭"
+  },
+  "comments": {
+    "title": "评论",
+    "poweredBy": "由 GitHub Discussions 驱动",
+    "disabled": "评论暂未开启。",
+    "prompt": "想讨论这篇文章，欢迎",
+    "contactLink": "写信给我"
+  },
+  "engagement": {
+    "likeLabel": "点赞这篇文章",
+    "likedLabel": "取消点赞",
+    "viewsUnit": "次阅读"
+  },
+  "runtime": {
+    "prefix": "已运行",
+    "sincePrefix": "自",
+    "sinceSuffix": "起运行",
+    "dayUnit": "天"
+  },
+  "footer": {
+    "browseHeading": "浏览"
+  },
+  "notFound": {
+    "code": "404"
+  }
+}

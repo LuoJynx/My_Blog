@@ -1,5 +1,6 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import { SITE } from '../consts';
 
 interface Props {
   headings: MarkdownHeading[];
@@ -12,7 +13,7 @@ const items = headings.filter((heading) => heading.depth === 2 || heading.depth 
 {
   items.length > 1 && (
     <aside class="toc" aria-label="文章目录">
-      <span class="toc__label">本文目录</span>
+      <span class="toc__label">{SITE.ui.article.tocTitle}</span>
       <nav class="toc__list">
         {items.map((heading) => (
           <a class="toc__link" href={`#${heading.slug}`} data-depth={heading.depth}>

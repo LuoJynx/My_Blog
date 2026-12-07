@@ -11,6 +11,7 @@ import { SITE } from '../consts';
 
 const startedAt = SITE.launchedAt;
 const sourceUrl = SITE.timeSourceUrl?.trim() ?? '';
+const ui = SITE.ui.runtime;
 ---
 
 <span
@@ -18,9 +19,10 @@ const sourceUrl = SITE.timeSourceUrl?.trim() ?? '';
   data-runtime
   data-start={startedAt}
   data-source={sourceUrl}
-  title={`自 ${startedAt} 起运行`}
+  data-day-unit={ui.dayUnit}
+  title={`${ui.sincePrefix} ${startedAt} ${ui.sinceSuffix}`}
 >
-  已运行 <time data-runtime-value>—</time>
+  {ui.prefix} <time data-runtime-value>—</time>
 </span>
 
 <script>
@@ -67,7 +69,7 @@ const sourceUrl = SITE.timeSourceUrl?.trim() ?? '';
       const minutes = Math.floor((total % 3600) / 60);
       const seconds = total % 60;
 
-      value.textContent = `${days} 天 ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      value.textContent = `${days} ${root.dataset.dayUnit ?? ''} ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
     };
 
     // 对齐到整秒再开始，避免秒数跳动不均

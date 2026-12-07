@@ -10,7 +10,7 @@ const btnClass = (style?: string) =>
 
 <BaseLayout title="页面不存在 · 404" description={copy.seoDescription} noindex={true}>
   <div class="container notfound">
-    <p class="notfound__code" aria-hidden="true">404</p>
+    <p class="notfound__code" aria-hidden="true">{SITE.ui.notFound.code}</p>
     <h1 class="notfound__title">{copy.title}</h1>
     <p class="notfound__lede">{copy.lede}</p>
     <div class="notfound__actions">

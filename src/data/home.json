@@ -1,0 +1,43 @@
+{
+  "eyebrow": "设计 · 工程 · 写作",
+  "title": "记录那些\n没被写下的细节。",
+  "accent": "细节",
+  "lede": "我是 {author}，{role}。这里存放关于界面设计、前端工程与长期写作的思考——不追热点，只写想清楚了的事。",
+  "buttons": [
+    {
+      "label": "阅读文章",
+      "href": "/posts",
+      "style": "primary"
+    },
+    {
+      "label": "了解作者",
+      "href": "/about",
+      "style": "ghost"
+    }
+  ],
+  "sections": {
+    "featured": "精选",
+    "latest": "最新文章",
+    "latestMore": "查看全部",
+    "topics": "常写的话题",
+    "topicsMore": "全部标签"
+  },
+  "fallbackQuote": "好设计不是加法，是一次次删减之后的剩余。",
+  "empty": "这里还没有文章。登录 {admin} 写下第一篇，保存后一两分钟就会出现在这里。",
+  "subscribe": {
+    "title": "订阅新文章",
+    "text": "用 RSS 订阅，不需要邮箱，也不会被算法决定你看到什么。也可以直接写信。",
+    "actions": [
+      {
+        "label": "订阅 RSS",
+        "href": "/rss.xml",
+        "style": "primary"
+      },
+      {
+        "label": "写信给我",
+        "href": "/contact",
+        "style": "ghost"
+      }
+    ]
+  }
+}

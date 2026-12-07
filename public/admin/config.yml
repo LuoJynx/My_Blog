@@ -108,46 +108,47 @@ collections:
 
   # ---------------------------------------------------------------------------
   # 站点信息：页脚文案、联系方式、社交链接。
-  # 只维护一个 JSON 文件，字段与 src/data/settings.json 一一对应；
+  # 每个板块一个 JSON 文件、一个独立入口，字段与该文件一一对应；
   # 保存后同样以提交方式写入仓库，由构建读取。
   # ---------------------------------------------------------------------------
   - name: settings
     label: 站点信息
+    label_singular: 板块
     files:
-      - name: general
-        label: 基本信息与联系方式
-        file: src/data/settings.json
+      - name: site
+        label: 站点
+        file: src/data/site.json
         fields:
-          - name: site
-            label: 站点
-            widget: object
-            fields:
-              - name: name
-                label: 站名（中文）
-                widget: string
-              - name: nameEn
-                label: 站名（英文）
-                widget: string
-              - name: title
-                label: 浏览器标题
-                widget: string
-                hint: 显示在标签页与搜索结果里
-              - name: description
-                label: 站点简介
-                widget: text
-                hint: 用于 SEO 与页脚品牌区
-              - name: launchedAt
-                label: 开始运行时间
-                widget: string
-                hint: '页脚运行计时起点，ISO 8601 带时区，例如 2026-12-05T21:00:00+08:00'
-              - name: timeSourceUrl
-                label: 时间校准接口（可选）
-                widget: string
-                required: false
-                hint: '留空则用本站服务器响应头时间；填写后请求该地址并读取其 Date 响应头'
+          - name: name
+            label: 站名（中文）
+            widget: string
+          - name: nameEn
+            label: 站名（英文）
+            widget: string
+          - name: title
+            label: 浏览器标题
+            widget: string
+            hint: 显示在标签页与搜索结果里
+          - name: description
+            label: 站点简介
+            widget: text
+            hint: 用于 SEO 与页脚品牌区
+          - name: launchedAt
+            label: 开始运行时间
+            widget: string
+            hint: '页脚运行计时起点，ISO 8601 带时区，例如 2026-12-05T21:00:00+08:00'
+          - name: timeSourceUrl
+            label: 时间校准接口（可选）
+            widget: string
+            required: false
+            hint: '留空则用本站服务器响应头时间；填写后请求该地址并读取其 Date 响应头'
 
-          - name: nav
-            label: 导航
+      - name: nav
+        label: 导航
+        file: src/data/nav.json
+        fields:
+          - name: items
+            label: 导航项
             widget: list
             hint: 页头、移动菜单与页脚共用这一份，可拖动排序；清空则回退到默认五项
             fields:
@@ -159,33 +160,88 @@ collections:
                 widget: string
                 hint: '站内写 /posts；站外写完整 https 地址'
 
-          - name: home
-            label: 首页首屏
+      - name: home
+        label: 首页
+        file: src/data/home.json
+        fields:
+          - name: eyebrow
+            label: 眉标
+            widget: string
+            required: false
+            hint: 大标题上方的小字，留空则不显示
+          - name: title
+            label: 大标题
+            widget: text
+            hint: 需要断行直接回车，建议两行；留空则退回站名
+          - name: accent
+            label: 强调词
+            widget: string
+            required: false
+            hint: 标题里要用强调色显示的那个词，例如「细节」；留空则整句同色
+          - name: lede
+            label: 导语
+            widget: text
+            required: false
+            hint: '可用占位符 {author} {role} {site}，分别替换成作者名、身份与站名'
+          - name: buttons
+            label: 首屏按钮
+            widget: list
+            hint: 建议一到两个；清空则整排按钮不显示
+            fields:
+              - name: label
+                label: 文字
+                widget: string
+              - name: href
+                label: 链接
+                widget: string
+              - name: style
+                label: 样式
+                widget: select
+                options: ['primary', 'ghost', 'quiet']
+                default: ghost
+          - name: sections
+            label: 小节标题
             widget: object
             fields:
-              - name: eyebrow
-                label: 眉标
+              - name: featured
+                label: 精选
                 widget: string
-                required: false
-                hint: 大标题上方的小字，留空则不显示
+              - name: latest
+                label: 最新文章
+                widget: string
+              - name: latestMore
+                label: 「最新文章」右侧链接文字
+                widget: string
+              - name: topics
+                label: 常写的话题
+                widget: string
+              - name: topicsMore
+                label: 「话题」右侧链接文字
+                widget: string
+          - name: fallbackQuote
+            label: 精选卡默认引文
+            widget: string
+            required: false
+            hint: 文章没填「引文」时，精选卡右侧显示这一句
+          - name: empty
+            label: 没有文章时的提示
+            widget: text
+            required: false
+            hint: '{admin} 会替换成指向内容后台的链接'
+          - name: subscribe
+            label: 订阅区
+            widget: object
+            fields:
               - name: title
-                label: 大标题
-                widget: text
-                hint: 需要断行直接回车，建议两行；留空则退回站名
-              - name: accent
-                label: 强调词
+                label: 标题
                 widget: string
-                required: false
-                hint: 标题里要用强调色显示的那个词，例如「细节」；留空则整句同色
-              - name: lede
-                label: 导语
+              - name: text
+                label: 说明
                 widget: text
-                required: false
-                hint: '可用占位符 {author} {role} {site}，分别替换成作者名、身份与站名'
-              - name: buttons
+              - name: actions
                 label: 按钮
                 widget: list
-                hint: 建议一到两个；清空则整排按钮不显示
+                hint: 清空则整排按钮不显示
                 fields:
                   - name: label
                     label: 文字
@@ -198,413 +254,360 @@ collections:
                     widget: select
                     options: ['primary', 'ghost', 'quiet']
                     default: ghost
-                    hint: primary 为蓝底主按钮，ghost 为描边按钮，quiet 为纯文字
-              - name: sections
-                label: 首页小节标题
-                widget: object
-                fields:
-                  - name: featured
-                    label: 精选
-                    widget: string
-                  - name: latest
-                    label: 最新文章
-                    widget: string
-                  - name: latestMore
-                    label: 「最新文章」右侧链接文字
-                    widget: string
-                    hint: 会自动补一个箭头
-                  - name: topics
-                    label: 常写的话题
-                    widget: string
-                  - name: topicsMore
-                    label: 「话题」右侧链接文字
-                    widget: string
-              - name: fallbackQuote
-                label: 精选卡默认引文
+
+      - name: author
+        label: 作者
+        file: src/data/author.json
+        fields:
+          - name: name
+            label: 名字
+            widget: string
+          - name: role
+            label: 身份
+            widget: string
+          - name: location
+            label: 所在地
+            widget: string
+
+      - name: contact
+        label: 联系方式
+        file: src/data/contact.json
+        fields:
+          - name: email
+            label: 邮箱
+            widget: string
+            hint: 用于联系页与页脚；留空会隐藏页脚邮箱项
+          - name: phone
+            label: 电话
+            widget: string
+            required: false
+            hint: 可留空。填写后出现在联系页，点击可拨号
+          - name: wechat
+            label: 微信号
+            widget: string
+            required: false
+            hint: 可留空。填写后出现在联系页，仅展示不可点击
+          - name: availability
+            label: 合作状态文案
+            widget: string
+            required: false
+            hint: 联系页的绿色圆点提示；留空则整条隐藏
+          - name: formNote
+            label: 表单说明
+            widget: string
+            required: false
+            hint: 未接表单服务时，留言框下方的说明文字
+
+      - name: about
+        label: 关于页
+        file: src/data/about.json
+        fields:
+          - name: title
+            label: 页面标题
+            widget: string
+            hint: 同时作为浏览器标题的前半段
+          - name: description
+            label: 页面描述（SEO）
+            widget: text
+            hint: 搜索结果与分享卡片里的摘要
+          - name: statement
+            label: 开头陈述
+            widget: text
+            hint: 页面顶部那句大字，建议一到两句
+          - name: paragraphs
+            label: 正文段落
+            widget: text
+            hint: 空一行分段，会渲染成多个段落
+          - name: facts
+            label: 资料卡「在写」一行
+            widget: object
+            fields:
+              - name: writing
+                label: 在写
+                widget: string
+                hint: 右侧资料卡第三行的值；所在地、职业、联系分别跟随「作者」「联系方式」
+          - name: sections
+            label: 小节标题
+            widget: object
+            fields:
+              - name: now
+                label: 「现在」标题
                 widget: string
                 required: false
-                hint: 文章没填「引文」时，精选卡右侧显示这一句
-              - name: empty
-                label: 没有文章时的提示
-                widget: text
+                hint: 留空则不显示这个小标题
+              - name: timeline
+                label: 「时间线」标题
+                widget: string
                 required: false
-                hint: '{admin} 会替换成指向内容后台的链接'
-              - name: subscribe
-                label: 订阅区
-                widget: object
-                fields:
-                  - name: title
-                    label: 标题
-                    widget: string
-                  - name: text
-                    label: 说明
-                    widget: text
-                  - name: actions
-                    label: 按钮
-                    widget: list
-                    hint: 清空则整排按钮不显示
-                    fields:
-                      - name: label
-                        label: 文字
-                        widget: string
-                      - name: href
-                        label: 链接
-                        widget: string
-                      - name: style
-                        label: 样式
-                        widget: select
-                        options: ['primary', 'ghost', 'quiet']
-                        default: ghost
-
-          - name: author
-            label: 作者
-            widget: object
+              - name: stack
+                label: 「常用工具」标题
+                widget: string
+                required: false
+          - name: now
+            label: 现在
+            widget: list
+            hint: 可增删、可拖动排序；清空则整段隐藏
+            fields:
+              - name: label
+                label: 标签
+                widget: string
+                hint: 例如「在做」「在学」「在写」
+              - name: text
+                label: 内容
+                widget: text
+          - name: timeline
+            label: 时间线
+            widget: list
+            hint: 建议按年份从新到旧排列；清空则整段隐藏
+            fields:
+              - name: year
+                label: 年份
+                widget: string
+              - name: title
+                label: 标题
+                widget: string
+              - name: body
+                label: 说明
+                widget: text
+          - name: stack
+            label: 常用工具
+            widget: list
+            hint: 渲染成标签；清空则整段隐藏
             fields:
               - name: name
-                label: 名字
+                label: 工具名
                 widget: string
-              - name: role
-                label: 身份
-                widget: string
-              - name: location
-                label: 所在地
-                widget: string
-
-          - name: contact
-            label: 联系方式
+          - name: closing
+            label: 结尾引用
             widget: object
             fields:
-              - name: email
-                label: 邮箱
-                widget: string
-                hint: 用于联系页与页脚；留空会隐藏页脚邮箱项
-              - name: phone
-                label: 电话
+              - name: quote
+                label: 引用正文
+                widget: text
+                required: false
+                hint: 留空则整段隐藏
+              - name: cite
+                label: 出处
                 widget: string
                 required: false
-                hint: 可留空。填写后出现在联系页，点击可拨号
-              - name: wechat
-                label: 微信号
+          - name: cta
+            label: 底部行动区
+            widget: object
+            fields:
+              - name: text
+                label: 文案
+                widget: text
+                required: false
+                hint: 留空则整段隐藏
+              - name: label
+                label: 按钮文字
                 widget: string
                 required: false
-                hint: 可留空。填写后出现在联系页，仅展示不可点击
-              - name: availability
-                label: 合作状态文案
+              - name: href
+                label: 按钮链接
                 widget: string
                 required: false
-                hint: 联系页的绿色圆点提示；留空则整条隐藏
-              - name: formNote
-                label: 表单说明
-                widget: string
-                required: false
-                hint: 未接表单服务时，留言框下方的说明文字
+                hint: '站内写 /contact；也可写 mailto:邮箱'
 
-          - name: about
-            label: 关于页
+      - name: pages
+        label: 页面文案
+        file: src/data/pages.json
+        fields:
+          - name: posts
+            label: 文章列表页
             widget: object
             fields:
               - name: title
                 label: 页面标题
                 widget: string
-                hint: 同时作为浏览器标题的前半段
-              - name: description
+              - name: seoDescription
                 label: 页面描述（SEO）
                 widget: text
-                hint: 搜索结果与分享卡片里的摘要
-              - name: statement
-                label: 开头陈述
+              - name: lede
+                label: 导语
                 widget: text
-                hint: 页面顶部那句大字，建议一到两句
-              - name: paragraphs
-                label: 正文段落
+                hint: '{count} 会替换成文章数'
+              - name: filterAll
+                label: 「全部」筛选按钮
+                widget: string
+              - name: resultCount
+                label: 结果计数
+                widget: string
+                hint: '筛选后实时更新，{count} 会替换成数量'
+              - name: empty
+                label: 无文章提示
                 widget: text
-                hint: 空一行分段，会渲染成多个段落
-              - name: facts
-                label: 资料卡「在写」一行
-                widget: object
-                fields:
-                  - name: writing
-                    label: 在写
-                    widget: string
-                    hint: 右侧资料卡第三行的值；所在地、职业、联系分别跟随「作者」「联系方式」
-              - name: sections
-                label: 小节标题
-                widget: object
-                fields:
-                  - name: now
-                    label: 「现在」标题
-                    widget: string
-                    required: false
-                    hint: 留空则不显示这个小标题
-                  - name: timeline
-                    label: 「时间线」标题
-                    widget: string
-                    required: false
-                  - name: stack
-                    label: 「常用工具」标题
-                    widget: string
-                    required: false
-              - name: now
-                label: 现在
+                required: false
+              - name: emptyFiltered
+                label: 筛选无结果提示
+                widget: string
+                required: false
+              - name: emptyFilteredLink
+                label: 筛选无结果时的链接文字
+                widget: string
+                required: false
+              - name: footNote
+                label: 底部说明
+                widget: string
+                hint: '{count} 会替换成文章数'
+              - name: footLink
+                label: 底部链接文字
+                widget: string
+          - name: tags
+            label: 标签页
+            widget: object
+            fields:
+              - name: title
+                label: 页面标题
+                widget: string
+              - name: seoDescription
+                label: 页面描述（SEO）
+                widget: text
+              - name: lede
+                label: 导语
+                widget: text
+                hint: '{count} 会替换成标签数'
+              - name: empty
+                label: 无标签提示
+                widget: text
+                required: false
+              - name: footNote
+                label: 底部说明
+                widget: string
+                hint: '{count} 会替换成文章数'
+              - name: footLink
+                label: 底部链接文字
+                widget: string
+              - name: backLink
+                label: 单个标签页的返回链接
+                widget: string
+              - name: singleLede
+                label: 单个标签页导语
+                widget: text
+                hint: '{count} 会替换成文章数'
+              - name: singleFootLink
+                label: 单个标签页底部链接
+                widget: string
+          - name: contact
+            label: 联系页
+            widget: object
+            fields:
+              - name: title
+                label: 页面标题
+                widget: string
+              - name: seoDescription
+                label: 页面描述（SEO）
+                widget: text
+                hint: '{author} 会替换成作者名'
+              - name: lede
+                label: 导语
+                widget: text
+              - name: channelHeading
+                label: 左栏标题
+                widget: string
+              - name: emailNote
+                label: 邮箱下方说明
+                widget: string
+              - name: formHeading
+                label: 右栏标题
+                widget: string
+              - name: formName
+                label: 表单「称呼」标签
+                widget: string
+              - name: formNamePlaceholder
+                label: 称呼输入提示
+                widget: string
+              - name: formEmail
+                label: 表单「邮箱」标签
+                widget: string
+              - name: formEmailPlaceholder
+                label: 邮箱输入提示
+                widget: string
+              - name: formMessage
+                label: 表单「内容」标签
+                widget: string
+              - name: formMessagePlaceholder
+                label: 内容输入提示
+                widget: text
+              - name: submit
+                label: 发送按钮
+                widget: string
+              - name: endpointNote
+                label: 接表单服务后的说明
+                widget: text
+                hint: 仅在配置了表单端点时显示
+              - name: phoneNote
+                label: 电话渠道说明
+                widget: string
+                required: false
+              - name: wechatNote
+                label: 微信渠道说明
+                widget: string
+                required: false
+          - name: notFound
+            label: 404 页
+            widget: object
+            fields:
+              - name: title
+                label: 标题
+                widget: string
+              - name: lede
+                label: 说明
+                widget: text
+              - name: seoDescription
+                label: 页面描述（SEO）
+                widget: text
+              - name: actions
+                label: 按钮
                 widget: list
-                hint: 可增删、可拖动排序；清空则整段隐藏
                 fields:
                   - name: label
-                    label: 标签
+                    label: 文字
                     widget: string
-                    hint: 例如「在做」「在学」「在写」
-                  - name: text
-                    label: 内容
-                    widget: text
-              - name: timeline
-                label: 时间线
-                widget: list
-                hint: 建议按年份从新到旧排列；清空则整段隐藏
-                fields:
-                  - name: year
-                    label: 年份
-                    widget: string
-                  - name: title
-                    label: 标题
-                    widget: string
-                  - name: body
-                    label: 说明
-                    widget: text
-              - name: stack
-                label: 常用工具
-                widget: list
-                hint: 渲染成标签；清空则整段隐藏
-                fields:
-                  - name: name
-                    label: 工具名
-                    widget: string
-              - name: closing
-                label: 结尾引用
-                widget: object
-                fields:
-                  - name: quote
-                    label: 引用正文
-                    widget: text
-                    required: false
-                    hint: 留空则整段隐藏
-                  - name: cite
-                    label: 出处
-                    widget: string
-                    required: false
-              - name: cta
-                label: 底部行动区
-                widget: object
-                fields:
-                  - name: text
-                    label: 文案
-                    widget: text
-                    required: false
-                    hint: 留空则整段隐藏
-                  - name: label
-                    label: 按钮文字
-                    widget: string
-                    required: false
                   - name: href
-                    label: 按钮链接
+                    label: 链接
                     widget: string
-                    required: false
-                    hint: '站内写 /contact；也可写 mailto:邮箱'
+                  - name: style
+                    label: 样式
+                    widget: select
+                    options: ['primary', 'ghost', 'quiet']
+                    default: ghost
 
-          - name: pages
-            label: 页面文案
-            widget: object
-            hint: '可用占位符：{count} 篇数、{admin} 内容后台链接'
-            fields:
-              - name: posts
-                label: 文章列表页
-                widget: object
-                fields:
-                  - name: title
-                    label: 页面标题
-                    widget: string
-                  - name: seoDescription
-                    label: 页面描述（SEO）
-                    widget: text
-                  - name: lede
-                    label: 导语
-                    widget: text
-                    hint: '{count} 会替换成文章数'
-                  - name: filterAll
-                    label: 「全部」筛选按钮
-                    widget: string
-                  - name: resultCount
-                    label: 结果计数
-                    widget: string
-                    hint: '筛选后实时更新，{count} 会替换成数量'
-                  - name: empty
-                    label: 无文章提示
-                    widget: text
-                    required: false
-                  - name: emptyFiltered
-                    label: 筛选无结果提示
-                    widget: string
-                    required: false
-                  - name: emptyFilteredLink
-                    label: 筛选无结果时的链接文字
-                    widget: string
-                    required: false
-                  - name: footNote
-                    label: 底部说明
-                    widget: string
-                    hint: '{count} 会替换成文章数'
-                  - name: footLink
-                    label: 底部链接文字
-                    widget: string
-              - name: tags
-                label: 标签页
-                widget: object
-                fields:
-                  - name: title
-                    label: 页面标题
-                    widget: string
-                  - name: seoDescription
-                    label: 页面描述（SEO）
-                    widget: text
-                  - name: lede
-                    label: 导语
-                    widget: text
-                    hint: '{count} 会替换成标签数'
-                  - name: empty
-                    label: 无标签提示
-                    widget: text
-                    required: false
-                  - name: footNote
-                    label: 底部说明
-                    widget: string
-                    hint: '{count} 会替换成文章数'
-                  - name: footLink
-                    label: 底部链接文字
-                    widget: string
-                  - name: backLink
-                    label: 单个标签页的返回链接
-                    widget: string
-                  - name: singleLede
-                    label: 单个标签页导语
-                    widget: text
-                    hint: '{count} 会替换成文章数'
-                  - name: singleFootLink
-                    label: 单个标签页底部链接
-                    widget: string
-              - name: contact
-                label: 联系页
-                widget: object
-                fields:
-                  - name: title
-                    label: 页面标题
-                    widget: string
-                  - name: seoDescription
-                    label: 页面描述（SEO）
-                    widget: text
-                    hint: '{author} 会替换成作者名'
-                  - name: lede
-                    label: 导语
-                    widget: text
-                  - name: channelHeading
-                    label: 左栏标题
-                    widget: string
-                  - name: emailNote
-                    label: 邮箱下方说明
-                    widget: string
-                  - name: formHeading
-                    label: 右栏标题
-                    widget: string
-                  - name: formName
-                    label: 表单「称呼」标签
-                    widget: string
-                  - name: formNamePlaceholder
-                    label: 称呼输入提示
-                    widget: string
-                  - name: formEmail
-                    label: 表单「邮箱」标签
-                    widget: string
-                  - name: formEmailPlaceholder
-                    label: 邮箱输入提示
-                    widget: string
-                  - name: formMessage
-                    label: 表单「内容」标签
-                    widget: string
-                  - name: formMessagePlaceholder
-                    label: 内容输入提示
-                    widget: text
-                  - name: submit
-                    label: 发送按钮
-                    widget: string
-                  - name: endpointNote
-                    label: 接表单服务后的说明
-                    widget: text
-                    hint: 仅在配置了表单端点时显示
-                  - name: phoneNote
-                    label: 电话渠道说明
-                    widget: string
-                    required: false
-                  - name: wechatNote
-                    label: 微信渠道说明
-                    widget: string
-                    required: false
-              - name: notFound
-                label: 404 页
-                widget: object
-                fields:
-                  - name: title
-                    label: 标题
-                    widget: string
-                  - name: lede
-                    label: 说明
-                    widget: text
-                  - name: seoDescription
-                    label: 页面描述（SEO）
-                    widget: text
-                  - name: actions
-                    label: 按钮
-                    widget: list
-                    fields:
-                      - name: label
-                        label: 文字
-                        widget: string
-                      - name: href
-                        label: 链接
-                        widget: string
-                      - name: style
-                        label: 样式
-                        widget: select
-                        options: ['primary', 'ghost', 'quiet']
-                        default: ghost
+      - name: footer
+        label: 页脚
+        file: src/data/footer.json
+        fields:
+          - name: contactHeading
+            label: 联系栏标题
+            widget: string
+            hint: 例如「保持联系」
+          - name: contactLabel
+            label: 联系按钮文案
+            widget: string
+            hint: 页脚联系栏按钮上的文字，例如「写信给我」
+          - name: contactHref
+            label: 联系按钮链接
+            widget: string
+            hint: '站内写 /contact；也可直接写 mailto:邮箱'
+          - name: note
+            label: 版权行右侧说明
+            widget: string
+            required: false
+            hint: 例如授权协议与构建方式
+          - name: copyright
+            label: 版权行左侧文案
+            widget: string
+            required: false
+            hint: 留空则自动生成「© 起始年–当前年 作者」
 
-          - name: footer
-            label: 页脚
-            widget: object
-            fields:
-              - name: contactHeading
-                label: 联系栏标题
-                widget: string
-                hint: 例如「保持联系」
-              - name: contactLabel
-                label: 联系按钮文案
-                widget: string
-                hint: 页脚联系栏按钮上的文字，例如「写信给我」
-              - name: contactHref
-                label: 联系按钮链接
-                widget: string
-                hint: '站内写 /contact；也可直接写 mailto:邮箱'
-              - name: note
-                label: 版权行右侧说明
-                widget: string
-                required: false
-                hint: 例如授权协议与构建方式
-              - name: copyright
-                label: 版权行左侧文案
-                widget: string
-                required: false
-                hint: 留空则自动生成「© 起始年–当前年 作者」
-
-          - name: social
-            label: 社交链接
+      - name: social
+        label: 社交链接
+        file: src/data/social.json
+        fields:
+          - name: items
+            label: 链接
             widget: list
+            hint: 页脚与联系页共用；清空则不显示
             fields:
               - name: label
                 label: 名称

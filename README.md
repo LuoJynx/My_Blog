@@ -72,9 +72,9 @@ Blog/
 │   ├── setup-hooks.mjs       # 安装 Git 钩子
 │   └── write-server.mjs      # 本机写作台
 ├── src/
-│   ├── consts.ts             # 站点常量（导入 settings.json）
+│   ├── consts.ts             # 把 src/data/*.json 拼成 SITE
 │   ├── content.config.ts     # 文章 schema
-│   ├── data/settings.json    # ★ 对外信息唯一真源
+│   ├── data/*.json           # ★ 对外信息真源（9 个文件 = 后台 9 个入口）
 │   ├── content/posts/        # Markdown 文章
 │   ├── components/           # Header / Footer / SearchDialog / ThemeToggle / Comments …
 │   ├── layouts/BaseLayout.astro   # HTML 骨架、主题初始化、SEO
@@ -310,32 +310,31 @@ npm run deploy:cf    # 手动兜底上传
 
 ## 十二、站点信息字段表
 
-全站骨架文案集中在 **一个文件**：`src/data/settings.json`。三个入口改的是同一份数据，不存在同步问题。
+全站骨架文案拆成 **9 个文件**放在 `src/data/`，后台「站点信息」下每个板块一个独立入口，不必在长表单里翻找。
+
+| 文件 | 后台入口 | 管什么 |
+| --- | --- | --- |
+| `site.json` | 站点 | 站名、浏览器标题、简介、运行起点、时间源 |
+| `nav.json` | 导航 | 页头 / 移动菜单 / 页脚的导航项，可增删排序 |
+| `home.json` | 首页 | 首屏、小节标题、精选默认引文、空态、订阅区 |
+| `author.json` | 作者 | 名字、身份、所在地 |
+| `contact.json` | 联系方式 | 邮箱、电话、微信、状态文案、表单说明 |
+| `about.json` | 关于页 | 标题、陈述、段落、资料卡、现在、时间线、工具、引用、底部按钮 |
+| `pages.json` | 页面文案 | 列表页 / 标签页 / 联系页 / 404 的标题、导语、空态、表单标签 |
+| `footer.json` | 页脚 | 联系栏标题与按钮、版权行 |
+| `social.json` | 社交链接 | 页脚与联系页共用 |
+
+三个入口改的是同一批文件，不存在同步问题：
 
 | 入口 | 适合谁 | 生效方式 |
 | --- | --- | --- |
 | `/admin` →「站点信息」 | 不碰代码 | 保存后自动提交，1–2 分钟全站生效 |
-| `src/data/settings.json` | 用编辑器 | `npm run dev` 热更新；生产需重新部署 |
+| `src/data/*.json` | 用编辑器 | `npm run dev` 热更新；生产需重新部署 |
 | `src/consts.ts` | 技术结构配置 | Giscus、计数与表单端点、导航兜底 |
 
-| 字段路径 | 界面位置 | 说明 |
-| --- | --- | --- |
-| `site.name` `site.nameEn` | 页头、页脚、标题后缀 | 改名会同步所有页面标题 |
-| `site.title` `site.description` | 浏览器标题、SEO、页脚简介 | — |
-| `site.launchedAt` | 页脚运行时长起点 | ISO 8601 带时区 |
-| `site.timeSourceUrl` | 时间校准来源 | 留空则读本站 `Date` 头 |
-| `nav[]` | 页头、移动菜单、页脚 | `label` / `href`；可增删排序，清空回退默认五项 |
-| `home.*` | 首页 | 首屏（眉标/标题/强调词/导语/按钮）、小节标题、精选默认引文、无文章提示、订阅区 |
-| `about.*` | 关于页 | 标题、描述、陈述、段落（空行分段）、资料卡、现在、时间线、工具、引用、底部按钮；空列表或空引用整段隐藏 |
-| `pages.*` | 列表页 / 标签页 / 联系页 / 404 | 标题、SEO 描述、导语、空态、底部链接、表单标签；占位符 `{count}` `{admin}` `{author}` |
-| `author.*` | 关于页、首页问候、版权行 | 名字、身份、所在地 |
-| `contact.*` | 联系页、页脚 | 邮箱、电话、微信、状态文案、表单说明 |
-| `footer.*` | 页脚 | 联系栏标题/按钮/链接、版权行；留空自动生成 |
-| `social[]` | 页脚、联系页、移动菜单 | `label` / `href` / `handle`；`/` 开头视为站内 |
+占位符：`{count}`（篇数）、`{admin}`（内容后台链接）、`{author}`（作者名）、`{role}`、`{site}`。
 
-> 改字段名要同时改三处：`config.yml`、`settings.json`、`consts.ts`。只改文案不需要动代码。
-
----
+> 改字段名要同时改三处：`config.yml`、对应的 `src/data/*.json`、`consts.ts`。只改文案不需要动代码。
 
 ## 十三、扩展指引
 

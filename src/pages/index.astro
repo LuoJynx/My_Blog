@@ -14,7 +14,7 @@ const featuredQuote = featured?.data.quote?.trim() || SITE.home.fallbackQuote;
 const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 
 /**
- * 首页首屏：文案全部来自 settings.json → home（后台「站点信息 → 首页首屏」）。
+ * 首页首屏：文案全部来自 src/data/home.json（后台「站点信息 → 首页」）。
  * 标题用换行控制断行，accent 字段指定的词会被包上 <em> 换成强调色。
  */
 const home = SITE.home;

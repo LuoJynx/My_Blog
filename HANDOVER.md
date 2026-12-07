@@ -82,9 +82,9 @@ Blog/
 │   ├── optimize-covers.mjs   # 构建前把 images/ 下的封面压成 800/1600 两档 + manifest
 │   └── writer/               # 写作台前端（index.html / style.css / app.js）
 └── src/
-    ├── consts.ts             # 站点常量：导入 settings.json，另含导航兜底、Giscus、端点
+    ├── consts.ts             # 把 src/data/*.json 拼成 SITE，另含导航兜底、Giscus、端点
     ├── content.config.ts     # 内容集合 Zod schema（文章字段校验）
-    ├── data/settings.json    # ★ 对外信息的唯一真源（后台「站点信息」编辑此文件）
+    ├── data/*.json           # ★ 对外信息真源，拆成 9 个文件，后台每个板块一个入口
     ├── content/posts/        # Markdown 文章目录（当前 1 篇：hello-marginalia.md）
     ├── layouts/BaseLayout.astro      # HTML 骨架、主题初始化、进场脚本、SEO
     ├── components/
@@ -187,7 +187,7 @@ Blog/
 ```
 后台编辑 / 本机写作台 / 手改 Markdown
       ↓
-src/content/posts/*.md  与  src/data/settings.json
+src/content/posts/*.md  与  src/data/*.json
       ↓  git commit → push
 Netlify 拉取 → npm run build → dist/
       ↓
@@ -217,7 +217,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 - 引擎：Sveltia CMS，GitHub 后端，直接向仓库提交。
 - 两个集合（`public/admin/config.yml`）：
   - `posts`：文章，字段与 frontmatter 一一对应；使用 Simple Workflow，Save 直接提交 `main`，用 `draft` 控制是否上线。
-  - `settings`：单文件 `src/data/settings.json`，分「站点 / 导航 / 首页 / 作者 / 联系方式 / 关于页 / 页面文案 / 页脚 / 社交链接」九组，字段见第 6 节。全站骨架文案已全部搬进这一组，改文案不用碰代码。
+  - `settings`：**9 个独立文件、9 个独立入口**——站点 / 导航 / 首页 / 作者 / 联系方式 / 关于页 / 页面文案 / 页脚 / 社交链接，分别对应 `src/data/*.json`。每个板块单独一页表单，不必在长表单里翻找。字段见第 6 节。
 - 鉴权：GitHub OAuth App「边际博客后台」，回调固定 `https://api.netlify.com/auth/done`，在 Netlify Site configuration → Access & security → OAuth 安装 GitHub provider。
 - 未填 `repo` 时页面显示配置引导，而不是无法登录的界面。
 
@@ -246,7 +246,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 
 ### 5.6 运行时长与时间校准
 
-- 起点：`settings.json` → `site.launchedAt`（当前 `2026-12-05T21:00:00+08:00`）。
+- 起点：`src/data/site.json` → `launchedAt`（当前 `2026-12-05T21:00:00+08:00`）。
 - 显示：页脚 `已运行 N 天 HH:MM:SS`，每秒跳变，对齐整秒。
 - 校准：默认 `HEAD /` 读响应头 `Date`（Netlify 边缘节点 NTP 同步），取该秒中点修正本机时钟；失败则回退本地时钟。
 - **腾讯云（ntp.tencent.com）与国家授时中心（ntsc.ac.cn）只有 NTP/UDP 123，浏览器不可达，也无公开 CORS 接口**。如需指定来源，在 `site.timeSourceUrl` 填一个支持 HEAD 的地址。
@@ -274,35 +274,34 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 
 ## 6. 关键配置
 
-### 6.1 `src/data/settings.json`（后台可编辑，唯一真源）
+### 6.1 `src/data/*.json`（后台可编辑，9 个板块 9 个入口）
 
-| 字段 | 界面位置 | 当前值 |
-| --- | --- | --- |
-| `site.name` / `site.nameEn` | 页头、页脚、标题后缀 | 边际 / Marginalia |
-| `site.title` | 浏览器标题、SEO | 边际 · 博客 |
-| `site.description` | SEO、页脚简介 | 一个高中生的小窝。 |
-| `site.launchedAt` | 页脚运行时长起点 | 2026-12-05T21:00:00+08:00 |
-| `site.timeSourceUrl` | 时间校准接口 | 空（用本站 Date 头） |
-| `author.*` | 首页问候、关于页、版权 | Jin / 高中生 / 广东，中国 |
-| `contact.email` | 联系页大号邮箱、页脚 | luojynx@outlook.com |
-| `contact.phone` / `contact.wechat` | 联系页渠道 | 空（不显示） |
-| `contact.availability` | 联系页圆点提示 | 有闲话可以发邮箱找我呢 |
-| `contact.formNote` | 留言框下方说明 | 静态站点没有后端… |
-| `footer.contactHeading` | 页脚第三栏标题 | 联系 |
-| `footer.contactLabel` / `contactHref` | 页脚联系按钮 | 写信给我 → /contact |
-| `footer.note` | 版权行右侧 | 空（已按要求删除） |
-| `footer.copyright` | 版权行左侧 | 空（自动生成 © 2024–当前年 作者） |
-| `social[]` | 页脚、联系页、移动菜单 | 仅 GitHub |
-| `nav[]` | 页头、移动菜单、页脚导航 | `label` / `href`；可增删排序，清空则回退到 `consts.ts` 的默认五项 |
-| `home.*` | 首页 | 首屏（眉标/标题/强调词/导语/按钮）+ 小节标题 + 精选卡默认引文 + 无文章提示 + 订阅区 |
-| `pages.*` | 文章列表页 / 标签页 / 联系页 / 404 | 标题、SEO 描述、导语、空态、底部链接、表单标签与按钮；占位符 `{count}` `{admin}` `{author}` |
-| `about.*` | 关于页全部文案 | 标题、SEO 描述、开头陈述、正文段落（空行分段）、资料卡「在写」、现在、时间线、常用工具、结尾引用、底部行动区 |
+后台「站点信息」下每个板块是一个独立页面，对应一个独立 JSON 文件。改文案不用碰代码。
+
+| 文件 | 后台入口 | 管什么 | 常用键 |
+| --- | --- | --- | --- |
+| `site.json` | 站点 | 站名、浏览器标题、简介、运行起点、时间源 | `name` `nameEn` `title` `description` `launchedAt` `timeSourceUrl` |
+| `nav.json` | 导航 | 页头 / 移动菜单 / 页脚的导航项 | `items[]`：`label` `href` |
+| `home.json` | 首页 | 首屏、小节标题、精选默认引文、空态、订阅区 | `eyebrow` `title` `accent` `lede` `buttons[]` `sections` `fallbackQuote` `empty` `subscribe` |
+| `author.json` | 作者 | 名字、身份、所在地 | `name` `role` `location` |
+| `contact.json` | 联系方式 | 邮箱、电话、微信、状态、表单说明 | `email` `phone` `wechat` `availability` `formNote` |
+| `about.json` | 关于页 | 关于页全部文案 | `title` `description` `statement` `paragraphs` `facts` `sections` `now[]` `timeline[]` `stack[]` `closing` `cta` |
+| `pages.json` | 页面文案 | 列表页 / 标签页 / 联系页 / 404 | `posts` `tags` `contact` `notFound` 四个子对象 |
+| `footer.json` | 页脚 | 联系栏标题与按钮、版权行 | `contactHeading` `contactLabel` `contactHref` `note` `copyright` |
+| `social.json` | 社交链接 | 页脚与联系页共用 | `items[]`：`label` `href` `handle` |
+
+几个约定：
+
+- `nav.items` 与 `social.items` 是数组，包一层对象是为了让 CMS 的 file 入口统一成对象结构。清空后导航回退到 `consts.ts` 的默认五项，社交链接直接不显示。
+- `pages.*` 支持占位符 `{count}`（篇数）、`{admin}`（内容后台链接）、`{author}`（作者名）。
+- `home.lede` 支持 `{author}` `{role}` `{site}` 三个占位符。
+- 空值行为：`about` 的 `now` / `timeline` / `stack` 清空则整段隐藏；`closing.quote`、`cta.text` 留空同样隐藏。
 
 ### 6.2 `src/consts.ts`（技术配置，不在后台）
 
 - `url`：兜底域名，**实际以 `astro.config.mjs` 的 `site` 为准**（`Astro.site ?? SITE.url`）。
 - `FALLBACK_NAV`：导航兜底，只在后台把 `nav` 清空时生效。
-- `giscus`：`repo / repoId / category / categoryId`，当前为空；仓库已于 2026-12-06 转为 public，Giscus 的前置条件已满足，缺的只是这四个值（在 giscus.app 授权后取）。
+- `giscus`：**已配置**，四个值都填好了，讨论串按页面标题命名（`data-mapping: og:title`）。仓库已转 public、Discussions 已启用、App 已授权。
 - `statsEndpoint`：点赞与阅读量端点，当前为空。
 - `formEndpoint`：联系表单端点，当前为空。
 
@@ -419,7 +418,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 ## 10. 交接注意事项
 
 1. **域名只有一个来源**：构建环境变量 `SITE_URL` → `astro.config.mjs` 的 `site`；未设置时才退回旧 Netlify 域名。`SITE.url` 仅作最后 fallback，不要再在组件里硬编码域名。
-2. **改 CMS 字段要同步三处**：`public/admin/config.yml`、`src/data/settings.json`、`src/consts.ts`（仅当该字段被代码消费）。
+2. **改 CMS 字段要同步三处**：`public/admin/config.yml`、对应的 `src/data/*.json`、`src/consts.ts`（仅当该字段被代码消费）。
 3. **`config.yml` 是 YAML**：只能用 `#` 注释；含冒号的字符串必须加引号。
 4. **首篇文章已加入**；此前的示例文章在提交《feat: 首次进场动效…》里，可用 `git show <该提交>:src/content/posts/<file>.md` 取回任意一篇作参考。
 5. **后台私密性**：`/admin` 现在用 GitHub Personal Access Token 登录（`auth_methods: [token]`）；token 只存在浏览器 localStorage，不要提交到仓库。以后要 OAuth 按钮，再部署 `sveltia-cms-auth` Worker。
@@ -614,7 +613,7 @@ git push -f origin main
 | `wrangler pages deploy` | `package.json`、CI | 换成你自己的部署脚本 |
 | CMS 的 GitHub 后端 | `public/admin/config.yml` | **不受影响**，它直接打 GitHub API，与托管平台无关 |
 
-**不绑定的部分**：Astro 构建、Markdown 内容、`settings.json`、设计令牌、客户端脚本、`scripts/*.mjs`。这些搬到哪都一样跑。
+**不绑定的部分**：Astro 构建、Markdown 内容、`src/data/*.json`、设计令牌、客户端脚本、`scripts/*.mjs`。这些搬到哪都一样跑。
 
 ### 13.2 新增动态端点的完整流程
 

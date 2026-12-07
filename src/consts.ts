@@ -1,16 +1,24 @@
 /**
  * 站点级配置。
  *
- * 可编辑的对外信息（站名、作者、联系方式、页脚文案、社交链接）
- * 统一放在 src/data/settings.json —— 在线后台「站点信息」与本地编辑
- * 修改的是同一个文件。
+ * 可编辑的对外信息拆成 9 个文件放在 src/data/，后台「站点信息」下每个板块
+ * 对应一个独立入口（站点 / 导航 / 首页 / 作者 / 联系方式 / 关于页 / 页面文案 /
+ * 页脚 / 社交链接）。这里只负责把它们拼成统一的 SITE 对象，
+ * 组件仍然读 SITE.xxx，不关心底层拆成了几个文件。
  *
- * 这里的其余字段（导航、Giscus、计数与表单端点）属于技术与结构配置，
- * 不适合交给内容编辑，因此保留在代码里。
+ * 技术配置（Giscus、计数与表单端点、域名兜底）留在代码里，不交给内容编辑。
  */
-import settings from './data/settings.json';
+import site from './data/site.json';
+import navData from './data/nav.json';
+import homeData from './data/home.json';
+import author from './data/author.json';
+import contact from './data/contact.json';
+import about from './data/about.json';
+import pages from './data/pages.json';
+import footer from './data/footer.json';
+import socialData from './data/social.json';
 
-/** 导航兜底：settings.json 里的 nav 被清空时仍能渲染出可用菜单 */
+/** 导航兜底：后台把导航项清空时仍能渲染出可用菜单 */
 const FALLBACK_NAV: { label: string; href: string }[] = [
   { label: '首页', href: '/' },
   { label: '文章', href: '/posts' },
@@ -21,62 +29,65 @@ const FALLBACK_NAV: { label: string; href: string }[] = [
 
 /** 首页文案：{author} / {role} / {site} 会被替换成对应值，其余按原样输出 */
 const homeCopy = {
-  ...settings.home,
-  eyebrow: settings.home?.eyebrow ?? '',
-  title: settings.home?.title ?? '',
-  accent: settings.home?.accent ?? '',
-  lede: (settings.home?.lede ?? '')
-    .replace(/\{author\}/g, settings.author.name)
-    .replace(/\{role\}/g, settings.author.role)
-    .replace(/\{site\}/g, settings.site.name),
-  buttons: settings.home?.buttons ?? [],
+  ...homeData,
+  eyebrow: homeData.eyebrow ?? '',
+  title: homeData.title ?? '',
+  accent: homeData.accent ?? '',
+  lede: (homeData.lede ?? '')
+    .replace(/\{author\}/g, author.name)
+    .replace(/\{role\}/g, author.role)
+    .replace(/\{site\}/g, site.name),
+  buttons: homeData.buttons ?? [],
 };
 
+const navItems = navData.items ?? [];
+const socialItems = socialData.items ?? [];
+
 export const SITE = {
-  name: settings.site.name,
-  nameEn: settings.site.nameEn,
-  title: settings.site.title,
-  description: settings.site.description,
+  name: site.name,
+  nameEn: site.nameEn,
+  title: site.title,
+  description: site.description,
 
   /** 站点开始运行时间（ISO 8601，带时区）与可选的 HTTP 时间源 */
-  launchedAt: settings.site.launchedAt,
-  timeSourceUrl: settings.site.timeSourceUrl,
+  launchedAt: site.launchedAt,
+  timeSourceUrl: site.timeSourceUrl,
 
-  author: settings.author.name,
-  role: settings.author.role,
-  location: settings.author.location,
+  author: author.name,
+  role: author.role,
+  location: author.location,
 
-  email: settings.contact.email,
-  phone: settings.contact.phone,
-  wechat: settings.contact.wechat,
-  availability: settings.contact.availability,
-  formNote: settings.contact.formNote,
+  email: contact.email,
+  phone: contact.phone,
+  wechat: contact.wechat,
+  availability: contact.availability,
+  formNote: contact.formNote,
 
   /** 页脚文案：标题、按钮文案与链接、版权与授权说明 */
-  footer: settings.footer,
+  footer,
 
   /** 关于页全部文案（后台「站点信息 → 关于页」编辑） */
-  about: settings.about,
+  about,
+
+  /** 各页面骨架文案：列表页、标签页、联系页、404 */
+  pages,
 
   /** 社交链接，页脚与联系页共用 */
-  social: settings.social,
+  social: socialItems,
 
   url: 'https://marginalia-jin.pages.dev',
   locale: 'zh-CN',
   startYear: 2024,
 
   /** 导航项（后台「站点信息 → 导航」编辑）；清空时回退到默认五项 */
-  nav: settings.nav && settings.nav.length > 0 ? settings.nav : FALLBACK_NAV,
+  nav: navItems.length > 0 ? navItems : FALLBACK_NAV,
 
-  /** 首页首屏：眉标、标题、强调词、导语、两个按钮 */
+  /** 首页：首屏、小节标题、订阅区、空态 */
   home: homeCopy,
-
-  /** 各页面骨架文案：列表页、标签页、联系页、404（后台「站点信息 → 页面文案」编辑） */
-  pages: settings.pages,
 
   /**
    * Giscus 评论（基于 GitHub Discussions，免费且无服务端）。
-   * 在 https://giscus.app 填入仓库后即可拿到这四个值；留空则显示配置引导。
+   * 在 https://giscus.app 填入仓库后即可拿到这四个值。
    */
   giscus: {
     repo: 'LuoJynx/My_Blog',

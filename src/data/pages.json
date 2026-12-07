@@ -1,0 +1,65 @@
+{
+  "posts": {
+    "title": "所有文章",
+    "seoDescription": "按时间倒序排列的全部文章，可按标签筛选。",
+    "lede": "共 {count} 篇，按时间倒序。没有分类层级，只有标签——它们更像是话题的集合，而不是归档的抽屉。",
+    "filterAll": "全部",
+    "resultCount": "显示 {count} 篇",
+    "empty": "还没有文章。去 {admin} 新建一篇，发布后会自动出现在这里。",
+    "emptyFiltered": "这个标签下还没有文章。",
+    "emptyFilteredLink": "查看全部文章",
+    "footNote": "按时间倒序 · 共 {count} 篇",
+    "footLink": "浏览标签"
+  },
+  "tags": {
+    "title": "标签",
+    "seoDescription": "按话题浏览全部文章。",
+    "lede": "{count} 个话题，覆盖设计、工程与写作。标签不做层级，一篇文章可以同时属于多个话题。",
+    "empty": "还没有标签。文章发布后，写在 frontmatter 里的标签会自动汇总到这里。",
+    "footNote": "共 {count} 篇文章",
+    "footLink": "按时间浏览",
+    "backLink": "全部标签",
+    "singleLede": "共 {count} 篇文章，按发布时间倒序排列。",
+    "singleFootLink": "返回标签列表"
+  },
+  "contact": {
+    "title": "联系",
+    "seoDescription": "联系 {author}：邮件、社交账号与留言表单。",
+    "lede": "对文章有疑问、发现错误，或者想聊设计系统与排版，都欢迎直接写信。我回复得不算快，但每封都会看。",
+    "channelHeading": "直接联系",
+    "emailNote": "最可靠的方式，通常两天内回复。",
+    "formHeading": "留言",
+    "formName": "称呼",
+    "formNamePlaceholder": "怎么称呼你",
+    "formEmail": "邮箱",
+    "formEmailPlaceholder": "用于回复你",
+    "formMessage": "内容",
+    "formMessagePlaceholder": "想聊什么？如果是文章里的问题，注明标题会更快。",
+    "submit": "发送",
+    "endpointNote": "提交后将由表单服务转发到我的邮箱。",
+    "phoneNote": "工作时间拨打",
+    "wechatNote": "添加时请注明来意"
+  },
+  "notFound": {
+    "title": "找不到这一页。",
+    "lede": "地址可能已经变更，或者这篇文章还没发布。你可以回到首页，也可以按标签继续找。",
+    "seoDescription": "这个地址没有对应的页面。",
+    "actions": [
+      {
+        "label": "回到首页",
+        "href": "/",
+        "style": "primary"
+      },
+      {
+        "label": "浏览文章",
+        "href": "/posts",
+        "style": "ghost"
+      },
+      {
+        "label": "按标签查找",
+        "href": "/tags",
+        "style": "quiet"
+      }
+    ]
+  }
+}

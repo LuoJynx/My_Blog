@@ -744,6 +744,27 @@ a.card:hover {
   border-top: var(--hairline) solid var(--separator);
 }
 
+.post-row--has-cover {
+  grid-template-columns: 120px minmax(0, 1fr) 112px auto;
+  align-items: center;
+}
+
+.post-row__thumb {
+  width: 112px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  border: var(--hairline) solid var(--separator);
+  background: var(--surface-alt);
+}
+
+.post-row__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .post-row:last-child {
   border-bottom: var(--hairline) solid var(--separator);
 }
@@ -866,6 +887,18 @@ html[data-theme='dark'] .feature__panel {
   pointer-events: none;
 }
 
+.feature__cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feature__panel--has-cover::after {
+  background: linear-gradient(180deg, rgba(28, 28, 30, 0.42), rgba(28, 28, 30, 0.78));
+}
+
 .feature__quote {
   position: relative;
   z-index: 1;
@@ -878,6 +911,7 @@ html[data-theme='dark'] .feature__panel {
 /* 装饰性引号不承载信息，仅作视觉标记 */
 .feature__mark {
   position: absolute;
+  z-index: 1;
   top: var(--sp-6);
   left: var(--sp-6);
   z-index: 1;
@@ -1878,6 +1912,14 @@ html[data-theme='dark'] .astro-code span {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--sp-2) var(--sp-4);
     padding: var(--sp-5) var(--sp-1);
+  }
+
+  .post-row--has-cover {
+    grid-template-columns: minmax(0, 1fr) 88px auto;
+  }
+
+  .post-row__thumb {
+    width: 88px;
   }
 
   .post-row__date {

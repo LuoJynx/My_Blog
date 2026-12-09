@@ -1,6 +1,7 @@
 ---
 import type { Post } from '../utils/posts';
 import { slugOf, formatDate, isoDate, readingTime } from '../utils/posts';
+import { coverOf } from '../utils/covers';
 
 interface Props {
   post: Post;
@@ -9,12 +10,13 @@ interface Props {
 }
 
 const { post, index = 0 } = Astro.props;
-const { title, description, date, tags } = post.data;
+const { title, description, date, tags, cover: rawCover } = post.data;
 const href = `/posts/${slugOf(post)}`;
 const minutes = readingTime(post.body);
+const cover = coverOf(rawCover);
 ---
 
-<a class="post-row reveal" href={href} style={`--i:${Math.min(index, 8)}`}>
+<a class:list={['post-row', 'reveal', cover && 'post-row--has-cover']} href={href} style={`--i:${Math.min(index, 8)}`}>
   <time class="post-row__date" datetime={isoDate(date)}>{formatDate(date)}</time>
 
   <div class="post-row__main">
@@ -30,6 +32,23 @@ const minutes = readingTime(post.body);
       )
     }
   </div>
+
+  {
+    cover && (
+      <span class="post-row__thumb" aria-hidden="true">
+        <img
+          src={cover.src}
+          srcset={cover.srcset}
+          sizes="112px"
+          width={cover.width}
+          height={cover.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </span>
+    )
+  }
 
   <span class="post-row__arrow" aria-hidden="true">
     <svg width="16" height="16" viewBox="0 0 20 20" fill="none">

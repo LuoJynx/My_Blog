@@ -4,12 +4,14 @@ import PostRow from '../components/PostRow.astro';
 import CopyWithAdmin from '../components/CopyWithAdmin.astro';
 import { SITE } from '../consts';
 import { collectTags, formatMonthDay, getPosts, readingTime, slugOf } from '../utils/posts';
+import { coverOf } from '../utils/covers';
 
 const posts = await getPosts();
 const featured = posts.find((post) => post.data.featured) ?? posts[0];
 const others = posts.filter((post) => post.id !== featured?.id).slice(0, SITE.home.limits.latest);
 const tags = collectTags(posts).slice(0, SITE.home.limits.topics);
 const featuredQuote = featured?.data.quote?.trim() || SITE.home.fallbackQuote;
+const featuredCover = featured ? coverOf(featured.data.cover) : null;
 
 const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 
@@ -118,7 +120,22 @@ const jsonLd = {
             </div>
           </div>
 
-          <div class="feature__panel">
+          <div class:list={['feature__panel', featuredCover && 'feature__panel--has-cover']}>
+            {
+              featuredCover && (
+                <img
+                  class="feature__cover"
+                  src={featuredCover.src}
+                  srcset={featuredCover.srcset}
+                  sizes="(max-width: 860px) 100vw, 380px"
+                  width={featuredCover.width}
+                  height={featuredCover.height}
+                  alt=""
+                  loading="eager"
+                  decoding="async"
+                />
+              )
+            }
             <span class="feature__mark" aria-hidden="true">“</span>
             <p class="feature__quote">「{featuredQuote}」</p>
           </div>

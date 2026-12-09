@@ -293,22 +293,51 @@ const hasEndpoint = Boolean(SITE.formEndpoint);
 <script>
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   const status = document.getElementById('form-status');
+  const submitBtn = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
 
-  if (form && !form.dataset.endpoint) {
-    form.addEventListener('submit', (event) => {
+  if (form) {
+    const endpoint = form.dataset.endpoint ?? '';
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
 
       const data = new FormData(form);
       const name = String(data.get('name') ?? '').trim();
       const email = String(data.get('email') ?? '').trim();
       const message = String(data.get('message') ?? '').trim();
-      const to = form.dataset.email ?? '';
+      const gotcha = String(data.get('_gotcha') ?? '').trim();
 
-      const subject = encodeURIComponent(`来自博客的联系：${name}`);
-      const body = encodeURIComponent(`${message}\n\n—\n${name}\n${email}`);
-      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+      if (!endpoint) {
+        const to = form.dataset.email ?? '';
+        const subject = encodeURIComponent(`来自博客的联系：${name}`);
+        const body = encodeURIComponent(`${message}\n\n—\n${name}\n${email}`);
+        window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+        if (status) status.textContent = '已打开邮件客户端，请确认后发送。';
+        return;
+      }
 
-      if (status) status.textContent = '已打开邮件客户端，请确认后发送。';
+      if (submitBtn) submitBtn.disabled = true;
+      if (status) status.textContent = '正在发送…';
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ name, email, message, _gotcha: gotcha }),
+        });
+        const result = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+
+        if (res.ok && result.ok) {
+          form.reset();
+          if (status) status.textContent = '留言已收到，感谢来信。';
+        } else {
+          if (status) status.textContent = result.error ?? '发送失败，请稍后重试或直接发邮件给我。';
+        }
+      } catch {
+        if (status) status.textContent = '网络异常，请稍后重试或直接发邮件给我。';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
   }
 </script>

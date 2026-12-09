@@ -107,9 +107,10 @@ export const SITE = {
   statsEndpoint: '/api/stats',
 
   /**
-   * 联系表单端点（可选）。留空时表单退化为本地校验 + mailto 草稿。
+   * 联系表单端点（Cloudflare Pages Function + D1）。
+   * 留空时表单退化为本地校验 + mailto 草稿。
    */
-  formEndpoint: '',
+  formEndpoint: '/api/contact',
 };
 
 export type NavItem = (typeof SITE.nav)[number];

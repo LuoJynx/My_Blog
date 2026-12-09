@@ -101,11 +101,10 @@ export const SITE = {
   },
 
   /**
-   * 点赞 / 阅读量服务端点（可选）。
-   * 留空时使用浏览器 localStorage 计数，跨设备不同步；
-   * 填入一个支持 JSON 的免费 BaaS 端点即可云端计数。
+   * 点赞 / 阅读量服务端点（Cloudflare Pages Function + D1）。
+   * 请求失败时前端自动回退到浏览器 localStorage。
    */
-  statsEndpoint: '',
+  statsEndpoint: '/api/stats',
 
   /**
    * 联系表单端点（可选）。留空时表单退化为本地校验 + mailto 草稿。

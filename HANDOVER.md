@@ -611,6 +611,7 @@ git push -f origin main
 | --- | --- | --- |
 | `functions/api/*.js`（Pages Functions） | 仓库 `functions/` | 逐个改写成 Node/Deno 的普通 HTTP 处理函数；代码里用的是标准 `Request`/`Response`，业务逻辑基本不用动 |
 | `request.cf`（位置、时区、国家） | `functions/api/daylight.js` | Cloudflare 专有。腾讯云换成解析 `X-Forwarded-For` + 自建 IP 库（或腾讯位置服务），或干脆去掉这个功能、退回系统偏好 |
+| `env.DB`（Cloudflare D1：`marginalia-stats`） | `functions/api/stats.js` | Cloudflare 专有绑定。`post_stats` 表为标准 SQL，腾讯云换成 SQLite / PostgreSQL，只需替换 `createStatsStore()` |
 | `_headers` / `_redirects` | `public/` | 换成 Nginx 的 `add_header` / `location`，或 Caddyfile |
 | Pages 部署与回滚 | CI workflow | 改成 `rsync` 到服务器 + `systemctl reload nginx` |
 | `wrangler pages deploy` | `package.json`、CI | 换成你自己的部署脚本 |

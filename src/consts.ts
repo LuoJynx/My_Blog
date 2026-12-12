@@ -1,9 +1,9 @@
 /**
  * 站点级配置。
  *
- * 可编辑的对外信息拆成 9 个文件放在 src/data/，后台「站点信息」下每个板块
+ * 可编辑的对外信息拆成 11 个文件放在 src/data/，后台「站点信息」下每个板块
  * 对应一个独立入口（站点 / 导航 / 首页 / 作者 / 联系方式 / 关于页 / 页面文案 /
- * 页脚 / 社交链接）。这里只负责把它们拼成统一的 SITE 对象，
+ * 页脚 / 社交链接 / 界面文案 / 音乐）。这里只负责把它们拼成统一的 SITE 对象，
  * 组件仍然读 SITE.xxx，不关心底层拆成了几个文件。
  *
  * 技术配置（Giscus、计数与表单端点、域名兜底）留在代码里，不交给内容编辑。
@@ -18,6 +18,7 @@ import pages from './data/pages.json';
 import footer from './data/footer.json';
 import socialData from './data/social.json';
 import ui from './data/ui.json';
+import musicData from './data/music.json';
 
 /** 导航兜底：后台把导航项清空时仍能渲染出可用菜单 */
 const FALLBACK_NAV: { label: string; href: string }[] = [
@@ -88,6 +89,12 @@ export const SITE = {
 
   /** 组件级界面文案：文章页、搜索、评论、点赞、运行时长、页脚栏目标题 */
   ui,
+
+  /** 音乐播放器（后台「站点信息 → 音乐」编辑）；关闭或曲目为空时不渲染 */
+  music: {
+    enabled: musicData.enabled !== false,
+    tracks: musicData.tracks ?? [],
+  },
 
   /**
    * Giscus 评论（基于 GitHub Discussions，免费且无服务端）。

@@ -1,0 +1,23 @@
+{
+  "enabled": true,
+  "tracks": [
+    {
+      "title": "From Silence",
+      "artist": "leberch",
+      "src": "/audio/from-silence.mp3",
+      "duration": 106
+    },
+    {
+      "title": "Piano Ambient",
+      "artist": "VelarioMusic",
+      "src": "/audio/piano-ambient.mp3",
+      "duration": 194
+    },
+    {
+      "title": "Calm Piano",
+      "artist": "alex-morgan",
+      "src": "/audio/calm-piano.mp3",
+      "duration": 118
+    }
+  ]
+}

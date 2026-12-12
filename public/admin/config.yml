@@ -661,6 +661,37 @@ collections:
                 required: false
                 hint: 联系页显示的账号名
 
+      - name: music
+        label: 音乐
+        file: src/data/music.json
+        fields:
+          - name: enabled
+            label: 启用播放器
+            widget: boolean
+            default: true
+            hint: 关闭后所有页面不再显示音乐按钮
+          - name: tracks
+            label: 曲目
+            widget: list
+            hint: 音频文件存放在 public/audio/，由编辑器维护；这里管理曲名、作者与顺序
+            fields:
+              - name: title
+                label: 曲名
+                widget: string
+              - name: artist
+                label: 作者
+                widget: string
+              - name: src
+                label: 音频路径
+                widget: string
+                hint: 以 /audio/ 开头，例如 /audio/calm-piano.mp3
+              - name: duration
+                label: 时长（秒）
+                widget: number
+                value_type: int
+                min: 1
+                hint: 例如 118 表示 1:58
+
       - name: ui
         label: 界面文案
         file: src/data/ui.json
@@ -789,6 +820,43 @@ collections:
             fields:
               - name: browseHeading
                 label: 「浏览」栏目标题
+                widget: string
+          - name: music
+            label: 音乐播放器
+            widget: object
+            fields:
+              - name: title
+                label: 面板标题
+                widget: string
+              - name: openLabel
+                label: 打开按钮（无障碍）
+                widget: string
+              - name: closeLabel
+                label: 关闭按钮（无障碍）
+                widget: string
+              - name: playLabel
+                label: 播放按钮（无障碍）
+                widget: string
+              - name: pauseLabel
+                label: 暂停按钮（无障碍）
+                widget: string
+              - name: prevLabel
+                label: 上一首（无障碍）
+                widget: string
+              - name: nextLabel
+                label: 下一首（无障碍）
+                widget: string
+              - name: listLabel
+                label: 曲目列表（无障碍）
+                widget: string
+              - name: volumeLabel
+                label: 音量（无障碍）
+                widget: string
+              - name: seekLabel
+                label: 播放进度（无障碍）
+                widget: string
+              - name: loadError
+                label: 加载失败提示
                 widget: string
           - name: notFound
             label: 404 页

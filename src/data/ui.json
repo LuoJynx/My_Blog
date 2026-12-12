@@ -41,6 +41,19 @@
   "footer": {
     "browseHeading": "浏览"
   },
+  "music": {
+    "title": "音乐",
+    "openLabel": "打开音乐播放器",
+    "closeLabel": "关闭音乐播放器",
+    "playLabel": "播放",
+    "pauseLabel": "暂停",
+    "prevLabel": "上一首",
+    "nextLabel": "下一首",
+    "listLabel": "曲目列表",
+    "volumeLabel": "音量",
+    "seekLabel": "播放进度",
+    "loadError": "曲目加载失败，请稍后重试。"
+  },
   "notFound": {
     "code": "404"
   }

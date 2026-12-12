@@ -76,7 +76,8 @@ Blog/
 │   ├── _headers              # Cloudflare Pages 缓存与安全头
 │   ├── admin/config.yml      # 后台字段定义（posts + settings 两个集合）
 │   ├── favicon.svg
-│   └── images/               # 后台上传图片的落点；_opt/ 是构建前生成的封面变体（不入库）
+│   ├── images/               # 后台上传图片的落点；_opt/ 是构建前生成的封面变体（不入库）
+│   └── audio/                # 音乐播放器音频（自托管 MP3，授权记录见 5.8）
 ├── scripts/
 │   ├── write-server.mjs      # 本机写作台服务（零依赖，仅 127.0.0.1:4400）
 │   ├── optimize-covers.mjs   # 构建前把 images/ 下的封面压成 800/1600 两档 + manifest
@@ -84,7 +85,7 @@ Blog/
 └── src/
     ├── consts.ts             # 把 src/data/*.json 拼成 SITE，另含导航兜底、Giscus、端点
     ├── content.config.ts     # 内容集合 Zod schema（文章字段校验）
-    ├── data/*.json           # ★ 对外信息真源，拆成 9 个文件，后台每个板块一个入口
+    ├── data/*.json           # ★ 对外信息真源，拆成 11 个文件，后台每个板块一个入口
     ├── content/posts/        # Markdown 文章目录（当前 1 篇：hello-marginalia.md）
     ├── layouts/BaseLayout.astro      # HTML 骨架、主题初始化、进场脚本、SEO
     ├── components/
@@ -97,6 +98,7 @@ Blog/
     │   ├── Engagement.astro        # 点赞与阅读量（localStorage 或远端端点）
     │   ├── Comments.astro          # Giscus 评论（生产未配置时显示读者提示）
     │   ├── SearchDialog.astro      # 全文搜索浮层（读取 /search.json）
+    │   ├── MusicPlayer.astro       # 音乐播放器（浮动唱片 + 面板，音频自托管，见 5.8）
     │   └── RuntimeCounter.astro    # 运行时长（服务器时间校准，精确到秒）
     ├── pages/
     │   ├── index.astro             # 首页：Hero / 精选 / 最新 / 话题 / 订阅
@@ -270,11 +272,43 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 - **降级**：manifest 缺失或文件名对不上时，`covers.ts` 直接返回原图 `src`，页面不报错；只有真没图才不渲染。
 - 后台换封面时，`public/images/` 里的旧图不会自动删，需要手动清理。
 
+### 5.8 音乐播放器
+
+```
+public/audio/*.mp3（自托管，零外部依赖）
+   ↓
+src/data/music.json（enabled + tracks[]）→ consts.ts 拼成 SITE.music
+   ↓
+src/components/MusicPlayer.astro：右下角浮动唱片按钮 + 上滑面板
+   ↓
+BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/admin 不走此布局）
+```
+
+- **交互**：点唱片开面板（200ms，自下方 8px 归位，不从上方飞入）；播放时唱片匀速旋转 + 均衡器跳动；播放/暂停、上一首/下一首、进度拖动、音量、曲目列表切歌；播完自动下一首（循环）。
+- **不自动播放**：加载只恢复上次曲目与音量（localStorage `marginalia:music`），播放必须点击触发。
+- **带宽**：`audio.preload="none"`，点播放才开始下载。
+- **无障碍**：按钮全部带 aria-label（文案在 `ui.json → music`）；打开时焦点移到播放键——**必须双 rAF 延后两帧**，visibility 切换同帧 focus 会静默失败；Esc 关闭并把焦点还给唱片按钮；非模态，不锁页面滚动。
+- **触屏**：热区 ≥44px；音量条隐藏（用系统音量）。
+- **动效**：`prefers-reduced-motion` 下旋转、均衡器、面板过渡全部关闭。
+- **层级**：z-index 90，低于吸顶导航（100）、移动菜单（110）、搜索浮层（120）。
+- **CMS**：后台「站点信息 → 音乐」管开关、曲名、作者、顺序、时长；音频文件本身由编辑器放 `public/audio/`（MP3 数 MB，不适合走后台上传）。
+- **迁移**：纯静态资源 + 标准 Web Audio，无平台绑定，搬腾讯云随站整体走，零改动。
+
+**音源与授权记录**（2026-12-12 下载，均为 Pixabay Content License：可商用、免署名、不得把音乐本身当素材转卖；博客内播放属正常用途）：
+
+| 文件 | 曲目 | 作者 | 时长 | 来源页 |
+| --- | --- | --- | --- | --- |
+| `from-silence.mp3` | From Silence (Ambient Piano) | leberch | 1:46 | https://pixabay.com/music/modern-classical-from-silence-ambient-piano-615080/ |
+| `piano-ambient.mp3` | Piano Ambient | VelarioMusic | 3:14 | https://pixabay.com/music/ambient-piano-ambient-606202/ |
+| `calm-piano.mp3` | Calm Piano | alex-morgan | 1:58 | https://pixabay.com/music/modern-classical-calm-piano-541028/ |
+
+均为 256kbps MP3，合计约 12.8MB。**新增曲目时同步更新此表**，保留来源与授权凭证。
+
 ---
 
 ## 6. 关键配置
 
-### 6.1 `src/data/*.json`（后台可编辑，9 个板块 9 个入口）
+### 6.1 `src/data/*.json`（后台可编辑，11 个板块 11 个入口）
 
 后台「站点信息」下每个板块是一个独立页面，对应一个独立 JSON 文件。改文案不用碰代码。
 
@@ -289,7 +323,8 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 | `pages.json` | 页面文案 | 列表页 / 标签页 / 联系页 / 404 | `posts` `tags` `contact` `notFound` 四个子对象 |
 | `footer.json` | 页脚 | 联系栏标题与按钮、版权行 | `contactHeading` `contactLabel` `contactHref` `note` `copyright` |
 | `social.json` | 社交链接 | 页脚与联系页共用 | `items[]`：`label` `href` `handle` |
-| `ui.json` | 界面文案 | 文章页、搜索、评论、点赞、运行时长、页脚栏目标题、404 数字 | 组件里所有非正文文案 |
+| `music.json` | 音乐 | 播放器开关与曲目 | `enabled` `tracks[]`：`title` `artist` `src` `duration` |
+| `ui.json` | 界面文案 | 文章页、搜索、评论、点赞、运行时长、页脚栏目标题、音乐播放器、404 数字 | 组件里所有非正文文案 |
 
 几个约定：
 
@@ -298,6 +333,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 - `home.lede` 支持 `{author}` `{role}` `{site}` 三个占位符。
 - 空值行为：`about` 的 `now` / `timeline` / `stack` 清空则整段隐藏；`closing.quote`、`cta.text` 留空同样隐藏。
 - `home.blocks` 是四个开关（精选 / 最新文章 / 常写的话题 / 订阅区），关掉的区块整段消失，不影响其他部分；`home.limits` 控制「最新文章」条数（默认 6）与首页话题个数（默认 8）。
+- `music.enabled=false` 或 `tracks` 清空时，播放器整站不渲染；`tracks[].src` 指向 `public/audio/` 里的文件，`duration` 单位秒（列表页显示用，播放时以实际元数据为准）。
 - `ui.json` 管组件级文案：文章页的「所有文章 / 上一篇 / 下一篇 / 更新于 / 分钟阅读 / 字 / 本文目录」、搜索面板的提示与快捷键说明、评论区的标题与未启用提示、点赞与阅读量的无障碍文案、运行时长前缀、页脚「浏览」栏标题、404 装饰数字。
 
 ### 6.2 `src/consts.ts`（技术配置，不在后台）
@@ -393,7 +429,7 @@ posts/[...slug].astro：<figure class="article-cover"> 渲染头图
 
 ### P2（体验增强）
 
-7. **音乐播放器**（用户提过，未做）：参考站有唱片旋转/均衡器/面板滑入。需要先确定音频来源与授权，且不应自动播放。
+7. ~~**音乐播放器**~~ **已完成**（2026-12-12）：浮动唱片 + 上滑面板，三首 Pixabay 氛围钢琴自托管，不自动播放，后台「音乐」板块可管开关与曲目。实现与授权记录见 5.8。
 8. **首屏 loader**：未做。静态站首屏 <1s，人为遮挡与 `launching.md` 冲突，建议不做。
 9. ~~**搜索增强**~~ **已完成**：正文全文索引、相关性排序、摘要、命中高亮、ARIA combobox、↑↓/Home/End/Enter 键盘操作与焦点陷阱。
 10. ~~**封面渲染**~~ **已完成**：详情页头图 + 多档 `srcset` + `og:image`，见 5.7。列表缩略图与精选卡封面仍未做（等文章多了再谈）。原文保留：图片处理接入 `astro:assets` 的路线已放弃，改用 `scripts/optimize-covers.mjs`。
@@ -617,7 +653,7 @@ git push -f origin main
 | `wrangler pages deploy` | `package.json`、CI | 换成你自己的部署脚本 |
 | CMS 的 GitHub 后端 | `public/admin/config.yml` | **不受影响**，它直接打 GitHub API，与托管平台无关 |
 
-**不绑定的部分**：Astro 构建、Markdown 内容、`src/data/*.json`、设计令牌、客户端脚本、`scripts/*.mjs`。这些搬到哪都一样跑。
+**不绑定的部分**：Astro 构建、Markdown 内容、`src/data/*.json`、设计令牌、客户端脚本、`scripts/*.mjs`、音乐播放器（`public/audio/` 自托管 MP3 + 标准 Web Audio）。这些搬到哪都一样跑。
 
 ### 13.2 新增动态端点的完整流程
 

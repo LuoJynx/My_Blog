@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchDialog from '../components/SearchDialog.astro';
 import DaylightTheme from '../components/DaylightTheme.astro';
+import MusicPlayer from '../components/MusicPlayer.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -125,6 +126,7 @@ const isHome = Astro.url.pathname === '/';
     <Footer />
     <SearchDialog />
     <DaylightTheme />
+    <MusicPlayer />
 
     <script>
       // 首次进场：元素进入视口后归位；无 .entrance 时内容保持可见

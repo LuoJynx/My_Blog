@@ -95,7 +95,7 @@ const jsonLd = {
 
   {
     home.blocks.featured && featured && (
-      <section class="container" aria-labelledby="featured-title">
+      <section class="container home-featured" aria-labelledby="featured-title">
         <div class="section-head">
           <h2 id="featured-title">{home.sections.featured}</h2>
           <span class="stat-text">
@@ -217,6 +217,12 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
+  /* 精选卡与下一个区块之间留出与其它区块一致的 64px；
+     之前没有任何外边距，只剩 section-head 的 16px，卡片和标题贴在一起 */
+  .home-featured {
+    margin-bottom: var(--sp-16);
+  }
+
   .cta {
     display: flex;
     flex-wrap: wrap;

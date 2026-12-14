@@ -2,15 +2,16 @@
 import { SITE } from '../consts';
 
 interface Props {
-  slug: string;
+  /** 稳定键：文章改 slug 后计数不该清零，见 utils/posts 的 postKeyOf */
+  postKey: string;
 }
-const { slug } = Astro.props;
+const { postKey } = Astro.props;
 const ui = SITE.ui.engagement;
 ---
 
 <div
   class="engagement"
-  data-slug={slug}
+  data-key={postKey}
   data-endpoint={SITE.statsEndpoint}
   data-like-label={ui.likeLabel}
   data-liked-label={ui.likedLabel}
@@ -49,7 +50,7 @@ const ui = SITE.ui.engagement;
   const viewCount = document.getElementById('view-count');
 
   if (root && likeBtn && likeCount && viewCount) {
-    const slug = root.dataset.slug ?? 'unknown';
+    const slug = root.dataset.key ?? 'unknown';
     const endpoint = root.dataset.endpoint ?? '';
     const storageKey = `marginalia:stats:${slug}`;
     const likedKey = `marginalia:liked:${slug}`;

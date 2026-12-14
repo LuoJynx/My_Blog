@@ -1,10 +1,20 @@
 ---
 import { SITE } from '../consts';
 
+interface Props {
+  /**
+   * 评论串的稳定标识（文章 id）。用 specific 映射后，改标题或 slug 都不会
+   * 让讨论串失联；留空则退回按标题映射。
+   */
+  term?: string;
+}
+
+const { term = '' } = Astro.props;
 const { repo, repoId, category, categoryId } = SITE.giscus;
 const ui = SITE.ui;
 const configured = Boolean(repo && repoId && categoryId);
 const isDev = import.meta.env.DEV;
+const mapping = term ? 'specific' : 'og:title';
 ---
 
 <section class="comments" id="comments" aria-label="评论">
@@ -34,7 +44,7 @@ const isDev = import.meta.env.DEV;
   }
 </section>
 
-<script define:vars={{ configured, repo, repoId, category, categoryId }}>
+<script define:vars={{ configured, repo, repoId, category, categoryId, mapping, term }}>
   if (configured) {
     const container = document.getElementById('giscus-container');
 
@@ -50,8 +60,9 @@ const isDev = import.meta.env.DEV;
       script.setAttribute('data-repo-id', repoId);
       script.setAttribute('data-category', category);
       script.setAttribute('data-category-id', categoryId);
-      script.setAttribute('data-mapping', 'og:title');
-      script.setAttribute('data-strict', '0');
+      script.setAttribute('data-mapping', mapping);
+      if (term) script.setAttribute('data-term', term);
+      script.setAttribute('data-strict', term ? '1' : '0');
       script.setAttribute('data-reactions-enabled', '1');
       script.setAttribute('data-emit-metadata', '0');
       script.setAttribute('data-input-position', 'top');

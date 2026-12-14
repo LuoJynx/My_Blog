@@ -6,6 +6,13 @@ export type PostData = Post['data'];
 /** 优先使用 frontmatter 的 slug，否则退回文件名 */
 export const slugOf = (post: Post) => post.data.slug?.trim() || post.id.replace(/\.mdx?$/, '');
 
+/**
+ * 互动数据的稳定键：frontmatter 的 id 优先，否则用 slug。
+ * 后台改 slug 会把文件名一起改掉，所以「改地址不丢点赞/评论」要靠显式 id。
+ */
+export const postKeyOf = (post: Post) =>
+  post.data.id?.trim() || post.data.slug?.trim() || post.id.replace(/\.mdx?$/, '');
+
 /** 生产环境过滤草稿，开发环境保留以便预览 */
 export const isPublished = (post: Post) =>
   import.meta.env.DEV ? true : post.data.draft !== true;

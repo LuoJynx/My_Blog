@@ -12,6 +12,7 @@ import {
   getAdjacent,
   getPosts,
   isoDate,
+  postKeyOf,
   readingTime,
   slugOf,
   wordCount,
@@ -19,16 +20,37 @@ import {
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post) => ({
+  const realSlugs = new Set(posts.map((post) => slugOf(post)));
+
+  const pages = posts.map((post) => ({
     params: { slug: slugOf(post) },
-    props: { post, posts },
+    props: { post, posts, redirectTo: undefined as string | undefined },
   }));
+
+  /**
+   * 旧地址：后台改过 slug/标题后，把旧片段填进 frontmatter 的 aliases，
+   * 这里为每个旧地址生成一个静态跳转页——不需要 301、不依赖平台能力，
+   * 搬去任何静态托管都能用。
+   */
+  const aliasPages = posts.flatMap((post) => {
+    const slug = slugOf(post);
+    return (post.data.aliases ?? [])
+      .map((alias) => alias.trim().replace(/^\/+|\/+$/g, ''))
+      .filter((alias) => alias && alias !== slug && !realSlugs.has(alias))
+      .map((alias) => ({
+        params: { slug: alias },
+        props: { post, posts, redirectTo: `/posts/${slug}` },
+      }));
+  });
+
+  return [...pages, ...aliasPages];
 }
 
-const { post, posts } = Astro.props;
+const { post, posts, redirectTo } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, description, date, updated, tags, cover } = post.data;
 const slug = slugOf(post);
+const postKey = postKeyOf(post);
 const minutes = readingTime(post.body);
 const words = wordCount(post.body);
 const { prev, next } = await getAdjacent(posts, slug);
@@ -53,113 +75,136 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout
-  title={`${title} · ${SITE.name}`}
-  description={description}
-  jsonLd={jsonLd}
-  image={coverUrl}
-  type="article"
-  publishedTime={date.toISOString()}
-  modifiedTime={(updated ?? date).toISOString()}
->
-  <ReadingProgress />
+{
+  redirectTo ? (
+    <html lang={SITE.locale}>
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{`${title} · ${SITE.name}`}</title>
+        <link rel="canonical" href={`${siteUrl}${redirectTo}`} />
+        <meta name="robots" content="noindex, follow" />
+        <meta http-equiv="refresh" content={`0; url=${redirectTo}`} />
+        <script is:inline define:vars={{ redirectTo }}>
+          window.location.replace(redirectTo);
+        </script>
+      </head>
+      <body style="font-family:system-ui,sans-serif;padding:48px 20px;line-height:1.7">
+        <p>这篇文章换了地址：<a href={redirectTo}>{redirectTo}</a></p>
+      </body>
+    </html>
+  ) : (
+    <BaseLayout
+      title={`${title} · ${SITE.name}`}
+      description={description}
+      jsonLd={jsonLd}
+      image={coverUrl}
+      type="article"
+      publishedTime={date.toISOString()}
+      modifiedTime={(updated ?? date).toISOString()}
+    >
+      <ReadingProgress />
 
-  <div class="container">
-    <article class="article-shell">
-      <header class="article-head">
-        <a class="back-link" href="/posts">← {SITE.ui.article.backLink}</a>
+      <div class="container">
+        <article class="article-shell">
+          <header class="article-head">
+            <a class="back-link" href="/posts">← {SITE.ui.article.backLink}</a>
 
-        <div class="article-head__meta" style="margin-top:20px">
-          <time datetime={isoDate(date)}>{formatDate(date)}</time>
-          <span class="dot" aria-hidden="true"></span>
-          <span>{minutes} {SITE.ui.article.readingUnit}</span>
-          <span class="dot" aria-hidden="true"></span>
-          <span>{words.toLocaleString('zh-CN')} {SITE.ui.article.wordUnit}</span>
-          {
-            updated && (
-              <>
-                <span class="dot" aria-hidden="true"></span>
-                <span>{SITE.ui.article.updatedPrefix} {formatDate(updated)}</span>
-              </>
-            )
-          }
-        </div>
-
-        <h1 class="article-title" style={`view-transition-name: post-${slug}`}>{title}</h1>
-        <p class="article-desc">{description}</p>
-      </header>
-
-      {
-        coverRender && (
-          <figure class="article-cover">
-            <picture>
-              {coverRender.webpSrcset && (
-                <source
-                  type="image/webp"
-                  srcset={coverRender.webpSrcset}
-                  sizes="(max-width: 1120px) 100vw, 700px"
-                />
+            <div class="article-head__meta" style="margin-top:20px">
+              <time datetime={isoDate(date)}>{formatDate(date)}</time>
+              <span class="dot" aria-hidden="true" />
+              <span>{minutes} {SITE.ui.article.readingUnit}</span>
+              <span class="dot" aria-hidden="true" />
+              <span>{words.toLocaleString('zh-CN')} {SITE.ui.article.wordUnit}</span>
+              {updated && (
+                <>
+                  <span class="dot" aria-hidden="true" />
+                  <span>{SITE.ui.article.updatedPrefix} {formatDate(updated)}</span>
+                </>
               )}
-              <img
-                src={coverRender.src}
-                srcset={coverRender.srcset}
-                sizes="(max-width: 1120px) 100vw, 700px"
-                width={coverRender.width}
-                height={coverRender.height}
-                alt=""
-                loading="eager"
-                fetchpriority="high"
-                decoding="async"
-              />
-            </picture>
-          </figure>
-        )
-      }
-
-      <div class="article-layout">
-        <div class="article-body">
-          <div class="prose">
-            <Content />
-          </div>
-
-          <div class="article-foot">
-            <div class="chip-list">
-              {tags.map((tag) => <a class="chip" href={`/tags/${encodeURIComponent(tag)}`}>{tag}</a>)}
             </div>
-            <Engagement slug={slug} />
-          </div>
+
+            <h1 class="article-title" style={`view-transition-name: post-${slug}`}>{title}</h1>
+            <p class="article-desc">{description}</p>
+          </header>
 
           {
-            (prev || next) && (
-              <nav class="prevnext" aria-label="相邻文章">
-                {prev ? (
-                  <a class="prevnext__item" href={`/posts/${slugOf(prev)}`}>
-                    <span class="prevnext__label">← {SITE.ui.article.prev}</span>
-                    <span class="prevnext__title">{prev.data.title}</span>
-                  </a>
-                ) : (
-                  <span />
-                )}
-                {next ? (
-                  <a class="prevnext__item prevnext__item--next" href={`/posts/${slugOf(next)}`}>
-                    <span class="prevnext__label">{SITE.ui.article.next} →</span>
-                    <span class="prevnext__title">{next.data.title}</span>
-                  </a>
-                ) : (
-                  <span />
-                )}
-              </nav>
+            coverRender && (
+              <figure class="article-cover">
+                <picture>
+                  {coverRender.webpSrcset && (
+                    <source
+                      type="image/webp"
+                      srcset={coverRender.webpSrcset}
+                      sizes="(max-width: 1120px) 100vw, 700px"
+                    />
+                  )}
+                  <img
+                    src={coverRender.src}
+                    srcset={coverRender.srcset}
+                    sizes="(max-width: 1120px) 100vw, 700px"
+                    width={coverRender.width}
+                    height={coverRender.height}
+                    alt=""
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                </picture>
+              </figure>
             )
           }
 
-          <Comments />
-        </div>
+          <div class="article-layout">
+            <div class="article-body">
+              <div class="prose">
+                <Content />
+              </div>
 
-        <TableOfContents headings={headings} />
+              <div class="article-foot">
+                <div class="chip-list">
+                  {tags.map((tag) => (
+                    <a class="chip" href={`/tags/${encodeURIComponent(tag)}`}>
+                      {tag}
+                    </a>
+                  ))}
+                </div>
+                <Engagement postKey={postKey} />
+              </div>
+
+              {
+                (prev || next) && (
+                  <nav class="prevnext" aria-label="相邻文章">
+                    {prev ? (
+                      <a class="prevnext__item" href={`/posts/${slugOf(prev)}`}>
+                        <span class="prevnext__label">← {SITE.ui.article.prev}</span>
+                        <span class="prevnext__title">{prev.data.title}</span>
+                      </a>
+                    ) : (
+                      <span />
+                    )}
+                    {next ? (
+                      <a class="prevnext__item prevnext__item--next" href={`/posts/${slugOf(next)}`}>
+                        <span class="prevnext__label">{SITE.ui.article.next} →</span>
+                        <span class="prevnext__title">{next.data.title}</span>
+                      </a>
+                    ) : (
+                      <span />
+                    )}
+                  </nav>
+                )
+              }
+
+              <Comments term={postKey} />
+            </div>
+
+            <TableOfContents headings={headings} />
+          </div>
+        </article>
       </div>
-    </article>
-  </div>
-</BaseLayout>
+    </BaseLayout>
+  )
+}
 
 <style>
   .article-shell {

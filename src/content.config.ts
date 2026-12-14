@@ -11,6 +11,14 @@ const posts = defineCollection({
     title: z.string(),
     /** 可选：显式指定 URL 片段，便于中文标题也能得到英文地址 */
     slug: z.string().optional(),
+    /**
+     * 稳定的文章标识：点赞/阅读量与评论都挂在它上面。
+     * 后台改 slug 会连文件名一起改，所以「改地址但保留互动数据」时先把旧 slug 填进这里。
+     * 留空时退回 slug（新文章不填也没问题，等真要改地址时再填）。
+     */
+    id: z.string().optional(),
+    /** 旧地址：构建时为每个旧片段生成跳转页，旧链接不会 404 */
+    aliases: z.array(z.string()).default([]),
     description: z.string(),
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),

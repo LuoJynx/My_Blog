@@ -39,7 +39,7 @@
 
 - 无前端框架、无 CSS 框架、无运行时依赖；JS 仅少量原生模块脚本。
 - 代码高亮用 Astro 内置 Shiki，双主题（`github-light` / `github-dark-dimmed`）。
-- 内容后台为 Sveltia CMS（运行时从 unpkg 加载，不在依赖里）。
+- 内容后台为 Sveltia CMS **5.7.5，自托管**在 `public/admin/vendor/@sveltia/cms@5.7.5/`（入口 + chunk + 中文语言包，约 3.3MB），启动时从本站加载，不依赖 unpkg 是否可达；见 5.3。
 - Node 18+（开发使用 Node 22）。
 
 ### 常用命令
@@ -202,6 +202,8 @@ Netlify 拉取 → npm run build → dist/
 | --- | --- | --- |
 | `title` | 是 | 标题 |
 | `slug` | 否 | 决定 URL；省略则用文件名 |
+| `id` | 否 | 稳定的文章标识，点赞/阅读量与评论串挂在它上面；要改 URL 时先填旧 slug。留空退回 `slug` |
+| `aliases` | 否 | 旧地址数组；构建时为每个旧片段生成跳转页（meta refresh + canonical），旧链接不 404 |
 | `description` | 是 | 摘要 |
 | `date` | 是 | `YYYY-MM-DD` |
 | `updated` | 否 | 更新时间 |
@@ -216,7 +218,10 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 ### 5.3 内容后台
 
 - 入口：`/admin`（`src/pages/admin/index.astro` 真路由，开发与生产行为一致）。
-- 引擎：Sveltia CMS，GitHub 后端，直接向仓库提交。
+- 引擎：Sveltia CMS 5.7.5，GitHub 后端，直接向仓库提交。
+- **脚本自托管**：`public/admin/vendor/@sveltia/cms@5.7.5/`（入口 `dist/sveltia-cms.js` + `dist/chunks/` + `locales/zh-CN.json` + `package.json`）。目录名必须保留 `@sveltia/cms@<版本>` 的形状——CMS 用自己的 URL 规则解析懒加载 chunk，路径对不上就回落到 `unpkg.com`（国内经常连不上）。实测阻断 unpkg + jsDelivr 后后台仍能打开。
+- 升级步骤：从 npm 取 `@sveltia/cms@<新版本>` 的 tgz → 解包 → 换掉上述目录（跳过 `*.map`）、只留 `locales/zh-CN.json` → 同步改 `src/pages/admin/index.astro` 的 `CMS_VERSION` → `npm run check && npm run build`。入口脚本带内容哈希，换文件即换 URL，浏览器不会卡在旧版本。
+- `tsconfig.json` 的 `exclude` 里有 `public/admin/vendor`：那个目录是第三方压缩代码，别让类型检查去读它。
 - 两个集合（`public/admin/config.yml`）：
   - `posts`：文章，字段与 frontmatter 一一对应；使用 Simple Workflow，Save 直接提交 `main`，用 `draft` 控制是否上线。
   - `settings`：**9 个独立文件、9 个独立入口**——站点 / 导航 / 首页 / 作者 / 联系方式 / 关于页 / 页面文案 / 页脚 / 社交链接，分别对应 `src/data/*.json`。每个板块单独一页表单，不必在长表单里翻找。字段见第 6 节。
@@ -259,15 +264,18 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 ```
 后台传图 → public/images/xxx.jpg
    ↓  npm run build 的 prebuild / npm run dev 的 predev
-scripts/optimize-covers.mjs：sharp 压成 _opt/xxx-800.jpg、_opt/xxx-1600.jpg，写 _opt/manifest.json
+scripts/optimize-covers.mjs：sharp 压成 240/480/800/1600 四档，每档 jpg + webp，
+                             清单写到 .cache/covers-manifest.json
    ↓
-src/utils/covers.ts：按文件名查 manifest，产出 src / srcset / width / height
+src/utils/covers.ts：按文件名查 manifest，产出 src / srcset / webpSrcset / width / height，
+                     每个 URL 都带内容哈希 ?v=xxxxxxxx
    ↓
-posts/[...slug].astro：<figure class="article-cover"> 渲染头图
+posts/[...slug].astro：<figure class="article-cover"><picture><source webp><img jpg> 渲染头图
 ```
 
 - **为什么不用 `astro:assets`**：后台上传落在 `public/`，Astro 不处理 `public` 里的图片；把 `media_folder` 挪进 `src/` 会让 Sveltia 后台的图片预览失效。这里改成构建前统一压缩，后台零感知。
 - 变体只压不放大（原图窄于 1600 就不出 1600 档）；`sharp` 已显式列入 devDependencies，避免依赖 Astro 的可选依赖。
+- 档位用途：240/480 给列表缩略图与窄屏，800/1600 给文章头图与 `og:image`；WebP 由 `<source type="image/webp">` 优先命中，不支持的浏览器回落 jpg。
 - 渲染约束：与正文同宽（`--content` 700px）、16:9 不裁切、显式 `width`/`height` 防 CLS、`loading="eager"` + `fetchpriority="high"`（头图是 LCP 元素）、装饰图 `alt=""`。
 - 顺手产出 `og:image` / `twitter:image`（绝对地址，取最大档）。
 - **降级**：manifest 缺失或文件名对不上时，`covers.ts` 直接返回原图 `src`，页面不报错；只有真没图才不渲染。
@@ -313,6 +321,23 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 - 同时输出 `og:image:alt`、`twitter:image`、`twitter:image:alt`；文章页额外输出 `article:published_time` / `article:modified_time`，JSON-LD 的 `BlogPosting` 补 `image`。
 - 换分享图只替换这个 PNG（1200×630、PNG/JPG 均可，文件名保持 `og-default.png`）；文案改了不需要重做图，除非要把新文案画上去。
 
+### 5.10 静态资源缓存与版本号
+
+- `public/_headers`：`/_astro/*`、`/images/*`、`/audio/*`、`/admin/vendor/*` 都是一年 + `immutable`；`/og-default.png` 一天；`/admin/config.yml` 是 `no-store`（后台改配置立刻生效）。
+- **长缓存靠内容哈希失效**：`src/utils/asset-hash.mjs` 的 `assetUrl()` 读文件算 sha1 前 8 位，输出 `/audio/x.mp3?v=1be503e4` 这种地址。内容不变就命中缓存，换文件即换 URL，不需要改文件名。
+- 用到的位置：`covers.ts`（src / srcset / webpSrcset）、`MusicPlayer.astro`（音频）、`rehype-content.mjs`（正文里的 `/images/...` 图片）、后台 CMS 入口脚本。
+- 直接引用 `public/` 下文件的新代码**都要过一遍 `assetUrl()`**，否则换了文件浏览器可能还拿旧的。
+
+### 5.11 文章地址迁移（slug / 标题改名）
+
+三个问题一起解决：旧链接 404、点赞与阅读量清零、评论串失联。
+
+- **旧链接**：frontmatter 加 `aliases: [旧片段]`，`posts/[...slug].astro` 的 `getStaticPaths` 会为每个旧片段生成一个静态跳转页（`<meta http-equiv="refresh">` + `canonical` + `noindex`）。不用 301、不依赖平台，搬去哪都能用。
+- **点赞 / 阅读量**：键从 slug 改成 `postKeyOf()`（frontmatter `id` 优先，缺省退回 slug），`Engagement.astro` 收 `postKey`。
+- **评论**：Giscus 由 `data-mapping: og:title` 改成 `specific` + `data-term=<postKey>`，改标题或地址都不会丢掉讨论串。
+- 正确操作顺序（后台即可，不用开终端）：改 URL 片段前，先把当前片段抄进「文章 ID」；改完把旧片段填进「旧地址」；保存。
+- **一次性代价**：从 `og:title` 切到 `specific` 之后，之前按标题建的讨论串不再显示。切换时仓库里只有一篇文章、没有评论，所以没有内容损失；以后再切换映射要按同样思路评估。
+
 ---
 
 ## 6. 关键配置
@@ -349,7 +374,7 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 
 - `url`：兜底域名，**实际以 `astro.config.mjs` 的 `site` 为准**（`Astro.site ?? SITE.url`）。
 - `FALLBACK_NAV`：导航兜底，只在后台把 `nav` 清空时生效。
-- `giscus`：**已配置**，四个值都填好了，讨论串按页面标题命名（`data-mapping: og:title`）。仓库已转 public、Discussions 已启用、App 已授权。
+- `giscus`：**已配置**，四个值都填好了，讨论串按**文章稳定 id** 建（`data-mapping: specific` + `data-term=<id>`，见 5.11）。仓库已转 public、Discussions 已启用、App 已授权。
 - `statsEndpoint`：点赞与阅读量端点，当前为空。
 - `formEndpoint`：联系表单端点，当前为空。
 
@@ -420,6 +445,12 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 - 封面（2026-12-06）：占位图 `public/images/cover-placeholder.jpg` 1600×900 → 变体 1600 档 11.4KB / 800 档 2.8KB；详情页 `srcset`、`og:image` 已核对；1440 浅/深色与 390 浅/深色 CDP 截图均正常，无横向溢出。首页精选卡未受影响。
 - 关于页后台化（2026-12-06）：`about.astro` 里原本写死的文案全部迁到 `settings.json → about`，CMS 新增「关于页」10 个字段（含三个列表 + 两个嵌套对象）。`config.yml` 用 `yaml` 包解析校验通过；`astro check` 0 error、构建 11 页；1440 浅/深色截图与迁移前逐块一致。
 - 请求瘦身（2026-12-14）：`astro check` 0 error、构建 11 页、`privacy` 0 命中；headless Edge + CDP 15/15 通过——冷首页只发 1 个 HEAD 且站内跳转零 HEAD、手动主题下不再请求 `/api/daylight`、文章页阅读量只发 1 个 POST（二次打开只发 1 个 GET）、Giscus 首屏零请求且滚到评论区才挂载、触屏进度条热区 44px、390 视口无横向溢出。
+- P2 八项（2026-12-14）：`astro check` 0 error、构建 11 页、`privacy` 0 命中；CDP 15/15——
+  表格在 390 视口只有自身横滚（页面 `scrollWidth == clientWidth`）、列表页标题层级 h1→h2、
+  空邮箱时页脚与联系页都不渲染邮箱入口、部署工作流缺凭据改成 exit 1、
+  封面四档且 WebP 命中（同时零 jpg 请求）、图片/音频 URL 带 `?v=`、
+  后台全程本地加载（16 个 chunk）+ **阻断 unpkg/jsDelivr 后仍能打开**、
+  评论注入 `data-mapping=specific` / `data-term=hello-marginalia`。
 
 ---
 

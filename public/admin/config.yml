@@ -60,6 +60,17 @@ collections:
         pattern:
           - '^[a-z0-9]+(?:-[a-z0-9]+)*$'
           - 只能使用小写字母、数字与短横线
+      - name: id
+        label: 文章 ID（要改地址时先填）
+        widget: string
+        required: false
+        hint: 点赞数与评论挂在这个值上。准备改「URL 片段」之前，先把当前片段抄到这里，改完旧数据不会丢；新文章留空即可。
+      - name: aliases
+        label: 旧地址
+        widget: list
+        required: false
+        default: []
+        hint: 改过 URL 片段后，把旧片段逐个填进来。构建时会为每个旧地址生成跳转页，旧链接不会 404。
       - name: description
         label: 摘要
         widget: text

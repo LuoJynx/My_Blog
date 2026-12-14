@@ -1,6 +1,7 @@
 ---
 title: 在边缘处，写一点东西
 slug: hello-marginalia
+id: hello-marginalia
 description: 为什么叫边际，这里准备写什么，以及为什么它不追热点。
 date: 2026-12-06
 tags: [写作, 设计, 工程]

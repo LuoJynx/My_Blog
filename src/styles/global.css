@@ -504,11 +504,17 @@ p {
 
   .brand {
     min-height: 44px;
+    min-width: 44px;
     align-items: center;
   }
 
   .nav__link {
     min-height: 44px;
+  }
+
+  /* 页脚文字链接高度已到 44，宽度仍随文字长短（「首页」只有 25px）；补足到 44×44 */
+  .footer-col a {
+    min-width: 44px;
   }
 
   /* accessibility.md › Mobility：控件间距与尺寸同等重要 */
@@ -706,7 +712,8 @@ a.chip:hover {
   }
 
   .chip-list {
-    gap: 10px;
+    /* 上下各扩 6px 的热区在换行时不能互相盖住：行距至少 12（与控件间距规则一致） */
+    gap: var(--sp-3);
   }
 }
 
@@ -1542,7 +1549,7 @@ picture {
   color: var(--text-secondary);
 }
 
-.footer-col h3 {
+.footer-col h2 {
   font-size: var(--type-footnote);
   font-weight: 600;
   letter-spacing: var(--tracking-footnote);

@@ -1,4 +1,4 @@
-﻿// @ts-check
+// @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import rehypeContent from './src/utils/rehype-content.mjs';
@@ -23,8 +23,10 @@ export default defineConfig({
     // 表格统一包一层可横滚容器，窄屏只有表格滚、页面不溢出
     rehypePlugins: [rehypeContent],
     shikiConfig: {
-      // 双主题：由 CSS 依据 html[data-theme] 切换，避免深色模式下代码块刺眼
-      themes: { light: 'github-light', dark: 'github-dark-dimmed' },
+      // 双主题：由 CSS 依据 html[data-theme] 切换，避免深色模式下代码块刺眼。
+      // 浅色用 github-light-high-contrast：普通 github-light 的注释 #6a737d 在 #f5f5f7 上
+      // 只有 4.42:1，字符串/关键字/数字也低于 4.5:1；高对比版全部 token ≥ 4.63:1。
+      themes: { light: 'github-light-high-contrast', dark: 'github-dark-dimmed' },
       defaultColor: false,
       wrap: true,
     },

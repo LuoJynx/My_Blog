@@ -317,6 +317,14 @@ const canSend = hasEndpoint || hasEmail;
       grid-template-columns: 1fr;
     }
   }
+
+  /* 邮箱主入口实测 42px 高，触屏补到 44 */
+  @media (pointer: coarse) {
+    .email-link {
+      min-height: 44px;
+      align-items: center;
+    }
+  }
 </style>
 
 <script>

@@ -38,7 +38,7 @@
 ```
 
 - 无前端框架、无 CSS 框架、无运行时依赖；JS 仅少量原生模块脚本。
-- 代码高亮用 Astro 内置 Shiki，双主题（`github-light` / `github-dark-dimmed`）。
+- 代码高亮用 Astro 内置 Shiki，双主题（浅色 **`github-light-high-contrast`** / 深色 `github-dark-dimmed`）。浅色不用普通 `github-light`：它的注释 `#6a737d` 在 `--surface-2`（#f5f5f7）上只有 4.42:1，字符串 / 关键字 / 数字也都低于 4.5:1；高对比版全部 token ≥ 4.63:1。深色 `github-dark-dimmed` 的正文 token 在 #141416 上均 ≥ 4.75:1。
 - 内容后台为 Sveltia CMS **5.7.5，自托管**在 `public/admin/vendor/@sveltia/cms@5.7.5/`（入口 + chunk + 中文语言包，约 3.3MB），启动时从本站加载，不依赖 unpkg 是否可达；见 5.3。
 - Node 18+（开发使用 Node 22）。
 
@@ -327,6 +327,7 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 - **长缓存靠内容哈希失效**：`src/utils/asset-hash.mjs` 的 `assetUrl()` 读文件算 sha1 前 8 位，输出 `/audio/x.mp3?v=1be503e4` 这种地址。内容不变就命中缓存，换文件即换 URL，不需要改文件名。
 - 用到的位置：`covers.ts`（src / srcset / webpSrcset）、`MusicPlayer.astro`（音频）、`rehype-content.mjs`（正文里的 `/images/...` 图片）、后台 CMS 入口脚本。
 - 直接引用 `public/` 下文件的新代码**都要过一遍 `assetUrl()`**，否则换了文件浏览器可能还拿旧的。
+- 安全头（同文件 `/*` 段）：`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: SAMEORIGIN`、`Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`；`/admin/*` 另有 `X-Robots-Tag: noindex, nofollow`。没有上完整 CSP——页面有内联主题脚本、JSON-LD、内联样式与 Giscus iframe，需要先做 nonce/hash 方案。
 
 ### 5.11 文章地址迁移（slug / 标题改名）
 

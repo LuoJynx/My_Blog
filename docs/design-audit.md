@@ -119,3 +119,23 @@ HIG Body 的默认 leading 是 22/17 ≈ 1.29。站点把短 UI 文案收到 **1
 - **Craft：有明确观点**——安静的编辑型博客、精选深色引文面板作为唯一高对比块，不是模板化生成界面。
 
 按 `SKILL.md › Review process, Step 4` 的评级：**Excellent（Web 适用范围）**。基础层已无 Critical / High；唯一保留的是你明确要求的站内主题切换，属于产品性偏离，不是实现遗漏。
+
+## 7. 2026-12-14 线上重审
+
+方法：headless Edge + CDP 逐页实测（线上 https://marginalia-jin.pages.dev，桌面 1440 浅/深色 + 移动 390 coarse）。对比度按实际计算色与合成背景算（WCAG 公式，小字 ≥ 4.5:1、大字 ≥ 3:1）；触屏热区用 44×44 探针做 elementFromPoint 命中测试（能算进 ::after 扩展）；标题层级取可见、非 aria-hidden 的 h1–h6。
+
+| 发现 | 依据 | 处理 |
+| --- | --- | --- |
+| 浅色代码块注释 github-light 的 #6a737d 在 #f5f5f7 上 4.42:1；字符串 #22863a 4.25、关键字 #d73a49 4.20、数字 #e36209 3.21 | 小字 ≥ 4.5:1 | 浅色主题改 github-light-high-contrast，全部 token ≥ 4.63:1；深色 github-dark-dimmed 复核 ≥ 4.75:1 |
+| 标签页 /tags/ 只有 h1，页脚栏目标题是 h3 → h1→h3 跳级 | 标题层级不跳级 | 页脚两个栏目头改 h2（Footer.astro + .footer-col h2），全站 6 页序列复核无跳级 |
+| 触屏页头/页脚品牌链接 34×44（宽不足） | 触屏 ≥ 44×44 | coarse 下 .brand { min-width: 44px } |
+| 页脚文字链接 25×44 / 42×44（宽不足） | 同上 | coarse 下 .footer-col a { min-width: 44px } |
+| 联系页邮箱主入口高 42 | 同上 | coarse 下 .email-link { min-height: 44px; align-items: center } |
+| chip 视觉 32 高、::after 扩到 44，但 coarse 行距 10px 时换行会互相压 2px | 控件间距 ≥ 12 | coarse .chip-list gap 10px → 12px |
+
+复核结果（本地构建 + 推后线上各跑一遍）：6 个页面 × 浅/深色对比度未达标 **0**；可见标题层级无跳级（唯一跳到 h3 的是首页精选卡，父级 h2 之下，正确）；390 触屏独立控件 44×44 命中测试未通过 **0**；横向溢出 **0**（另测 /tags/写作/、/404.html、/admin/ 也无溢出）。
+
+人工核对项：首页精选面板上的引文是白字压在深色渐变遮罩+封面图上，无法用纯色公式自动算，截图目检清晰可读（渐变最亮处也有深色遮罩）；首屏进场/菜单/悬浮动效与 prefers-reduced-motion 规则沿用 2026-12-06 审计，本次未发现新增位移飞入动效。
+
+保留的已知偏离（同上版）：站内主题切换（产品要求）、中文沿用 SF tracking 近似、404 装饰数字已 aria-hidden。
+

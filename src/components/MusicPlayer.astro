@@ -7,8 +7,12 @@
  * prefers-reduced-motion 下全部关闭。
  */
 import { SITE } from '../consts';
+import { assetUrl } from '../utils/asset-hash.mjs';
 
-const tracks = SITE.music.enabled ? SITE.music.tracks : [];
+// 音频走 /audio/* 的一年长缓存，换曲即换哈希，不会听到上一个版本
+const tracks = SITE.music.enabled
+  ? SITE.music.tracks.map((track) => ({ ...track, src: assetUrl(track.src) }))
+  : [];
 const ui = SITE.ui.music;
 
 const fmt = (s: number) =>

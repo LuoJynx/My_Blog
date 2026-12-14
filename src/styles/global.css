@@ -1172,6 +1172,11 @@ html[data-theme='dark'] .astro-code span {
   border: var(--hairline) solid var(--separator);
 }
 
+/* <picture> 默认是行内元素，包住 <img width:100%> 时会算错参照宽度 */
+picture {
+  display: block;
+}
+
 .prose table {
   width: 100%;
   border-collapse: collapse;

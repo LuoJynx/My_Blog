@@ -123,17 +123,26 @@ const jsonLd = {
           <div class:list={['feature__panel', featuredCover && 'feature__panel--has-cover']}>
             {
               featuredCover && (
-                <img
-                  class="feature__cover"
-                  src={featuredCover.src}
-                  srcset={featuredCover.srcset}
-                  sizes="(max-width: 860px) 100vw, 380px"
-                  width={featuredCover.width}
-                  height={featuredCover.height}
-                  alt=""
-                  loading="eager"
-                  decoding="async"
-                />
+                <picture>
+                  {featuredCover.webpSrcset && (
+                    <source
+                      type="image/webp"
+                      srcset={featuredCover.webpSrcset}
+                      sizes="(max-width: 860px) 100vw, 380px"
+                    />
+                  )}
+                  <img
+                    class="feature__cover"
+                    src={featuredCover.src}
+                    srcset={featuredCover.srcset}
+                    sizes="(max-width: 860px) 100vw, 380px"
+                    width={featuredCover.width}
+                    height={featuredCover.height}
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                  />
+                </picture>
               )
             }
             <span class="feature__mark" aria-hidden="true">“</span>

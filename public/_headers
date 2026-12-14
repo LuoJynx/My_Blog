@@ -1,9 +1,24 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# 封面、正文图片与音频：URL 自带内容哈希（?v=<sha1 前 8 位>，见 src/utils/asset-hash.mjs），
+# 内容不变就命中缓存，换文件即换 URL，所以可以放心用一年 + immutable。
+/images/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/audio/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 默认分享图没有哈希，给一天，避免社交平台抓到旧的太久
+/og-default.png
+  Cache-Control: public, max-age=86400
+
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
 /admin/*
   X-Robots-Tag: noindex, nofollow
+
+/admin/config.yml
+  Cache-Control: no-store

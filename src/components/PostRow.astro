@@ -42,16 +42,19 @@ const cover = coverOf(rawCover);
   {
     cover && (
       <span class="post-row__thumb" aria-hidden="true">
-        <img
-          src={cover.src}
-          srcset={cover.srcset}
-          sizes="112px"
-          width={cover.width}
-          height={cover.height}
-          alt=""
-          loading="lazy"
-          decoding="async"
-        />
+        <picture>
+          {cover.webpSrcset && <source type="image/webp" srcset={cover.webpSrcset} sizes="112px" />}
+          <img
+            src={cover.src}
+            srcset={cover.srcset}
+            sizes="112px"
+            width={cover.width}
+            height={cover.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
       </span>
     )
   }

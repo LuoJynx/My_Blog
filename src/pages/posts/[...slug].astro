@@ -92,17 +92,26 @@ const jsonLd = {
       {
         coverRender && (
           <figure class="article-cover">
-            <img
-              src={coverRender.src}
-              srcset={coverRender.srcset}
-              sizes="(max-width: 1120px) 100vw, 700px"
-              width={coverRender.width}
-              height={coverRender.height}
-              alt=""
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-            />
+            <picture>
+              {coverRender.webpSrcset && (
+                <source
+                  type="image/webp"
+                  srcset={coverRender.webpSrcset}
+                  sizes="(max-width: 1120px) 100vw, 700px"
+                />
+              )}
+              <img
+                src={coverRender.src}
+                srcset={coverRender.srcset}
+                sizes="(max-width: 1120px) 100vw, 700px"
+                width={coverRender.width}
+                height={coverRender.height}
+                alt=""
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </picture>
           </figure>
         )
       }

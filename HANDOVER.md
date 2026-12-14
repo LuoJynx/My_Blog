@@ -286,7 +286,7 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 
 - **交互**：点唱片开面板（200ms，自下方 8px 归位，不从上方飞入）；播放时唱片匀速旋转 + 均衡器跳动；播放/暂停、上一首/下一首、进度拖动、音量、曲目列表切歌；播完自动下一首（循环）。
 - **不自动播放**：加载只恢复上次曲目与音量（localStorage `marginalia:music`），播放必须点击触发。
-- **带宽**：`audio.preload="none"`，点播放才开始下载。
+- **带宽**：`audio.preload="none"`，且 **src 赋值也延迟到 `play()`**——初始化时赋 src + `load()` 即使 preload=none 也会触发约 727KB 的媒体预下载（实测）；想改这里的加载策略先重测网络请求。
 - **无障碍**：按钮全部带 aria-label（文案在 `ui.json → music`）；打开时焦点移到播放键——**必须双 rAF 延后两帧**，visibility 切换同帧 focus 会静默失败；Esc 关闭并把焦点还给唱片按钮；非模态，不锁页面滚动。
 - **触屏**：热区 ≥44px；音量条隐藏（用系统音量）。
 - **动效**：`prefers-reduced-motion` 下旋转、均衡器、面板过渡全部关闭。

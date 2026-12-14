@@ -415,7 +415,10 @@ import { SITE } from '../consts';
       return;
     }
 
-    if (event.key === 'Enter') {
+    // Enter 只在焦点位于输入框时拦截并打开当前项；
+    // 焦点在结果链接上时交给锚点原生行为，焦点在取消按钮上时交给按钮原生行为
+    //（否则会误开当前活动文章并令取消键失效）。
+    if (event.key === 'Enter' && document.activeElement === input) {
       const items = Array.from(results?.querySelectorAll<HTMLAnchorElement>('.search-result') ?? []);
       if (items[activeIndex]) {
         event.preventDefault();

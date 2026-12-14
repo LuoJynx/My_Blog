@@ -662,17 +662,16 @@ const fmt = (s: number) =>
         else item.removeAttribute('aria-current');
       });
 
-      const url = new URL(track.src, window.location.href).href;
-      if (audio.src !== url) {
-        audio.src = track.src;
-        audio.load();
-      }
-
+      // src 不在这里赋值：preload=none 也拦不住 load() 触发的媒体请求（实测冷首页
+      // 会下载约 727KB）。赋值延迟到 play()，保证零预下载。
       save();
       if (autoplay) play();
     };
 
     const play = () => {
+      const track = tracks[current];
+      const url = new URL(track.src, window.location.href).href;
+      if (audio.src !== url) audio.src = track.src;
       if (statusEl) statusEl.textContent = '';
       audio.play().catch(() => {
         setPlaying(false);

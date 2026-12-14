@@ -675,7 +675,7 @@ a.chip:hover {
 }
 
 .chip[data-active='true'] {
-  color: #fff;
+  color: var(--bg);
   background: var(--text);
   border-color: transparent;
 }

@@ -1,5 +1,6 @@
 node_modules/
-dist/
+# 只忽略根目录的构建产物：/admin/vendor 下的第三方包里也有 dist/ 目录，不能被一并忽略
+/dist/
 .astro/
 .env
 .env.*

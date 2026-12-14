@@ -29,6 +29,8 @@ marginalia.example.com, www.marginalia.example.com {
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		-Server
 	}
+	# CSP 含当次构建的内联脚本哈希，由 scripts/build-csp.mjs 生成在 dist/_headers；
+	# 自建时从构建产物里取这条值注入，不要手写固定值。
 
 	# Astro 的 directory 格式 + 允许省略结尾斜杠
 	try_files {path} {path}/index.html {path}.html

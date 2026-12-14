@@ -27,7 +27,7 @@ site_url: https://marginalia-jin.pages.dev
 display_url: https://marginalia-jin.pages.dev
 # 后台左上角图标；Sveltia 新版用 logo.src，旧的 logo_url 会告警
 logo:
-  src: https://marginalia-jin.pages.dev/favicon.svg
+  src: /favicon.svg
 
 # 使用 Simple Workflow：在后台按「Save」即直接提交到 main，触发 GitHub Action 自动部署。
 # 不想立刻上线时，把文章字段「草稿」打开（draft: true），生产构建会跳过它。

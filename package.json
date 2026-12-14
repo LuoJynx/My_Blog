@@ -10,6 +10,7 @@
     "start": "astro dev",
     "prebuild": "node scripts/optimize-covers.mjs",
     "build": "astro build",
+    "postbuild": "node scripts/build-csp.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "write": "node scripts/write-server.mjs",

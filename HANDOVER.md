@@ -80,7 +80,8 @@ Blog/
 │   └── audio/                # 音乐播放器音频（自托管 MP3，授权记录见 5.8）
 ├── scripts/
 │   ├── write-server.mjs      # 本机写作台服务（零依赖，仅 127.0.0.1:4400）
-│   ├── optimize-covers.mjs   # 构建前把 images/ 下的封面压成 800/1600 两档 + manifest
+│   ├── optimize-covers.mjs   # 构建前把 images/ 下的封面压成 240/480/800/1600 四档（jpg+webp）+ manifest
+│   ├── build-csp.mjs         # 构建后扫描内联脚本算哈希，把 CSP 写进 dist/_headers
 │   └── writer/               # 写作台前端（index.html / style.css / app.js）
 └── src/
     ├── consts.ts             # 把 src/data/*.json 拼成 SITE，另含导航兜底、Giscus、端点
@@ -327,7 +328,8 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 - **长缓存靠内容哈希失效**：`src/utils/asset-hash.mjs` 的 `assetUrl()` 读文件算 sha1 前 8 位，输出 `/audio/x.mp3?v=1be503e4` 这种地址。内容不变就命中缓存，换文件即换 URL，不需要改文件名。
 - 用到的位置：`covers.ts`（src / srcset / webpSrcset）、`MusicPlayer.astro`（音频）、`rehype-content.mjs`（正文里的 `/images/...` 图片）、后台 CMS 入口脚本。
 - 直接引用 `public/` 下文件的新代码**都要过一遍 `assetUrl()`**，否则换了文件浏览器可能还拿旧的。
-- 安全头（同文件 `/*` 段）：`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: SAMEORIGIN`、`Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`；`/admin/*` 另有 `X-Robots-Tag: noindex, nofollow`。没有上完整 CSP——页面有内联主题脚本、JSON-LD、内联样式与 Giscus iframe，需要先做 nonce/hash 方案。
+- 安全头（同文件 `/*` 段）：`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: SAMEORIGIN`、`Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`；`/admin/*` 另有 `X-Robots-Tag: noindex, nofollow`。
+- **CSP 由构建生成，不写在源文件里**：`npm run build` 的 `postbuild` 调 `scripts/build-csp.mjs`，扫描 `dist/**/*.html` 里所有可执行内联脚本（Astro 会把小组件脚本内联成 `<script type="module">`）算 SHA-256 哈希，拼成站级 `Content-Security-Policy` 插进 `dist/_headers` 的 `/*` 段。策略为 `default-src 'self'`、`script-src 'self' https://giscus.app <全部内联脚本哈希>`（无 `unsafe-inline`/`unsafe-eval`，`script-src-attr 'none'`）、`style-src 'self' 'unsafe-inline' https://giscus.app`（内联 style 属性只能放行 `'unsafe-inline'`，Giscus 会往父页注入样式表）、`font-src 'self' https://cdn.jsdelivr.net`（Sveltia 界面字体）、`connect-src 'self' data: blob: https://giscus.app https://api.github.com https://raw.githubusercontent.com https://unpkg.com https://www.githubstatus.com`、`frame-src https://giscus.app`、`media-src 'self'`、`img-src` 同源 + data/blob + GitHub 图片域、`object-src 'none'`、`base-uri 'self'`、`form-action 'self' mailto:`、`frame-ancestors 'self'`。**改任何前端内联脚本后必须重新 `npm run build`，CSP 哈希才会更新**；`astro dev` 和 `astro preview` 不读 `_headers`，验证 CSP 要用 `npm run build` 后用带 `_headers` 的静态服务器或直接线上。后台 logo 已改为相对路径 `/favicon.svg`，CSP 哈希构建脚本在 CI 上自动生成，提交时不要手改 `dist/`。
 
 ### 5.11 文章地址迁移（slug / 标题改名）
 
@@ -338,6 +340,23 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 - **评论**：Giscus 由 `data-mapping: og:title` 改成 `specific` + `data-term=<postKey>`，改标题或地址都不会丢掉讨论串。
 - 正确操作顺序（后台即可，不用开终端）：改 URL 片段前，先把当前片段抄进「文章 ID」；改完把旧片段填进「旧地址」；保存。
 - **一次性代价**：从 `og:title` 切到 `specific` 之后，之前按标题建的讨论串不再显示。切换时仓库里只有一篇文章、没有评论，所以没有内容损失；以后再切换映射要按同样思路评估。
+
+### 5.12 `/api` 限流
+
+- 实现在 `functions/api/_lib/rate-limit.js`（下划线目录不会成为路由），三个端点全部接入：
+
+| 端点 | 作用域 | 额度（每 IP） |
+| --- | --- | --- |
+| `GET /api/stats` | `stats:get` | 120 次 / 分钟 |
+| `POST /api/stats` | `stats:post` | 30 次 / 分钟（点赞 ±1、阅读量 +1，防止脚本刷量） |
+| `POST /api/contact` | `contact:post` | 10 次 / 10 分钟（防表单灌水；蜜罐与长度校验仍在） |
+| `GET /api/daylight` | `daylight:get` | 60 次 / 分钟（`env.DB` 未绑定时跳过限流，主题回退不受影响） |
+
+- 存储：D1 表 `api_rate_limits(bucket TEXT, window_start INTEGER, hits INTEGER, PRIMARY KEY(bucket, window_start))`，首次调用自动 `CREATE TABLE IF NOT EXISTS`；UPSERT `RETURNING hits` 单语句原子计数，固定窗口。bucket = SHA-256(`scope:客户端IP`) 前 32 位十六进制，**不存原始 IP**。客户端 IP 取 Cloudflare 注入的 `cf-connecting-ip`，本地/其它环境退回 `x-forwarded-for` 第一段。
+- 超限响应：`429` JSON `{ error: '…', retryAfter: 秒 }`，带 `Retry-After`、`X-RateLimit-Limit`、`X-RateLimit-Remaining: 0`、`X-RateLimit-Reset`（Unix 秒），`cache-control: no-store`。`Engagement.astro` 收到非 2xx 会退回本地计数；`contact.astro` 直接展示 JSON 里的 `error` 文案（已写成中文提示）。
+- 限流器自身异常（表损坏/DDL 失败/D1 不可用）时**放行并 `console.error('[rate-limit]', …)`**；约 2% 的请求顺手清理超过 1 天的旧窗口行，不需要定时任务。
+- 迁移：表是标准 SQL；搬到腾讯云时把 `enforceRateLimit()` 换成对应后端（Redis/SQLite）的实现，端点调用处不改。
+- 改动/调试注意：`astro preview` 不跑 Functions，本地行为测试用内存 FakeD1 驱动三个 handler（`.cache/test-rate-limit.mjs`，不入库）；线上改动后用 `curl -i` 打 429 边界或看 `X-RateLimit-*` 验证。
 
 ---
 
@@ -689,7 +708,7 @@ git push -f origin main
 | --- | --- | --- |
 | `functions/api/*.js`（Pages Functions） | 仓库 `functions/` | 逐个改写成 Node/Deno 的普通 HTTP 处理函数；代码里用的是标准 `Request`/`Response`，业务逻辑基本不用动 |
 | `request.cf`（位置、时区、国家） | `functions/api/daylight.js` | Cloudflare 专有。腾讯云换成解析 `X-Forwarded-For` + 自建 IP 库（或腾讯位置服务），或干脆去掉这个功能、退回系统偏好 |
-| `env.DB`（Cloudflare D1：`marginalia-stats`） | `functions/api/stats.js`、`functions/api/contact.js` | Cloudflare 专有绑定。`post_stats` 与 `contact_messages` 表为标准 SQL，腾讯云换成 SQLite / PostgreSQL，只需替换 `createStatsStore()` / `createContactStore()` |
+| `env.DB`（Cloudflare D1：`marginalia-stats`） | `functions/api/stats.js`、`functions/api/contact.js`；`daylight.js` 与全部端点的限流共用 `api_rate_limits` 表 | Cloudflare 专有绑定。`post_stats`、`contact_messages`、`api_rate_limits` 表为标准 SQL，腾讯云换成 SQLite / PostgreSQL，替换 `createStatsStore()` / `createContactStore()` 与 `_lib/rate-limit.js` 的实现 |
 | `_headers` / `_redirects` | `public/` | 换成 Nginx 的 `add_header` / `location`，或 Caddyfile |
 | Pages 部署与回滚 | CI workflow | 改成 `rsync` 到服务器 + `systemctl reload nginx` |
 | `wrangler pages deploy` | `package.json`、CI | 换成你自己的部署脚本 |
@@ -728,6 +747,8 @@ curl -s https://marginalia-jin.pages.dev/api/<名字>
 3. **错误不能拖垮静态站**。Functions 运行时抛错只影响该路由（返回 500），静态页面照常。若 Functions 文件本身语法错误，wrangler 会拒绝部署，线上保持旧版——**这两种情况都不会让站点白屏**。
 4. **响应头必须带 `cache-control: private` 或明确的 `s-maxage`**，否则可能把个人化数据缓存到 CDN。
 5. **不要引入 Cloudflare 专属能力做核心功能**（KV / D1 / Durable Objects / R2）。真要存储，先看 13.3 的取舍。
+6. **新端点或新方法必须调用 `enforceRateLimit(request, env.DB, { scope, limit, windowMs, message })`**，超限时直接 `return limited`；scope 用 `<端点>:<方法>` 区分，别复用别人的 bucket。限流表由 helper 自动建，不需要手工 SQL。
+7. **CSP 只从构建产物 `dist/_headers` 生效**：不要往 `public/_headers` 手写 CSP，也不要在 `astro dev`/`astro preview` 里判断 CSP 是否生效；验证要走构建产物或线上。
 
 ### 13.3 两个半成品的补法（都是"以后要补"）
 

@@ -13,6 +13,8 @@
 /og-default.png
   Cache-Control: public, max-age=86400
 
+# Content-Security-Policy 不写在这里：内联脚本哈希随构建变化，
+# postbuild 脚本 scripts/build-csp.mjs 会在 dist/_headers 的 /* 段自动插入。
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

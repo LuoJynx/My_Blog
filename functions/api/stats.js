@@ -7,6 +7,15 @@
 // ⚠️ 平台绑定：env.DB 是 Cloudflare D1 绑定（项目配置 DB -> marginalia-stats）。
 //    搬到腾讯云时只需替换 createStatsStore(db) 的实现（如 SQLite / PostgreSQL），
 //    HTTP 契约与前端 Engagement.astro 保持不变。绑定清单见 HANDOVER.md 第 13.1 节。
+//
+// 加固：每个 IP 每分钟 GET 最多 120 次、POST 最多 30 次（D1 固定窗口计数，见 _lib/rate-limit.js）。
+
+import { enforceRateLimit } from './_lib/rate-limit.js';
+
+const RATE_LIMITS = {
+  get: { scope: 'stats:get', limit: 120, windowMs: 60 * 1000 },
+  post: { scope: 'stats:post', limit: 30, windowMs: 60 * 1000, message: '操作太频繁，请稍后再试' },
+};
 
 const HEADERS = {
   'content-type': 'application/json; charset=utf-8',
@@ -68,6 +77,9 @@ function createStatsStore(db) {
 export async function onRequestGet({ request, env }) {
   if (!env?.DB) return json(503, { error: 'stats storage not configured' });
 
+  const limited = await enforceRateLimit(request, env.DB, RATE_LIMITS.get);
+  if (limited) return limited;
+
   const slug = normalizeSlug(new URL(request.url).searchParams.get('slug'));
   if (!slug) return json(400, { error: 'invalid slug' });
 
@@ -82,6 +94,9 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   if (!env?.DB) return json(503, { error: 'stats storage not configured' });
+
+  const limited = await enforceRateLimit(request, env.DB, RATE_LIMITS.post);
+  if (limited) return limited;
 
   let payload;
   try {

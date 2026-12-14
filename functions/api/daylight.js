@@ -9,7 +9,17 @@
 //    绑定清单见 HANDOVER.md 第 13.1 节。
 //
 // 只在 /api/daylight 上跑，静态资源不受影响。
-export async function onRequestGet({ request }) {
+//
+// 加固：每个 IP 每分钟最多 60 次（复用 D1 限流表；env.DB 未绑定时跳过限流，不影响主题回退）。
+
+import { enforceRateLimit } from './_lib/rate-limit.js';
+
+const RATE_LIMIT = { scope: 'daylight:get', limit: 60, windowMs: 60 * 1000 };
+
+export async function onRequestGet({ request, env }) {
+  const limited = await enforceRateLimit(request, env?.DB, RATE_LIMIT);
+  if (limited) return limited;
+
   const cf = request.cf ?? {};
 
   const toNumber = (value) => {

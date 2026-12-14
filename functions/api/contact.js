@@ -6,6 +6,17 @@
 // ⚠️ 平台绑定：env.DB 是 Cloudflare D1 绑定（项目配置 DB -> marginalia-stats）。
 //    搬到腾讯云时只需替换 createContactStore(db) 的实现（如 SQLite / PostgreSQL / SMTP），
 //    HTTP 契约与前端 contact.astro 保持不变。绑定清单见 HANDOVER.md 第 13.1 节。
+//
+// 加固：每个 IP 每 10 分钟最多提交 10 次（D1 固定窗口计数，见 _lib/rate-limit.js）。
+
+import { enforceRateLimit } from './_lib/rate-limit.js';
+
+const RATE_LIMIT = {
+  scope: 'contact:post',
+  limit: 10,
+  windowMs: 10 * 60 * 1000,
+  message: '提交太频繁，请稍后再试或直接发邮件给我',
+};
 
 const HEADERS = {
   'content-type': 'application/json; charset=utf-8',
@@ -33,6 +44,9 @@ function createContactStore(db) {
 
 export async function onRequestPost({ request, env }) {
   if (!env?.DB) return json(503, { error: 'contact storage not configured' });
+
+  const limited = await enforceRateLimit(request, env.DB, RATE_LIMIT);
+  if (limited) return limited;
 
   let payload;
   try {

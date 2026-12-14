@@ -7,6 +7,16 @@
  * /admin 与 /admin/ 都会 404，只有 /admin/index.html 能打开。
  * 做成页面后，开发、预览、生产三处的路径行为一致。
  */
+import { assetUrl } from '../../utils/asset-hash.mjs';
+
+/**
+ * 自托管的后台脚本版本，必须与 public/admin/vendor/@sveltia/cms@<版本>/ 目录一致。
+ * 目录名要保留 `@sveltia/cms@<版本>` 的形状：CMS 靠自己的 URL 规则解析懒加载 chunk，
+ * 路径对不上就会回落到 unpkg.com（国内经常连不上）。
+ */
+const CMS_VERSION = '5.7.5';
+/** 带内容哈希：升级换文件即换 URL，长缓存不会让后台卡在旧版本 */
+const cmsSrc = assetUrl(`/admin/vendor/@sveltia/cms@${CMS_VERSION}/dist/sveltia-cms.js`);
 ---
 
 <!doctype html>
@@ -153,7 +163,7 @@
       }
     </style>
   </head>
-  <body>
+  <body data-cms-src={cmsSrc} data-cms-version={CMS_VERSION}>
     <div class="loader" id="loading">
       <span class="spinner" aria-hidden="true"></span>
       <span>正在加载内容后台…</span>
@@ -214,10 +224,11 @@
         }
 
         const script = document.createElement('script');
-        script.src = 'https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js';
+        // 自托管：不依赖 unpkg 是否可达（国内访问经常超时），版本固定，升级靠换文件
+        script.src = document.body.dataset.cmsSrc ?? '/admin/vendor/';
         script.onerror = () => {
-          loading.innerHTML =
-            '<span style="color:var(--secondary)">无法加载 CMS 资源（需要联网访问 unpkg.com）。请检查网络后刷新。</span>';
+          const version = document.body.dataset.cmsVersion ?? '';
+          loading.innerHTML = `<span style="color:var(--secondary)">无法加载后台脚本（v${version}）。多半是 public/admin/vendor/ 下的自托管文件缺失或被拦截，请刷新重试。</span>`;
         };
         script.onload = () => {
           loading.hidden = true;

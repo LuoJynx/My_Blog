@@ -20,5 +20,9 @@
 /admin/*
   X-Robots-Tag: noindex, nofollow
 
+# 后台脚本自托管且带内容哈希（?v=），可以长缓存；升级换文件即换 URL
+/admin/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /admin/config.yml
   Cache-Control: no-store

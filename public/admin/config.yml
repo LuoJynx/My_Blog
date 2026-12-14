@@ -315,7 +315,8 @@ collections:
           - name: email
             label: 邮箱
             widget: string
-            hint: 用于联系页与页脚；留空会隐藏页脚邮箱项
+            required: false
+            hint: 用于联系页与页脚；留空则两处都隐藏邮箱入口（表单没有可用发送通道时整块不显示）
           - name: phone
             label: 电话
             widget: string

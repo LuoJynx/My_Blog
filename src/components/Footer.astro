@@ -37,7 +37,7 @@ const copyright =
 
         <ul role="list">
           {SITE.social.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
-          <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          {SITE.email && <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>}
         </ul>
       </div>
     </div>

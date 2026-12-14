@@ -43,6 +43,9 @@ for (const item of SITE.social) {
 }
 
 const hasEndpoint = Boolean(SITE.formEndpoint);
+const hasEmail = Boolean(SITE.email.trim());
+/** 没有表单服务也没有公开邮箱时，表单没有可用的发送通道，整块不渲染 */
+const canSend = hasEndpoint || hasEmail;
 ---
 
 <BaseLayout title={`${copy.title} · ${SITE.name}`} description={fill(copy.seoDescription, { author: SITE.author })}>
@@ -56,11 +59,17 @@ const hasEndpoint = Boolean(SITE.formEndpoint);
       <section aria-labelledby="channels-title">
         <h2 id="channels-title" class="col-label">{copy.channelHeading}</h2>
 
-        <a class="email-link" href={`mailto:${SITE.email}`}>
-          {SITE.email}
-          <span class="arrow" aria-hidden="true">→</span>
-        </a>
-        <p class="email-note">{copy.emailNote}</p>
+        {
+          hasEmail && (
+            <>
+              <a class="email-link" href={`mailto:${SITE.email}`}>
+                {SITE.email}
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+              <p class="email-note">{copy.emailNote}</p>
+            </>
+          )
+        }
 
         <ul class="channel-list" role="list" hidden={channels.length === 0}>
           {
@@ -97,50 +106,70 @@ const hasEndpoint = Boolean(SITE.formEndpoint);
       <section aria-labelledby="form-title">
         <h2 id="form-title" class="col-label">{copy.formHeading}</h2>
 
-        <form
-          class="contact-form"
-          id="contact-form"
-          method="post"
-          action={hasEndpoint ? SITE.formEndpoint : `mailto:${SITE.email}`}
-          data-endpoint={SITE.formEndpoint}
-          data-email={SITE.email}
-        >
-          <div class="field">
-            <label for="name">{copy.formName}</label>
-            <input id="name" name="name" type="text" autocomplete="name" placeholder={copy.formNamePlaceholder} required />
-          </div>
+        {
+          canSend ? (
+            <form
+              class="contact-form"
+              id="contact-form"
+              method="post"
+              action={hasEndpoint ? SITE.formEndpoint : `mailto:${SITE.email}`}
+              data-endpoint={SITE.formEndpoint}
+              data-email={SITE.email}
+            >
+              <div class="field">
+                <label for="name">{copy.formName}</label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  placeholder={copy.formNamePlaceholder}
+                  required
+                />
+              </div>
 
-          <div class="field">
-            <label for="email">{copy.formEmail}</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              placeholder={copy.formEmailPlaceholder}
-              required
-            />
-          </div>
+              <div class="field">
+                <label for="email">{copy.formEmail}</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder={copy.formEmailPlaceholder}
+                  required
+                />
+              </div>
 
-          <div class="field">
-            <label for="message">{copy.formMessage}</label>
-            <textarea
-              id="message"
-              name="message"
-              placeholder={copy.formMessagePlaceholder}
-              required
-            ></textarea>
-          </div>
+              <div class="field">
+                <label for="message">{copy.formMessage}</label>
+                <textarea
+                  id="message"
+                  name="message"
+                  placeholder={copy.formMessagePlaceholder}
+                  required
+                ></textarea>
+              </div>
 
-          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="honeypot" aria-hidden="true" />
+              <input
+                type="text"
+                name="_gotcha"
+                tabindex="-1"
+                autocomplete="off"
+                class="honeypot"
+                aria-hidden="true"
+              />
 
-          <div class="form-actions">
-            <button class="btn btn--primary" type="submit">{copy.submit}</button>
-            <span class="form-note" id="form-status" role="status" aria-live="polite">
-              {hasEndpoint ? copy.endpointNote : SITE.formNote}
-            </span>
-          </div>
-        </form>
+              <div class="form-actions">
+                <button class="btn btn--primary" type="submit">{copy.submit}</button>
+                <span class="form-note" id="form-status" role="status" aria-live="polite">
+                  {hasEndpoint ? copy.endpointNote : SITE.formNote}
+                </span>
+              </div>
+            </form>
+          ) : (
+            <p class="form-note">{SITE.formNote}</p>
+          )
+        }
       </section>
     </div>
   </div>

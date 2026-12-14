@@ -40,8 +40,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::warning::Cloudflare secrets are not configured; skipping deployment."
-            exit 0
+            echo "::error::缺少 Cloudflare 凭据（CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID），本次没有部署。"
+            echo "本 job 按失败处理：缺凭据就是部署失败，不能给一个绿色勾却还在跑旧版本。"
+            echo "修法：仓库 Settings → Secrets and variables → Actions 里补上这两个 Secret，再重跑本工作流。"
+            exit 1
           fi
           npx --yes wrangler@latest pages deploy dist \
             --project-name=marginalia-jin \

@@ -7,9 +7,15 @@ interface Props {
   post: Post;
   /** 进场动画的递进序号 */
   index?: number;
+  /**
+   * 标题层级。列表页的父级是页面 h1，这里用 h2；
+   * 首页的父级是小节 h2，这里用 h3。默认 3 保持首页与标签页原有观感。
+   */
+  level?: 2 | 3;
 }
 
-const { post, index = 0 } = Astro.props;
+const { post, index = 0, level = 3 } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
 const { title, description, date, tags, cover: rawCover } = post.data;
 const href = `/posts/${slugOf(post)}`;
 const minutes = readingTime(post.body);
@@ -20,7 +26,7 @@ const cover = coverOf(rawCover);
   <time class="post-row__date" datetime={isoDate(date)}>{formatDate(date)}</time>
 
   <div class="post-row__main">
-    <h3 class="post-row__title" style={`view-transition-name: post-${slugOf(post)}`}>{title}</h3>
+    <Heading class="post-row__title" style={`view-transition-name: post-${slugOf(post)}`}>{title}</Heading>
     <p class="post-row__desc">{description}</p>
     {
       tags.length > 0 && (

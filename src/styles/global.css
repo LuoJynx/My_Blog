@@ -1178,6 +1178,15 @@ html[data-theme='dark'] .astro-code span {
   font-size: var(--type-subhead);
 }
 
+/* 表格横滚容器：构建期由 rehype-table-wrapper 包在 table 外层，
+   窄屏时只有表格自己横向滚动，页面不跟着溢出 */
+.prose .table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
 .prose th,
 .prose td {
   padding: var(--sp-3) var(--sp-4);

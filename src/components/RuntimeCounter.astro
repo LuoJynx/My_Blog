@@ -33,8 +33,33 @@ const ui = SITE.ui.runtime;
     const startMs = Date.parse(root.dataset.start ?? '');
     const source = root.dataset.source ?? '';
 
+    // 校准结果存在 sessionStorage：站内跳转复用同一次 HEAD，不再每页都发一个
+    // 同源 HEAD（Date 头精度只有秒，12 小时内客户端时钟漂移可忽略）。
+    const OFFSET_KEY = 'marginalia:clock-offset';
+    const OFFSET_TTL = 12 * 60 * 60 * 1000;
+
     /** 服务器时间 - 本地时间，单位毫秒 */
     let offset = 0;
+
+    const readCachedOffset = (): number | null => {
+      try {
+        const raw = JSON.parse(sessionStorage.getItem(OFFSET_KEY) ?? 'null') as
+          | { delta: number; at: number }
+          | null;
+        if (!raw || !Number.isFinite(raw.delta) || !Number.isFinite(raw.at)) return null;
+        return Date.now() - raw.at > OFFSET_TTL ? null : raw.delta;
+      } catch {
+        return null;
+      }
+    };
+
+    const saveOffset = (delta: number) => {
+      try {
+        sessionStorage.setItem(OFFSET_KEY, JSON.stringify({ delta, at: Date.now() }));
+      } catch {
+        /* 隐私模式：内存里的 offset 仍然生效 */
+      }
+    };
 
     const syncTime = async () => {
       try {
@@ -49,6 +74,8 @@ const ui = SITE.ui.runtime;
         if (Number.isNaN(serverMs)) return;
         // Date 头精度为秒，取该秒中点以减小系统误差
         offset = serverMs + 500 - Date.now();
+        saveOffset(offset);
+        render();
       } catch {
         /* 校准失败则沿用本地时钟，不阻塞显示 */
       }
@@ -78,8 +105,11 @@ const ui = SITE.ui.runtime;
       window.setTimeout(tick, 1000 - (Date.now() % 1000));
     };
 
+    const cached = readCachedOffset();
+    if (cached !== null) offset = cached;
+
     render();
     tick();
-    void syncTime();
+    if (cached === null) void syncTime();
   }
 </script>

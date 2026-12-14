@@ -242,8 +242,8 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 | 搜索 | `SearchDialog.astro` | 构建期 `search.json` 含标题/摘要/**正文**/标签；`⌘K`、`Ctrl+K` 或 `/` 打开，Esc 关闭；ARIA combobox + 焦点陷阱 + 结果高亮 |
 | 主题 | `ThemeToggle.astro` | 场景化昼夜按钮，默认跟随系统，手动选择写 `localStorage['marginalia-theme']` |
 | 运行时长 | `RuntimeCounter.astro` | 见 5.6 |
-| 评论 | `Comments.astro` | 未配置 Giscus 时：生产环境只显示「评论暂未开启」，开发环境显示配置引导 |
-| 计数 | `Engagement.astro` | 默认 localStorage；填 `statsEndpoint` 切云端 |
+| 评论 | `Comments.astro` | Giscus **接近视口才挂脚本**（`IntersectionObserver`，`rootMargin: 400px`）；未配置时：生产环境只显示「评论暂未开启」，开发环境显示配置引导 |
+| 计数 | `Engagement.astro` | 默认 localStorage；填 `statsEndpoint` 切云端；首次阅读只发一次 `POST`（不再 GET→POST 串行） |
 | 封面 | `posts/[...slug].astro` | 详情页头图；16:9、与正文列同宽、`srcset` 两档、`og:image`；为空不渲染。见 5.7 |
 
 ### 5.6 运行时长与时间校准
@@ -251,6 +251,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 - 起点：`src/data/site.json` → `launchedAt`（当前 `2026-12-05T21:00:00+08:00`）。
 - 显示：页脚 `已运行 N 天 HH:MM:SS`，每秒跳变，对齐整秒。
 - 校准：默认 `HEAD /` 读响应头 `Date`（Netlify 边缘节点 NTP 同步），取该秒中点修正本机时钟；失败则回退本地时钟。
+- **校准结果缓存在 `sessionStorage['marginalia:clock-offset']`（12 小时有效）**：同一标签页内的站内跳转不再重复发 HEAD；手动主题与刷新都不影响它。
 - **腾讯云（ntp.tencent.com）与国家授时中心（ntsc.ac.cn）只有 NTP/UDP 123，浏览器不可达，也无公开 CORS 接口**。如需指定来源，在 `site.timeSourceUrl` 填一个支持 HEAD 的地址。
 
 ### 5.7 封面图
@@ -288,7 +289,8 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 - **不自动播放**：加载只恢复上次曲目与音量（localStorage `marginalia:music`），播放必须点击触发。
 - **带宽**：`audio.preload="none"`，且 **src 赋值也延迟到 `play()`**——初始化时赋 src + `load()` 即使 preload=none 也会触发约 727KB 的媒体预下载（实测）；想改这里的加载策略先重测网络请求。
 - **无障碍**：按钮全部带 aria-label（文案在 `ui.json → music`）；打开时焦点移到播放键——**必须双 rAF 延后两帧**，visibility 切换同帧 focus 会静默失败；Esc 关闭并把焦点还给唱片按钮；非模态，不锁页面滚动。
-- **触屏**：热区 ≥44px；音量条隐藏（用系统音量）。
+- **无障碍（进度与音量）**：`aria-valuetext` 报时间读数（`1:23 / 3:14`）而不是百分比，音量报百分比；切歌时先用曲目声明时长占位，等 `loadedmetadata` 再校正。
+- **触屏**：热区 ≥44px（进度条视觉仍是 4px 细线，仅热区撑到 44）；音量条隐藏（用系统音量）。
 - **动效**：`prefers-reduced-motion` 下旋转、均衡器、面板过渡全部关闭。
 - **层级**：z-index 90，低于吸顶导航（100）、移动菜单（110）、搜索浮层（120）。
 - **CMS**：后台「站点信息 → 音乐」管开关、曲名、作者、顺序、时长；音频文件本身由编辑器放 `public/audio/`（MP3 数 MB，不适合走后台上传）。
@@ -303,6 +305,13 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 | `calm-piano.mp3` | Calm Piano | alex-morgan | 1:58 | https://pixabay.com/music/modern-classical-calm-piano-541028/ |
 
 均为 256kbps MP3，合计约 12.8MB。**新增曲目时同步更新此表**，保留来源与授权凭证。
+
+### 5.9 分享卡片（Open Graph）
+
+- **`og:type` 按页面类型给**：`BaseLayout` 的 `type` 属性默认 `website`，只有文章详情页传 `article`。之前是「非首页一律 article」，关于页、标签页、列表页都被标成了文章。
+- **默认分享图**：`public/og-default.png`（1200×630，仓库内静态资源，深色/浅色无关的中性浅底）。没有封面的页面回落到它，并附带 `og:image:width` / `og:image:height`；有封面时用封面最大档，两个尺寸标签不输出（避免与实际尺寸不符）。
+- 同时输出 `og:image:alt`、`twitter:image`、`twitter:image:alt`；文章页额外输出 `article:published_time` / `article:modified_time`，JSON-LD 的 `BlogPosting` 补 `image`。
+- 换分享图只替换这个 PNG（1200×630、PNG/JPG 均可，文件名保持 `og-default.png`）；文案改了不需要重做图，除非要把新文案画上去。
 
 ---
 
@@ -410,6 +419,7 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 - 主题：初始化、点击、刷新持久、清存储后跟随系统（dark→light→dark）全部通过。
 - 封面（2026-12-06）：占位图 `public/images/cover-placeholder.jpg` 1600×900 → 变体 1600 档 11.4KB / 800 档 2.8KB；详情页 `srcset`、`og:image` 已核对；1440 浅/深色与 390 浅/深色 CDP 截图均正常，无横向溢出。首页精选卡未受影响。
 - 关于页后台化（2026-12-06）：`about.astro` 里原本写死的文案全部迁到 `settings.json → about`，CMS 新增「关于页」10 个字段（含三个列表 + 两个嵌套对象）。`config.yml` 用 `yaml` 包解析校验通过；`astro check` 0 error、构建 11 页；1440 浅/深色截图与迁移前逐块一致。
+- 请求瘦身（2026-12-14）：`astro check` 0 error、构建 11 页、`privacy` 0 命中；headless Edge + CDP 15/15 通过——冷首页只发 1 个 HEAD 且站内跳转零 HEAD、手动主题下不再请求 `/api/daylight`、文章页阅读量只发 1 个 POST（二次打开只发 1 个 GET）、Giscus 首屏零请求且滚到评论区才挂载、触屏进度条热区 44px、390 视口无横向溢出。
 
 ---
 

@@ -38,6 +38,8 @@ const isDev = import.meta.env.DEV;
   if (configured) {
     const container = document.getElementById('giscus-container');
 
+    const currentTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
     const mount = (theme) => {
       if (!container) return;
       const script = document.createElement('script');
@@ -60,13 +62,36 @@ const isDev = import.meta.env.DEV;
       container.appendChild(script);
     };
 
-    mount(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    // 评论在文末，冷启动不该抢首屏带宽：接近视口（含锚点直达 #comments）再挂脚本。
+    let mounted = false;
+    const mountOnce = () => {
+      if (mounted || !container) return;
+      mounted = true;
+      mount(currentTheme());
+    };
+
+    if ('IntersectionObserver' in window && container) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          mountOnce();
+        },
+        { rootMargin: '400px 0px' }
+      );
+      observer.observe(container);
+    } else {
+      mountOnce();
+    }
 
     // 站点切换主题时，通知 iframe 同步
     new MutationObserver(() => {
-      const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      if (!mounted) return;
       const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
-      frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app');
+      frame?.contentWindow?.postMessage(
+        { giscus: { setConfig: { theme: currentTheme() } } },
+        'https://giscus.app'
+      );
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 </script>

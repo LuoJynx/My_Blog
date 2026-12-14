@@ -125,6 +125,8 @@
   };
 
   const refresh = async () => {
+    // 手动选过主题就不该再取位置：优先级最低的输入，拿回来也用不上
+    if (readManual()) return;
     try {
       const res = await fetch('/api/daylight', { headers: { accept: 'application/json' } });
       if (!res.ok) return;
@@ -153,28 +155,35 @@
     autoApply(theme);
   };
 
-  // 首屏 inline 脚本已用缓存设过主题，这里只在缓存过期或缺失时重新取位置
-  const stale = !current || Date.now() - current.fetchedAt > CACHE_MS;
-  if (stale) {
-    void refresh();
-  } else {
-    tick();
-  }
+  /**
+   * 手动选择过主题的访客走完全静态的路径：不请求 /api/daylight、不装定时器。
+   * 只有「跟随日出日落」的访客才需要位置数据。
+   */
+  const bootstrap = () => {
+    if (readManual()) return;
 
-  window.setInterval(tick, 60 * 1000);
-  // 页面从后台回来时补一次（浏览器会节流定时器）
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') tick();
-  });
+    // 首屏 inline 脚本已用缓存设过主题，这里只在缓存过期或缺失时重新取位置
+    const stale = !current || Date.now() - current.fetchedAt > CACHE_MS;
+    if (stale) void refresh();
+    else tick();
 
-  // 系统偏好变化：只有在既没有手动选择、也没有位置数据时才跟随
-  if (typeof window.matchMedia === 'function') {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
-      if (readManual()) return;
-      if (decideFromCache()) return;
-      autoApply(event.matches ? 'dark' : 'light');
+    window.setInterval(tick, 60 * 1000);
+    // 页面从后台回来时补一次（浏览器会节流定时器）
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') tick();
     });
-  }
+
+    // 系统偏好变化：只有在既没有手动选择、也没有位置数据时才跟随
+    if (typeof window.matchMedia === 'function') {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+        if (readManual()) return;
+        if (decideFromCache()) return;
+        autoApply(event.matches ? 'dark' : 'light');
+      });
+    }
+  };
+
+  bootstrap();
 
   // 供调试：控制台里 __marginaliaDaylight.refresh() 可强制重新取位置
   (window as unknown as Record<string, unknown>).__marginaliaDaylight = {

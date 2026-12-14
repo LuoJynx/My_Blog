@@ -35,6 +35,7 @@ const { prev, next } = await getAdjacent(posts, slug);
 const coverRender = coverOf(cover);
 
 const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
+const coverUrl = coverRender ? `${siteUrl}${coverRender.src}` : undefined;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -48,6 +49,7 @@ const jsonLd = {
   mainEntityOfPage: `${siteUrl}/posts/${slug}`,
   keywords: tags.join(', '),
   wordCount: words,
+  ...(coverUrl ? { image: [coverUrl] } : {}),
 };
 ---
 
@@ -55,7 +57,10 @@ const jsonLd = {
   title={`${title} · ${SITE.name}`}
   description={description}
   jsonLd={jsonLd}
-  image={coverRender ? `${siteUrl}${coverRender.src}` : undefined}
+  image={coverUrl}
+  type="article"
+  publishedTime={date.toISOString()}
+  modifiedTime={(updated ?? date).toISOString()}
 >
   <ReadingProgress />
 

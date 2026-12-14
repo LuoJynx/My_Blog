@@ -15,6 +15,11 @@ interface Props {
   /** 分享卡片图，传绝对地址 */
   image?: string;
   noindex?: boolean;
+  /** Open Graph 类型：只有文章详情页是 article，其余静态页都是 website */
+  type?: 'website' | 'article';
+  /** 文章页的发布 / 更新时间（ISO 8601），供 article:* 元数据使用 */
+  publishedTime?: string;
+  modifiedTime?: string;
 }
 
 const {
@@ -23,11 +28,16 @@ const {
   jsonLd,
   image,
   noindex = false,
+  type = 'website',
+  publishedTime,
+  modifiedTime,
 } = Astro.props;
 
 const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
-const isHome = Astro.url.pathname === '/';
+// 没有封面的页面（首页、列表页、关于页……）也要有分享图，不能空着卡片
+const ogImage = image ?? `${siteUrl}/og-default.png`;
+const ogImageAlt = `${SITE.name} · ${SITE.nameEn}`;
 ---
 
 <!doctype html>
@@ -43,17 +53,23 @@ const isHome = Astro.url.pathname === '/';
     <link rel="apple-touch-icon" href="/favicon.svg" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
-    <meta property="og:type" content={isHome ? 'website' : 'article'} />
+    <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="zh_CN" />
-    {image && <meta property="og:image" content={image} />}
-    {image && <meta name="twitter:image" content={image} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <meta name="theme-color" id="theme-color" content="#fbfbfd" />
     <meta name="generator" content={Astro.generator} />

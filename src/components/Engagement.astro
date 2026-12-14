@@ -137,9 +137,11 @@ const ui = SITE.ui.engagement;
     };
 
     (async () => {
-      const stats = await load();
       const alreadyCounted = sessionFlag(viewKey);
-      const next = alreadyCounted ? stats : await bump('views');
+      // 本会话已计过数：只读一次；没计过：直接 POST（响应里就是最新计数），
+      // 省掉「先 GET 再 POST」的两次往返。POST 失败时 bump 会退回本地计数，
+      // 与 GET 失败时 load 的退路完全一致。
+      const next = alreadyCounted ? await load() : await bump('views');
       if (!alreadyCounted) setSessionFlag(viewKey);
       paint(next);
     })();
@@ -163,4 +165,3 @@ const ui = SITE.ui.engagement;
     });
   }
 </script>
-

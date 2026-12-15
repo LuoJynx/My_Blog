@@ -10,21 +10,12 @@
 //
 // 不建议直接对公网开端口：让 Nginx / Caddy 反代到它（见 deploy/ 里的注释段）。
 import { createServer } from 'node:http';
+import { clientIp, parseTrustedProxies } from './client-ip.mjs';
 
 const PORT = Number(process.env.PORT ?? 8787);
 const HOST = process.env.HOST ?? '127.0.0.1';
-
-/**
- * 从反向代理传来的 X-Forwarded-For 里取客户端 IP。
- * 只信任第一段，且要求前面有反代（否则这个头可被伪造）。
- */
-function clientIp(req) {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.length > 0) {
-    return forwarded.split(',')[0].trim();
-  }
-  return req.socket.remoteAddress ?? '';
-}
+/** 只有来自这些代理地址的请求才看 X-Forwarded-For；默认只信任本机回环 */
+const TRUSTED_PROXIES = parseTrustedProxies(process.env.TRUSTED_PROXIES);
 
 /**
  * 把 IP 解析成经纬度。
@@ -61,7 +52,7 @@ const server = createServer(async (req, res) => {
 
   if (url.pathname === '/api/daylight' && (req.method === 'GET' || req.method === 'HEAD')) {
     try {
-      const location = await resolveLocation(clientIp(req));
+      const location = await resolveLocation(clientIp(req, TRUSTED_PROXIES));
       json(res, 200, {
         latitude: location?.latitude ?? null,
         longitude: location?.longitude ?? null,
@@ -76,7 +67,8 @@ const server = createServer(async (req, res) => {
   }
 
   if (url.pathname === '/api/health') {
-    json(res, 200, { ok: true, uptime: Math.round(process.uptime()) });
+    // 只回存活状态，不回 uptime 等进程信息
+    json(res, 200, { ok: true });
     return;
   }
 

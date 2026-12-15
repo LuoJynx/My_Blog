@@ -71,6 +71,7 @@ Blog/
 ├── deploy/                   # ★ 腾讯云搬迁包：Nginx / Caddy / systemd / 推送脚本 + 总纲
 ├── functions/api/            # Pages Functions（动态端点，目前只有 daylight）
 ├── server/index.mjs          # 搬迁后的 Node 版端点骨架（零依赖，接口契约与 Functions 一致）
+├── server/client-ip.mjs      # 骨架的客户端 IP 解析（只信任 TRUSTED_PROXIES，从右往左取 XFF，单测见 .cache）
 ├── push-to-github.bat        # 本机一键推送（未入库，见 .gitignore）
 ├── public/
 │   ├── _headers              # Cloudflare Pages 缓存与安全头
@@ -403,7 +404,7 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 | 文件 | 关键内容 |
 | --- | --- |
 | `astro.config.mjs` | `site: process.env.SITE_URL ?? 旧 Netlify 域名`；`trailingSlash: 'ignore'`；`build.format: 'directory'`；sitemap 过滤 `/admin` |
-| `netlify.toml` | **保留作最后回滚位**（Netlify 免费额度耗尽，约 2027-01 恢复）。Cloudflare 与 Nginx 都忽略它，不构成搬迁障碍 |
+| `netlify.toml` | **保留作最后回滚位**（Netlify 免费额度耗尽，约 2027-01 恢复）。Cloudflare 与 Nginx 都忽略它，不构成搬迁障碍；已补 `/*` 的静态安全头（nosniff / Referrer-Policy / X-Frame-Options / Permissions-Policy），CSP 依赖 postbuild 写进 `dist/_headers` 的站级策略（Netlify 读发布目录的 `_headers`，与 Pages 同语法） |
 | `public/_headers` | Cloudflare Pages 缓存/安全头；`/_astro/*` 长缓存，`/admin/*` noindex |
 | `public/admin/config.yml` | 两个集合；**YAML 只能用 `#` 注释**；`auth_methods: [token]`，不再依赖 Netlify OAuth |
 | `src/pages/robots.txt.ts` | sitemap 地址跟随 `Astro.site`，换域名不用手改 |
@@ -707,7 +708,7 @@ git push -f origin main
 | 绑定项 | 位置 | 搬迁处理 |
 | --- | --- | --- |
 | `functions/api/*.js`（Pages Functions） | 仓库 `functions/` | 逐个改写成 Node/Deno 的普通 HTTP 处理函数；代码里用的是标准 `Request`/`Response`，业务逻辑基本不用动 |
-| `request.cf`（位置、时区、国家） | `functions/api/daylight.js` | Cloudflare 专有。腾讯云换成解析 `X-Forwarded-For` + 自建 IP 库（或腾讯位置服务），或干脆去掉这个功能、退回系统偏好 |
+| `request.cf`（位置、时区、国家） | `functions/api/daylight.js` | Cloudflare 专有。腾讯云换成自建 IP 库（或腾讯位置服务），或干脆去掉这个功能、退回系统偏好；取客户端 IP 用 `server/client-ip.mjs`（只信任 `TRUSTED_PROXIES`，默认回环 127.0.0.1/::1，从右往左跳过可信代理取 XFF，忽略客户端伪造的左侧条目） |
 | `env.DB`（Cloudflare D1：`marginalia-stats`） | `functions/api/stats.js`、`functions/api/contact.js`；`daylight.js` 与全部端点的限流共用 `api_rate_limits` 表 | Cloudflare 专有绑定。`post_stats`、`contact_messages`、`api_rate_limits` 表为标准 SQL，腾讯云换成 SQLite / PostgreSQL，替换 `createStatsStore()` / `createContactStore()` 与 `_lib/rate-limit.js` 的实现 |
 | `_headers` / `_redirects` | `public/` | 换成 Nginx 的 `add_header` / `location`，或 Caddyfile |
 | Pages 部署与回滚 | CI workflow | 改成 `rsync` 到服务器 + `systemctl reload nginx` |
@@ -776,7 +777,7 @@ curl -s https://marginalia-jin.pages.dev/api/<名字>
 | `deploy/caddy/Caddyfile` | 自动 HTTPS 的等价配置 |
 | `deploy/systemd/marginalia-api.service` | 需要用 Node 跑端点时的服务单元 |
 | `deploy/scripts/push.sh` | 一键：隐私扫描 → 构建 → rsync |
-| `server/index.mjs` | Node 版 `/api/daylight` 骨架，契约与 Functions 完全相同 |
+| `server/index.mjs` | Node 版 `/api/daylight` 骨架，契约与 Functions 完全相同；`/api/health` 只回 `{ok:true}`（不再暴露 uptime）；客户端 IP 用 `server/client-ip.mjs`（`TRUSTED_PROXIES` 可配代理地址，默认只信回环）。注意骨架自身还没有接入限流与真实 IP 库定位，启用前按需补 |
 
 命令模板见 `deploy/README.md`；下面是手动流程，用于理解每一步在做什么。
 

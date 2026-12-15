@@ -5,6 +5,17 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# 与 public/_headers 的静态安全头保持一致（Netlify 作为回滚位时也生效）。
+# CSP 含构建期生成的内联脚本哈希，不在本文件硬编码：postbuild 会把完整站级策略写进
+# 发布目录的 _headers（Netlify 会读取发布目录里的 _headers，与 Cloudflare Pages 同语法）。
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
 # 静态资源长缓存；HTML 不缓存，保证发文后立即生效
 [[headers]]
   for = "/_astro/*"

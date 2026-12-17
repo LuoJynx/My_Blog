@@ -4,24 +4,27 @@ import { SITE } from '../consts';
 
 interface Props {
   headings: MarkdownHeading[];
+  title?: string;
 }
 
-const { headings } = Astro.props;
+const { headings, title = SITE.ui.article.tocTitle } = Astro.props;
 const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 ---
 
 {
   items.length > 1 && (
-    <aside class="toc" aria-label="文章目录">
-      <span class="toc__label">{SITE.ui.article.tocTitle}</span>
-      <nav class="toc__list">
+    <nav class="toc" aria-labelledby="toc-heading">
+      <span class="toc__label" id="toc-heading">{title}</span>
+      <ul class="toc__list" role="list">
         {items.map((heading) => (
-          <a class="toc__link" href={`#${heading.slug}`} data-depth={heading.depth}>
-            {heading.text}
-          </a>
+          <li>
+            <a class="toc__link" href={`#${heading.slug}`} data-depth={heading.depth}>
+              {heading.text}
+            </a>
+          </li>
         ))}
-      </nav>
-    </aside>
+      </ul>
+    </nav>
   )
 }
 

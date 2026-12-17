@@ -393,7 +393,7 @@ p {
   position: sticky;
   top: 0;
   z-index: 100;
-  height: var(--header-h);
+  min-height: var(--header-h);
   border-bottom: var(--hairline) solid transparent;
   background: var(--glass);
   transition: border-color var(--dur-fast) var(--ease-standard),
@@ -413,7 +413,7 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-6);
-  height: 100%;
+  min-height: var(--header-h);
   max-width: var(--container);
   margin-inline: auto;
   padding-inline: var(--sp-6);
@@ -1091,7 +1091,7 @@ html[data-theme='dark'] .feature__panel {
 .prose pre {
   position: relative;
   overflow-x: auto;
-  padding: var(--sp-5) var(--sp-6);
+  padding: var(--sp-10) var(--sp-6) var(--sp-5);
   border-radius: var(--r-md);
   border: var(--hairline) solid var(--separator);
   background: var(--surface-2) !important;
@@ -1158,6 +1158,10 @@ html[data-theme='dark'] .astro-code span {
 }
 
 @media (pointer: coarse) {
+  .prose pre {
+    padding-top: 58px;
+  }
+
   .copy-code {
     min-width: 44px;
     height: 44px;
@@ -1275,13 +1279,15 @@ picture {
 
 .article-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 14rem, 280px);
   gap: var(--sp-12);
   align-items: start;
   padding-block: var(--sp-10) 0;
 }
 
 .article-body {
+  grid-column: 1;
+  grid-row: 1;
   max-width: var(--content);
   min-width: 0;
 }
@@ -1298,8 +1304,13 @@ picture {
 }
 
 .toc {
+  grid-column: 2;
+  grid-row: 1;
   position: sticky;
   top: calc(var(--header-h) + var(--sp-6));
+  max-height: calc(100dvh - var(--header-h) - var(--sp-10));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   font-size: var(--type-footnote);
 }
 
@@ -1878,9 +1889,17 @@ picture {
     gap: 0;
   }
 
+  .article-body {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
   .toc {
+    grid-column: auto;
+    grid-row: auto;
     position: static;
-    order: -1;
+    max-height: none;
+    overflow-y: visible;
     margin-bottom: var(--sp-6);
     padding-bottom: var(--sp-4);
     border-bottom: var(--hairline) solid var(--separator);
@@ -1945,7 +1964,6 @@ picture {
 
   .post-row__date {
     grid-column: 1 / -1;
-    order: -1;
   }
 
   .post-row__arrow {

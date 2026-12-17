@@ -156,6 +156,8 @@ const jsonLd = {
           }
 
           <div class="article-layout">
+            <TableOfContents headings={headings} />
+
             <div class="article-body">
               <div class="prose">
                 <Content />
@@ -197,8 +199,6 @@ const jsonLd = {
 
               <Comments term={postKey} />
             </div>
-
-            <TableOfContents headings={headings} />
           </div>
         </article>
       </div>

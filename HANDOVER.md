@@ -210,6 +210,10 @@ Netlify 拉取 → npm run build → dist/
 | `date` | 是 | `YYYY-MM-DD` |
 | `updated` | 否 | 更新时间 |
 | `tags` | 否 | 数组 |
+| `lang` | 否 | 文章语言（`zh-CN` 默认 / `en`），控制页面 `lang`、日期格式与文章页辅助文案 |
+| `translationKey` | 否 | 同文译本关联键，中英文版本填相同键值时自动生成互链与 `hreflang` |
+| `series` | 否 | 系列文集名称；同系列文章自动归入 `/series/<名称>/` 与文内连载导航 |
+| `seriesOrder` | 否 | 系列内的章节序号（从 1 开始），留空按发布时间升序 |
 | `cover` | 否 | 封面图路径，如 `/images/xxx.jpg`；渲染为文章详情页头图，为空不渲染 |
 | `featured` | 否 | 首页精选（取第一篇） |
 | `quote` | 否 | 首页精选卡右侧引文；留空用站点默认句 |
@@ -495,13 +499,13 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 8. **首屏 loader**：未做。静态站首屏 <1s，人为遮挡与 `launching.md` 冲突，建议不做。
 9. ~~**搜索增强**~~ **已完成**：正文全文索引、相关性排序、摘要、命中高亮、ARIA combobox、↑↓/Home/End/Enter 键盘操作与焦点陷阱。
 10. ~~**封面渲染**~~ **已完成**：详情页头图 + 多档 `srcset` + `og:image`，见 5.7。列表缩略图与精选卡封面仍未做（等文章多了再谈）。原文保留：图片处理接入 `astro:assets` 的路线已放弃，改用 `scripts/optimize-covers.mjs`。
-11. **可访问性复测**：菜单与搜索已完成焦点管理；剩余屏幕阅读器朗读顺序、`/admin` 键盘走查与 200% 字号下的长文检查。
+11. ~~**可访问性复测**~~ **已完成（2026-12-17）**：CDP 实测屏幕阅读器朗读顺序/AXTree、`/admin` 键盘走查、200% 根字号与 640×500 缩放长文；已修目录 DOM 顺序与嵌套无名 `<nav>`、长文粘性目录 `max-height`、代码块复制按钮顶部间距。
 
 ### P3（长期）
 
-12. 系列文集（frontmatter 加 `series`，新增路由）。
-13. 多语言（`src/content/posts/zh|en`）。
-14. 自定义域名 + 备案（如需国内访问）。
+12. ~~系列文集~~ **已完成（2026-12-17）**：frontmatter `series` + `seriesOrder`，文章页 `SeriesNav` 与 `/series/`、`/series/[series]/` 路由（仅在存在系列时在文章页/归档底部显示入口）。
+13. ~~多语言~~ **已完成文章级方案（2026-12-17）**：frontmatter `lang`（`zh-CN`/`en`）+ `translationKey`（同文译本双向互链 + `hreflang`），英文文章自动切换日期/目录/互动/评论语言，`/posts/` 在存在多种语言时自动显示语言筛选（暂不拆全站 11 个 JSON 站点配置）。
+14. 自定义域名 + 备案（如需国内访问，仍缓办）。
 
 ### 托管迁移（Netlify → Cloudflare Pages）
 

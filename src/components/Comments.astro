@@ -7,20 +7,36 @@ interface Props {
    * 让讨论串失联；留空则退回按标题映射。
    */
   term?: string;
+  lang?: string;
+  ariaLabel?: string;
+  title?: string;
+  poweredBy?: string;
+  disabled?: string;
+  prompt?: string;
+  contactLink?: string;
 }
 
-const { term = '' } = Astro.props;
-const { repo, repoId, category, categoryId } = SITE.giscus;
 const ui = SITE.ui;
+const {
+  term = '',
+  lang = 'zh-CN',
+  ariaLabel = '评论',
+  title = ui.comments.title,
+  poweredBy = ui.comments.poweredBy,
+  disabled = ui.comments.disabled,
+  prompt = ui.comments.prompt,
+  contactLink = ui.comments.contactLink,
+} = Astro.props;
+const { repo, repoId, category, categoryId } = SITE.giscus;
 const configured = Boolean(repo && repoId && categoryId);
 const isDev = import.meta.env.DEV;
 const mapping = term ? 'specific' : 'og:title';
 ---
 
-<section class="comments" id="comments" aria-label="评论">
+<section class="comments" id="comments" aria-label={ariaLabel}>
   <div class="comments__head">
-    <h2>{ui.comments.title}</h2>
-    {configured && <span class="stat-text">{ui.comments.poweredBy}</span>}
+    <h2>{title}</h2>
+    {configured && <span class="stat-text">{poweredBy}</span>}
   </div>
 
   {
@@ -37,14 +53,14 @@ const mapping = term ? 'specific' : 'og:title';
       </div>
     ) : (
       <div class="comments__quiet">
-        <p>{ui.comments.disabled}</p>
-        <p>{ui.comments.prompt}<a href="/contact">{ui.comments.contactLink}</a>。</p>
+        <p>{disabled}</p>
+        <p>{prompt}<a href="/contact">{contactLink}</a></p>
       </div>
     )
   }
 </section>
 
-<script define:vars={{ configured, repo, repoId, category, categoryId, mapping, term }}>
+<script define:vars={{ configured, repo, repoId, category, categoryId, mapping, term, lang }}>
   if (configured) {
     const container = document.getElementById('giscus-container');
 
@@ -67,7 +83,7 @@ const mapping = term ? 'specific' : 'og:title';
       script.setAttribute('data-emit-metadata', '0');
       script.setAttribute('data-input-position', 'top');
       script.setAttribute('data-theme', theme);
-      script.setAttribute('data-lang', 'zh-CN');
+      script.setAttribute('data-lang', lang);
       script.setAttribute('data-loading', 'lazy');
       container.innerHTML = '';
       container.appendChild(script);

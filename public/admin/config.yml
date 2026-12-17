@@ -94,6 +94,23 @@ collections:
         required: false
         default: []
         hint: 2–4 个为宜，第一枚会用作主要话题
+      - name: lang
+        label: 文章语言
+        widget: select
+        required: false
+        default: 'zh-CN'
+        options:
+          - { label: '中文 (zh-CN)', value: 'zh-CN' }
+          - { label: 'English (en)', value: 'en' }
+        hint: 决定页面 lang 属性、日期格式与文章页辅助文案语言
+      - name: translationKey
+        label: 译文关联 ID
+        widget: string
+        required: false
+        hint: 可选。同篇文章的中/英文版本填相同英文短横线键值（如 hello-marginalia），页面会自动生成互链与 hreflang
+        pattern:
+          - '^(?:[a-z0-9]+(?:-[a-z0-9]+)*)?$'
+          - 只能使用小写字母、数字与短横线
       - name: series
         label: 系列名称
         widget: string

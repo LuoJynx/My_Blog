@@ -1,7 +1,7 @@
 ---
 import type { Post } from '../utils/posts';
 import { SITE } from '../consts';
-import { slugOf, formatDate, isoDate, readingTime } from '../utils/posts';
+import { slugOf, formatDate, isoDate, localeOf, readingTime } from '../utils/posts';
 import { coverOf } from '../utils/covers';
 
 interface Props {
@@ -19,16 +19,22 @@ const { post, index = 0, level = 3 } = Astro.props;
 const Heading = `h${level}` as 'h2' | 'h3';
 const { title, description, date, tags, series, cover: rawCover } = post.data;
 const seriesName = series?.trim();
+const locale = localeOf(post);
 const href = `/posts/${slugOf(post)}`;
 const minutes = readingTime(post.body);
 const cover = coverOf(rawCover);
 ---
 
-<a class:list={['post-row', 'reveal', cover && 'post-row--has-cover']} href={href} style={`--i:${Math.min(index, 8)}`}>
-  <time class="post-row__date" datetime={isoDate(date)}>{formatDate(date)}</time>
+<a class:list={['post-row', 'reveal', cover && 'post-row--has-cover']} href={href} lang={locale} style={`--i:${Math.min(index, 8)}`}>
+  <time class="post-row__date" datetime={isoDate(date)}>{formatDate(date, locale)}</time>
 
   <div class="post-row__main">
-    {seriesName && <span class="post-row__series">{SITE.ui.article.seriesLabel} · {seriesName}</span>}
+    {(seriesName || locale !== 'zh-CN') && (
+      <div class="post-row__eyebrow">
+        {seriesName && <span class="post-row__series">{SITE.ui.article.seriesLabel} · {seriesName}</span>}
+        {locale !== 'zh-CN' && <span class="post-row__lang">EN</span>}
+      </div>
+    )}
     <Heading class="post-row__title" style={`view-transition-name: post-${slugOf(post)}`}>{title}</Heading>
     <p class="post-row__desc">{description}</p>
     {
@@ -68,7 +74,7 @@ const cover = coverOf(rawCover);
     </svg>
   </span>
 
-  <span class="sr-only">，约 {minutes} 分钟阅读</span>
+  <span class="sr-only">{locale === 'en' ? `, ${minutes} min read` : `，约 ${minutes} 分钟阅读`}</span>
 </a>
 
 <style>

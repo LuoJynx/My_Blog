@@ -10,11 +10,14 @@ import { SITE } from '../../consts';
 import { coverOf } from '../../utils/covers';
 import { fill } from '../../utils/copy';
 import {
+  articleCopyOf,
   formatDate,
   getAdjacent,
   getPosts,
   getSeriesContext,
+  getTranslations,
   isoDate,
+  localeOf,
   postKeyOf,
   readingTime,
   slugOf,
@@ -54,25 +57,45 @@ const { Content, headings } = await render(post);
 const { title, description, date, updated, tags, cover } = post.data;
 const slug = slugOf(post);
 const postKey = postKeyOf(post);
+const postLang = localeOf(post);
+const copy = articleCopyOf(postLang);
+const translations = getTranslations(posts, post);
+const sameLangPosts = posts.filter((item) => localeOf(item) === postLang);
 const minutes = readingTime(post.body);
 const words = wordCount(post.body);
-const { prev, next } = await getAdjacent(posts, slug);
+const { prev, next } = await getAdjacent(sameLangPosts.length > 0 ? sameLangPosts : posts, slug);
 const seriesCtx = getSeriesContext(posts, post);
 const coverRender = coverOf(cover);
 
 const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 const coverUrl = coverRender ? `${siteUrl}${coverRender.src}` : undefined;
+const selfCanonical = `${siteUrl}/posts/${slug}`;
+const defaultAlt =
+  postLang === 'zh-CN'
+    ? selfCanonical
+    : translations.find((t) => t.lang === 'zh-CN')
+      ? `${siteUrl}${translations.find((t) => t.lang === 'zh-CN')!.href}`
+      : selfCanonical;
+const alternates =
+  translations.length > 0
+    ? [
+        { hreflang: postLang, href: selfCanonical },
+        ...translations.map((t) => ({ hreflang: t.lang, href: `${siteUrl}${t.href}` })),
+        { hreflang: 'x-default', href: defaultAlt },
+      ]
+    : [];
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: title,
   description,
+  inLanguage: postLang,
   datePublished: date.toISOString(),
   dateModified: (updated ?? date).toISOString(),
   author: { '@type': 'Person', name: SITE.author, url: siteUrl },
   publisher: { '@type': 'Organization', name: SITE.name },
-  mainEntityOfPage: `${siteUrl}/posts/${slug}`,
+  mainEntityOfPage: selfCanonical,
   keywords: tags.join(', '),
   wordCount: words,
   ...(coverUrl ? { image: [coverUrl] } : {}),
@@ -106,33 +129,53 @@ const jsonLd = {
       type="article"
       publishedTime={date.toISOString()}
       modifiedTime={(updated ?? date).toISOString()}
+      lang={postLang}
+      ogLocale={copy.ogLocale}
+      alternates={alternates}
     >
       <ReadingProgress />
 
       <div class="container">
         <article class="article-shell">
           <header class="article-head">
-            <a class="back-link" href="/posts">← {SITE.ui.article.backLink}</a>
+            <a class="back-link" href="/posts">← {copy.backLink}</a>
 
             <div class="article-head__meta" style="margin-top:20px">
-              <time datetime={isoDate(date)}>{formatDate(date)}</time>
+              <time datetime={isoDate(date)}>{formatDate(date, postLang)}</time>
               <span class="dot" aria-hidden="true" />
-              <span>{minutes} {SITE.ui.article.readingUnit}</span>
+              <span>{minutes} {copy.readingUnit}</span>
               <span class="dot" aria-hidden="true" />
-              <span>{words.toLocaleString('zh-CN')} {SITE.ui.article.wordUnit}</span>
+              <span>{words.toLocaleString(copy.numberLocale)} {copy.wordUnit}</span>
               {updated && (
                 <>
                   <span class="dot" aria-hidden="true" />
-                  <span>{SITE.ui.article.updatedPrefix} {formatDate(updated)}</span>
+                  <span>{copy.updatedPrefix} {formatDate(updated, postLang)}</span>
                 </>
               )}
             </div>
 
+            {translations.length > 0 && (
+              <div class="article-lang">
+                <span class="article-lang__label">{copy.translationPrefix}：</span>
+                {translations.map((t) => (
+                  <a
+                    class="article-lang__link"
+                    href={t.href}
+                    hreflang={t.lang}
+                    lang={t.lang}
+                    title={t.title}
+                  >
+                    {t.label}
+                  </a>
+                ))}
+              </div>
+            )}
+
             {seriesCtx && (
               <a class="article-series" href="#series-nav">
-                <span>{SITE.ui.article.seriesLabel} · {seriesCtx.name}</span>
+                <span>{copy.seriesLabel} · {seriesCtx.name}</span>
                 <span aria-hidden="true">·</span>
-                <span>{fill(SITE.ui.article.seriesProgress, { current: seriesCtx.index, total: seriesCtx.total })}</span>
+                <span>{fill(copy.seriesProgress, { current: seriesCtx.index, total: seriesCtx.total })}</span>
               </a>
             )}
 
@@ -168,7 +211,7 @@ const jsonLd = {
           }
 
           <div class="article-layout">
-            <TableOfContents headings={headings} />
+            <TableOfContents headings={headings} title={copy.tocTitle} />
 
             <div class="article-body">
               <div class="prose">
@@ -183,17 +226,31 @@ const jsonLd = {
                     </a>
                   ))}
                 </div>
-                <Engagement postKey={postKey} />
+                <Engagement
+                  postKey={postKey}
+                  likeLabel={copy.likeLabel}
+                  likedLabel={copy.likedLabel}
+                  viewsUnit={copy.viewsUnit}
+                  numberLocale={copy.numberLocale}
+                />
               </div>
 
-              {seriesCtx && <SeriesNav series={seriesCtx} currentSlug={slug} />}
+              {seriesCtx && (
+                <SeriesNav
+                  series={seriesCtx}
+                  currentSlug={slug}
+                  label={copy.seriesLabel}
+                  listTitle={copy.seriesListTitle}
+                  progressTemplate={copy.seriesProgress}
+                />
+              )}
 
               {
                 (prev || next) && (
-                  <nav class="prevnext" aria-label="相邻文章">
+                  <nav class="prevnext" aria-label={copy.adjacentAria}>
                     {prev ? (
                       <a class="prevnext__item" href={`/posts/${slugOf(prev)}`}>
-                        <span class="prevnext__label">← {SITE.ui.article.prev}</span>
+                        <span class="prevnext__label">← {copy.prev}</span>
                         <span class="prevnext__title">{prev.data.title}</span>
                       </a>
                     ) : (
@@ -201,7 +258,7 @@ const jsonLd = {
                     )}
                     {next ? (
                       <a class="prevnext__item prevnext__item--next" href={`/posts/${slugOf(next)}`}>
-                        <span class="prevnext__label">{SITE.ui.article.next} →</span>
+                        <span class="prevnext__label">{copy.next} →</span>
                         <span class="prevnext__title">{next.data.title}</span>
                       </a>
                     ) : (
@@ -211,7 +268,16 @@ const jsonLd = {
                 )
               }
 
-              <Comments term={postKey} />
+              <Comments
+                term={postKey}
+                lang={copy.giscusLang}
+                ariaLabel={copy.commentsAria}
+                title={copy.commentsTitle}
+                poweredBy={copy.commentsPoweredBy}
+                disabled={copy.commentsDisabled}
+                prompt={copy.commentsPrompt}
+                contactLink={copy.commentsContactLink}
+              />
             </div>
           </div>
         </article>

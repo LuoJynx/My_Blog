@@ -4,18 +4,29 @@ import { SITE } from '../consts';
 interface Props {
   /** 稳定键：文章改 slug 后计数不该清零，见 utils/posts 的 postKeyOf */
   postKey: string;
+  likeLabel?: string;
+  likedLabel?: string;
+  viewsUnit?: string;
+  numberLocale?: string;
 }
-const { postKey } = Astro.props;
 const ui = SITE.ui.engagement;
+const {
+  postKey,
+  likeLabel = ui.likeLabel,
+  likedLabel = ui.likedLabel,
+  viewsUnit = ui.viewsUnit,
+  numberLocale = 'zh-CN',
+} = Astro.props;
 ---
 
 <div
   class="engagement"
   data-key={postKey}
   data-endpoint={SITE.statsEndpoint}
-  data-like-label={ui.likeLabel}
-  data-liked-label={ui.likedLabel}
-  data-views-unit={ui.viewsUnit}
+  data-like-label={likeLabel}
+  data-liked-label={likedLabel}
+  data-views-unit={viewsUnit}
+  data-number-locale={numberLocale}
 >
   <button
     class="like-btn"
@@ -23,7 +34,7 @@ const ui = SITE.ui.engagement;
     type="button"
     data-liked="false"
     aria-pressed="false"
-    aria-label={ui.likeLabel}
+    aria-label={likeLabel}
   >
     <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <path
@@ -45,6 +56,7 @@ const ui = SITE.ui.engagement;
   const likeLabel = root?.dataset.likeLabel ?? '';
   const likedLabel = root?.dataset.likedLabel ?? '';
   const viewsUnit = root?.dataset.viewsUnit ?? '';
+  const numberLocale = root?.dataset.numberLocale ?? 'zh-CN';
   const likeBtn = document.getElementById('like-btn');
   const likeCount = document.getElementById('like-count');
   const viewCount = document.getElementById('view-count');
@@ -73,7 +85,7 @@ const ui = SITE.ui.engagement;
       }
     };
 
-    const format = (value: number) => new Intl.NumberFormat('zh-CN').format(value);
+    const format = (value: number) => new Intl.NumberFormat(numberLocale).format(value);
 
     const paint = (stats: Stats) => {
       likeCount.textContent = format(stats.likes);

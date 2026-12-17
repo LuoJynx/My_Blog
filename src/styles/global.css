@@ -1533,13 +1533,67 @@ picture {
   color: var(--text-tertiary);
 }
 
-/* ---------- 13b. Series ---------- */
+/* ---------- 13b. Series & Locale ---------- */
+.post-row__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-1);
+}
+
 .post-row__series {
   display: inline-block;
-  margin-bottom: var(--sp-1);
   font-size: var(--type-footnote);
   font-weight: 500;
   color: var(--accent-text);
+}
+
+.post-row__lang {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  border: var(--hairline) solid var(--separator-strong);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.filter-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-6);
+}
+
+.article-lang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  font-size: var(--type-footnote);
+  color: var(--text-secondary);
+}
+
+.article-lang__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--sp-3);
+  border: var(--hairline) solid var(--separator-strong);
+  border-radius: var(--r-pill);
+  font-size: var(--type-footnote);
+  font-weight: 500;
+  color: var(--accent-text);
+  transition: border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
+}
+
+.article-lang__link:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .article-series {
@@ -1712,10 +1766,15 @@ picture {
 
 @media (pointer: coarse) {
   .article-series,
+  .article-lang__link,
   .series-box__link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+
+  .article-lang__link {
+    padding-inline: var(--sp-4);
   }
 }
 

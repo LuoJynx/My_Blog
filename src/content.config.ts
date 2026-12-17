@@ -23,6 +23,10 @@ const posts = defineCollection({
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
+    /** 可选：文章语言（默认中文 zh-CN，可选 en） */
+    lang: z.enum(['zh-CN', 'en']).default('zh-CN'),
+    /** 可选：同文译本关联键，中英文版本填相同键值即可自动双向互链 */
+    translationKey: z.string().optional(),
     /** 可选：所属系列文集名称，同系列文章会在文章页与 /series/ 聚合展示 */
     series: z.string().optional(),
     /** 可选：在系列内的章节序号（从 1 开始），未填时按发布时间升序 */

@@ -4,11 +4,12 @@ import PostRow from '../../components/PostRow.astro';
 import CopyWithAdmin from '../../components/CopyWithAdmin.astro';
 import { SITE } from '../../consts';
 import { fill } from '../../utils/copy';
-import { collectSeries, collectTags, getPosts } from '../../utils/posts';
+import { collectLocales, collectSeries, collectTags, getPosts, localeOf, POST_LOCALE_LABELS } from '../../utils/posts';
 
 const posts = await getPosts();
 const tags = collectTags(posts);
 const seriesList = collectSeries(posts);
+const locales = collectLocales(posts);
 const copy = SITE.pages.posts;
 ---
 
@@ -31,19 +32,33 @@ const copy = SITE.pages.posts;
     }
 
     <div class="filter-bar" hidden={posts.length === 0}>
-      <div class="chip-list" id="filters" role="group" aria-label="按标签筛选">
-        <button class="chip" type="button" data-tag="all" data-active="true" aria-pressed="true">
-          {copy.filterAll}
-          <span class="filter-count">{posts.length}</span>
-        </button>
-        {
-          tags.map((tag) => (
-            <button class="chip" type="button" data-tag={tag.name} data-active="false" aria-pressed="false">
-              {tag.name}
-              <span class="filter-count">{tag.count}</span>
+      <div class="filter-groups">
+        <div class="chip-list" id="filters" role="group" aria-label="按标签筛选">
+          <button class="chip" type="button" data-tag="all" data-active="true" aria-pressed="true">
+            {copy.filterAll}
+            <span class="filter-count">{posts.length}</span>
+          </button>
+          {
+            tags.map((tag) => (
+              <button class="chip" type="button" data-tag={tag.name} data-active="false" aria-pressed="false">
+                {tag.name}
+                <span class="filter-count">{tag.count}</span>
+              </button>
+            ))
+          }
+        </div>
+        {locales.length > 1 && (
+          <div class="chip-list" id="lang-filters" role="group" aria-label="按语言筛选">
+            <button class="chip" type="button" data-lang="all" data-active="true" aria-pressed="true">
+              全部语言
             </button>
-          ))
-        }
+            {locales.map((loc) => (
+              <button class="chip" type="button" data-lang={loc} data-active="false" aria-pressed="false">
+                {POST_LOCALE_LABELS[loc]}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <p
         class="stat-text"
@@ -56,7 +71,7 @@ const copy = SITE.pages.posts;
     <div class="post-list" id="post-list">
       {
         posts.map((post, index) => (
-          <div class="post-item" data-tags={post.data.tags.join('|')}>
+          <div class="post-item" data-tags={post.data.tags.join('|')} data-lang={localeOf(post)}>
             <PostRow post={post} index={index} level={2} />
           </div>
         ))
@@ -151,26 +166,41 @@ const copy = SITE.pages.posts;
 
 <script>
   const filters = document.getElementById('filters');
+  const langFilters = document.getElementById('lang-filters');
   const list = document.getElementById('post-list');
   const count = document.getElementById('result-count');
   const empty = document.getElementById('empty-state');
 
   if (filters && list && count) {
-    const buttons = Array.from(filters.querySelectorAll<HTMLButtonElement>('button[data-tag]'));
+    const tagButtons = Array.from(filters.querySelectorAll<HTMLButtonElement>('button[data-tag]'));
+    const langButtons = Array.from(langFilters?.querySelectorAll<HTMLButtonElement>('button[data-lang]') ?? []);
     const items = Array.from(list.querySelectorAll<HTMLElement>('.post-item'));
+    let activeTag = 'all';
+    let activeLang = 'all';
 
-    const apply = (tag: string, push = true) => {
+    const apply = (nextTag = activeTag, nextLang = activeLang, push = true) => {
+      activeTag = nextTag;
+      activeLang = nextLang;
       let shown = 0;
 
       items.forEach((item) => {
         const tags = (item.dataset.tags ?? '').split('|').filter(Boolean);
-        const match = tag === 'all' || tags.includes(tag);
+        const lang = item.dataset.lang ?? 'zh-CN';
+        const matchTag = activeTag === 'all' || tags.includes(activeTag);
+        const matchLang = activeLang === 'all' || lang === activeLang;
+        const match = matchTag && matchLang;
         item.hidden = !match;
         if (match) shown += 1;
       });
 
-      buttons.forEach((button) => {
-        const active = button.dataset.tag === tag;
+      tagButtons.forEach((button) => {
+        const active = button.dataset.tag === activeTag;
+        button.dataset.active = String(active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+
+      langButtons.forEach((button) => {
+        const active = button.dataset.lang === activeLang;
         button.dataset.active = String(active);
         button.setAttribute('aria-pressed', String(active));
       });
@@ -183,24 +213,34 @@ const copy = SITE.pages.posts;
 
       if (push) {
         const url = new URL(window.location.href);
-        if (tag === 'all') url.searchParams.delete('tag');
-        else url.searchParams.set('tag', tag);
+        if (activeTag === 'all') url.searchParams.delete('tag');
+        else url.searchParams.set('tag', activeTag);
+        if (activeLang === 'all') url.searchParams.delete('lang');
+        else url.searchParams.set('lang', activeLang);
         history.replaceState({}, '', url);
       }
     };
 
-    buttons.forEach((button) => {
-      button.addEventListener('click', () => apply(button.dataset.tag ?? 'all'));
+    tagButtons.forEach((button) => {
+      button.addEventListener('click', () => apply(button.dataset.tag ?? 'all', activeLang));
     });
 
-    const initial = new URLSearchParams(window.location.search).get('tag');
-    if (initial && buttons.some((button) => button.dataset.tag === initial)) {
-      apply(initial, false);
+    langButtons.forEach((button) => {
+      button.addEventListener('click', () => apply(activeTag, button.dataset.lang ?? 'all'));
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const initialTag = params.get('tag');
+    const initialLang = params.get('lang');
+    const startTag = initialTag && tagButtons.some((b) => b.dataset.tag === initialTag) ? initialTag : 'all';
+    const startLang = initialLang && langButtons.some((b) => b.dataset.lang === initialLang) ? initialLang : 'all';
+    if (startTag !== 'all' || startLang !== 'all') {
+      apply(startTag, startLang, false);
     }
 
     document.getElementById('empty-reset')?.addEventListener('click', (event) => {
       event.preventDefault();
-      apply('all');
+      apply('all', 'all');
     });
   }
 </script>

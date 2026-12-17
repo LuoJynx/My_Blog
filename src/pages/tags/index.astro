@@ -2,10 +2,11 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE } from '../../consts';
 import { fill } from '../../utils/copy';
-import { collectTags, getPosts } from '../../utils/posts';
+import { collectSeries, collectTags, getPosts } from '../../utils/posts';
 
 const posts = await getPosts();
 const tags = collectTags(posts);
+const seriesList = collectSeries(posts);
 const copy = SITE.pages.tags;
 ---
 
@@ -39,7 +40,12 @@ const copy = SITE.pages.tags;
 
     <div class="archive-foot">
       <span class="stat-text">{fill(copy.footNote, { count: posts.length })}</span>
-      <a class="btn btn--quiet" href="/posts">{copy.footLink} →</a>
+      <div class="archive-foot__links">
+        {seriesList.length > 0 && (
+          <a class="btn btn--quiet" href="/series">{SITE.pages.series.title} →</a>
+        )}
+        <a class="btn btn--quiet" href="/posts">{copy.footLink} →</a>
+      </div>
     </div>
   </div>
 </BaseLayout>

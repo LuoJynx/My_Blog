@@ -6,7 +6,10 @@
     "updatedPrefix": "更新于",
     "readingUnit": "分钟阅读",
     "wordUnit": "字",
-    "tocTitle": "本文目录"
+    "tocTitle": "本文目录",
+    "seriesLabel": "系列",
+    "seriesProgress": "第 {current} / {total} 篇",
+    "seriesListTitle": "本系列目录"
   },
   "search": {
     "title": "搜索文章",

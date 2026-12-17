@@ -1,0 +1,59 @@
+---
+import { SITE } from '../consts';
+import { fill } from '../utils/copy';
+import { slugOf, type SeriesContext } from '../utils/posts';
+
+interface Props {
+  series: SeriesContext;
+  currentSlug: string;
+  label?: string;
+  listTitle?: string;
+  progressTemplate?: string;
+}
+
+const {
+  series,
+  currentSlug,
+  label = SITE.ui.article.seriesLabel,
+  listTitle = SITE.ui.article.seriesListTitle,
+  progressTemplate = SITE.ui.article.seriesProgress,
+} = Astro.props;
+
+const progress = fill(progressTemplate, { current: series.index, total: series.total });
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="series-box" id="series-nav" aria-labelledby="series-heading">
+  <div class="series-box__head">
+    <div>
+      <span class="series-box__eyebrow">{listTitle}</span>
+      <h2 class="series-box__title" id="series-heading">
+        <a href={`/series/${encodeURIComponent(series.name)}`}>{label} · {series.name}</a>
+      </h2>
+    </div>
+    <span class="stat-text">{progress}</span>
+  </div>
+
+  <ol class="series-box__list">
+    {
+      series.posts.map((item, idx) => {
+        const slug = slugOf(item);
+        const current = slug === currentSlug;
+        return (
+          <li class="series-box__item" data-current={String(current)}>
+            <span class="series-box__num" aria-hidden="true">{pad(idx + 1)}</span>
+            {current ? (
+              <span class="series-box__current" aria-current="page">
+                {item.data.title}
+              </span>
+            ) : (
+              <a class="series-box__link" href={`/posts/${slug}`}>
+                {item.data.title}
+              </a>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</section>

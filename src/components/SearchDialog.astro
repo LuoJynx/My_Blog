@@ -63,6 +63,7 @@ import { SITE } from '../consts';
     title: string;
     description: string;
     tags: string[];
+    series?: string;
     slug: string;
     date: string;
     text?: string;
@@ -113,6 +114,7 @@ import { SITE } from '../consts';
     const title = normalize(item.title);
     const description = normalize(item.description);
     const tags = normalize(item.tags.join(' '));
+    const series = normalize(item.series ?? '');
     const text = normalize(item.text ?? '');
 
     // 每个词都必须出现，否则不进入结果；分值越小越靠前。
@@ -120,6 +122,7 @@ import { SITE } from '../consts';
     for (const token of tokens) {
       if (title === token) score += 0;
       else if (title.includes(token)) score += 10;
+      else if (series && series.includes(token)) score += 15;
       else if (tags.includes(token)) score += 20;
       else if (description.includes(token)) score += 30;
       else if (text.includes(token)) score += 40;

@@ -1533,6 +1533,192 @@ picture {
   color: var(--text-tertiary);
 }
 
+/* ---------- 13b. Series ---------- */
+.post-row__series {
+  display: inline-block;
+  margin-bottom: var(--sp-1);
+  font-size: var(--type-footnote);
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.article-series {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+  font-size: var(--type-footnote);
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.article-series:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.series-box {
+  margin-top: var(--sp-10);
+  padding: var(--sp-5) var(--sp-6);
+  border: var(--hairline) solid var(--separator);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.series-box__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  padding-bottom: var(--sp-3);
+  border-bottom: var(--hairline) solid var(--separator);
+}
+
+.series-box__eyebrow {
+  display: block;
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+.series-box__title {
+  margin-top: 2px;
+  font-size: var(--type-callout);
+  font-weight: 600;
+  letter-spacing: var(--tracking-callout);
+}
+
+.series-box__title a:hover {
+  color: var(--accent-text);
+}
+
+.series-box__list {
+  list-style: none;
+  margin-top: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.series-box__item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  font-size: var(--type-subhead);
+  line-height: var(--lh-ui);
+}
+
+.series-box__num {
+  flex: none;
+  font-size: var(--type-footnote);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+.series-box__link {
+  color: var(--text-secondary);
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.series-box__link:hover {
+  color: var(--text);
+}
+
+.series-box__current {
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.series-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--sp-4);
+}
+
+.series-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-5) var(--sp-6);
+  border: var(--hairline) solid var(--separator);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  will-change: transform;
+  transition: border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-standard);
+}
+
+.series-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--separator-strong);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-sm);
+}
+
+.series-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-size: var(--type-footnote);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.series-card__name {
+  font-size: var(--type-title3);
+  letter-spacing: var(--tracking-title3);
+}
+
+.series-card__preview {
+  font-size: var(--type-subhead);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.series-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: baseline;
+  border-top: var(--hairline) solid var(--separator);
+}
+
+.series-row:last-child {
+  border-bottom: var(--hairline) solid var(--separator);
+}
+
+.series-row .post-row {
+  border-top: 0;
+  border-bottom: 0;
+}
+
+.series-row__num {
+  padding-top: var(--sp-6);
+  font-size: var(--type-footnote);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+.archive-foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+@media (pointer: coarse) {
+  .article-series,
+  .series-box__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 /* ---------- 14. Footer ---------- */
 .site-footer {
   margin-top: var(--sp-24);

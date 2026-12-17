@@ -23,6 +23,10 @@ const posts = defineCollection({
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
+    /** 可选：所属系列文集名称，同系列文章会在文章页与 /series/ 聚合展示 */
+    series: z.string().optional(),
+    /** 可选：在系列内的章节序号（从 1 开始），未填时按发布时间升序 */
+    seriesOrder: z.number().int().positive().optional(),
     cover: z.string().optional(),
     draft: z.boolean().default(false),
     featured: z.boolean().default(false),

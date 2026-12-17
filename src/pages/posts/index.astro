@@ -4,10 +4,11 @@ import PostRow from '../../components/PostRow.astro';
 import CopyWithAdmin from '../../components/CopyWithAdmin.astro';
 import { SITE } from '../../consts';
 import { fill } from '../../utils/copy';
-import { collectTags, getPosts } from '../../utils/posts';
+import { collectSeries, collectTags, getPosts } from '../../utils/posts';
 
 const posts = await getPosts();
 const tags = collectTags(posts);
+const seriesList = collectSeries(posts);
 const copy = SITE.pages.posts;
 ---
 
@@ -68,7 +69,12 @@ const copy = SITE.pages.posts;
 
     <div class="archive-foot">
       <span class="stat-text">{fill(copy.footNote, { count: posts.length })}</span>
-      <a class="btn btn--quiet" href="/tags">{copy.footLink} →</a>
+      <div class="archive-foot__links">
+        {seriesList.length > 0 && (
+          <a class="btn btn--quiet" href="/series">{SITE.pages.series.title} →</a>
+        )}
+        <a class="btn btn--quiet" href="/tags">{copy.footLink} →</a>
+      </div>
     </div>
   </div>
 </BaseLayout>

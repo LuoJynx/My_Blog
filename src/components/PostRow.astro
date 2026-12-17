@@ -1,5 +1,6 @@
 ---
 import type { Post } from '../utils/posts';
+import { SITE } from '../consts';
 import { slugOf, formatDate, isoDate, readingTime } from '../utils/posts';
 import { coverOf } from '../utils/covers';
 
@@ -16,7 +17,8 @@ interface Props {
 
 const { post, index = 0, level = 3 } = Astro.props;
 const Heading = `h${level}` as 'h2' | 'h3';
-const { title, description, date, tags, cover: rawCover } = post.data;
+const { title, description, date, tags, series, cover: rawCover } = post.data;
+const seriesName = series?.trim();
 const href = `/posts/${slugOf(post)}`;
 const minutes = readingTime(post.body);
 const cover = coverOf(rawCover);
@@ -26,6 +28,7 @@ const cover = coverOf(rawCover);
   <time class="post-row__date" datetime={isoDate(date)}>{formatDate(date)}</time>
 
   <div class="post-row__main">
+    {seriesName && <span class="post-row__series">{SITE.ui.article.seriesLabel} · {seriesName}</span>}
     <Heading class="post-row__title" style={`view-transition-name: post-${slugOf(post)}`}>{title}</Heading>
     <p class="post-row__desc">{description}</p>
     {

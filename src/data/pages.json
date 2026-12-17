@@ -22,6 +22,17 @@
     "singleLede": "共 {count} 篇文章，按发布时间倒序排列。",
     "singleFootLink": "返回标签列表"
   },
+  "series": {
+    "title": "系列",
+    "seoDescription": "按专题顺序阅读的连续文章合集。",
+    "lede": "{count} 个系列文集。同系列文章按章节顺序编排，适合从头连贯阅读。",
+    "empty": "还没有系列文章。在后台给文章填入相同的「系列名称」，就会自动汇总到这里。",
+    "footNote": "共 {count} 篇文章",
+    "footLink": "按时间浏览",
+    "backLink": "全部系列",
+    "singleLede": "共 {count} 篇，按连载顺序排列。",
+    "singleFootLink": "返回系列列表"
+  },
   "contact": {
     "title": "联系",
     "seoDescription": "联系 {author}：邮件、社交账号与留言表单。",

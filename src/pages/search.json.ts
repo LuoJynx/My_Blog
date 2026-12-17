@@ -28,6 +28,7 @@ export const GET: APIRoute = async () => {
     title: post.data.title,
     description: post.data.description,
     tags: post.data.tags,
+    series: post.data.series?.trim() ?? '',
     slug: slugOf(post),
     date: formatDate(post.data.date),
     /**

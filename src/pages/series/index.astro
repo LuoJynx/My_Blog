@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../consts';
+import { fill } from '../../utils/copy';
+import { collectSeries, formatDate, getPosts } from '../../utils/posts';
+
+const posts = await getPosts();
+const seriesList = collectSeries(posts);
+const copy = SITE.pages.series;
+---
+
+<BaseLayout title={copy.title} description={copy.seoDescription}>
+  <div class="container">
+    <header class="page-head">
+      <h1 class="page-title">{copy.title}</h1>
+      <p class="page-lede">{fill(copy.lede, { count: seriesList.length })}</p>
+    </header>
+
+    {
+      seriesList.length === 0 && (
+        <p class="empty-note">{copy.empty}</p>
+      )
+    }
+
+    <div class="series-grid">
+      {
+        seriesList.map((group, index) => (
+          <a
+            class="series-card reveal"
+            href={`/series/${encodeURIComponent(group.name)}`}
+            style={`--i:${Math.min(index, 8)}`}
+          >
+            <div class="series-card__meta">
+              <span>{group.count} 篇</span>
+              <span>更新于 {formatDate(group.latestDate)}</span>
+            </div>
+            <h2 class="series-card__name">{group.name}</h2>
+            <p class="series-card__preview">
+              {group.posts[0]?.data.title}
+            </p>
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="archive-foot">
+      <span class="stat-text">{fill(copy.footNote, { count: posts.length })}</span>
+      <a class="btn btn--quiet" href="/posts">{copy.footLink} →</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .archive-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 36px;
+    padding-top: 22px;
+    border-top: 0.5px solid var(--separator);
+  }
+</style>

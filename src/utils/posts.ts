@@ -85,3 +85,68 @@ export async function getAdjacent(posts: Post[], slug: string) {
     next: index >= 0 && index < posts.length - 1 ? posts[index + 1] : undefined,
   };
 }
+
+export interface SeriesGroup {
+  name: string;
+  count: number;
+  latestDate: Date;
+  posts: Post[];
+}
+
+export interface SeriesContext {
+  name: string;
+  index: number;
+  total: number;
+  posts: Post[];
+  prev?: Post;
+  next?: Post;
+}
+
+/** 汇总所有系列文集，系列内按 seriesOrder 升序（未填按发布时间升序） */
+export function collectSeries(posts: Post[]): SeriesGroup[] {
+  const map = new Map<string, Post[]>();
+  for (const post of posts) {
+    const name = post.data.series?.trim();
+    if (!name) continue;
+    const list = map.get(name) ?? [];
+    list.push(post);
+    map.set(name, list);
+  }
+  return [...map.entries()]
+    .map(([name, list]) => {
+      const ordered = [...list].sort(
+        (a, b) =>
+          (a.data.seriesOrder ?? Number.POSITIVE_INFINITY) -
+            (b.data.seriesOrder ?? Number.POSITIVE_INFINITY) ||
+          a.data.date.getTime() - b.data.date.getTime()
+      );
+      const latestDate = ordered.reduce(
+        (max, item) => (item.data.date > max ? item.data.date : max),
+        ordered[0].data.date
+      );
+      return { name, count: ordered.length, latestDate, posts: ordered };
+    })
+    .sort(
+      (a, b) =>
+        b.latestDate.getTime() - a.latestDate.getTime() || a.name.localeCompare(b.name, 'zh-CN')
+    );
+}
+
+/** 获取当前文章在所属系列中的位置与前后章 */
+export function getSeriesContext(posts: Post[], post: Post): SeriesContext | null {
+  const name = post.data.series?.trim();
+  if (!name) return null;
+  const group = collectSeries(posts).find((item) => item.name === name);
+  if (!group) return null;
+  const slug = slugOf(post);
+  const index = group.posts.findIndex((item) => slugOf(item) === slug);
+  if (index < 0) return null;
+  return {
+    name,
+    index: index + 1,
+    total: group.posts.length,
+    posts: group.posts,
+    prev: index > 0 ? group.posts[index - 1] : undefined,
+    next: index < group.posts.length - 1 ? group.posts[index + 1] : undefined,
+  };
+}

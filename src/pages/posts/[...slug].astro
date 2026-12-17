@@ -5,12 +5,15 @@ import TableOfContents from '../../components/TableOfContents.astro';
 import ReadingProgress from '../../components/ReadingProgress.astro';
 import Engagement from '../../components/Engagement.astro';
 import Comments from '../../components/Comments.astro';
+import SeriesNav from '../../components/SeriesNav.astro';
 import { SITE } from '../../consts';
 import { coverOf } from '../../utils/covers';
+import { fill } from '../../utils/copy';
 import {
   formatDate,
   getAdjacent,
   getPosts,
+  getSeriesContext,
   isoDate,
   postKeyOf,
   readingTime,
@@ -54,6 +57,7 @@ const postKey = postKeyOf(post);
 const minutes = readingTime(post.body);
 const words = wordCount(post.body);
 const { prev, next } = await getAdjacent(posts, slug);
+const seriesCtx = getSeriesContext(posts, post);
 const coverRender = coverOf(cover);
 
 const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
@@ -124,6 +128,14 @@ const jsonLd = {
               )}
             </div>
 
+            {seriesCtx && (
+              <a class="article-series" href="#series-nav">
+                <span>{SITE.ui.article.seriesLabel} · {seriesCtx.name}</span>
+                <span aria-hidden="true">·</span>
+                <span>{fill(SITE.ui.article.seriesProgress, { current: seriesCtx.index, total: seriesCtx.total })}</span>
+              </a>
+            )}
+
             <h1 class="article-title" style={`view-transition-name: post-${slug}`}>{title}</h1>
             <p class="article-desc">{description}</p>
           </header>
@@ -173,6 +185,8 @@ const jsonLd = {
                 </div>
                 <Engagement postKey={postKey} />
               </div>
+
+              {seriesCtx && <SeriesNav series={seriesCtx} currentSlug={slug} />}
 
               {
                 (prev || next) && (

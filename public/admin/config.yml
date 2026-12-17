@@ -94,6 +94,18 @@ collections:
         required: false
         default: []
         hint: 2–4 个为宜，第一枚会用作主要话题
+      - name: series
+        label: 系列名称
+        widget: string
+        required: false
+        hint: 可选。同系列文章填相同名称，会自动生成系列导航与 /series/ 合集页
+      - name: seriesOrder
+        label: 系列序号
+        widget: number
+        value_type: int
+        min: 1
+        required: false
+        hint: 可选。系列内章节序号（从 1 开始）；留空按发布日期排序
       - name: cover
         label: 封面图
         widget: image
@@ -541,6 +553,41 @@ collections:
               - name: singleFootLink
                 label: 单个标签页底部链接
                 widget: string
+          - name: series
+            label: 系列页
+            widget: object
+            fields:
+              - name: title
+                label: 页面标题
+                widget: string
+              - name: seoDescription
+                label: 页面描述（SEO）
+                widget: text
+              - name: lede
+                label: 导语
+                widget: text
+                hint: '{count} 会替换成系列数'
+              - name: empty
+                label: 无系列提示
+                widget: text
+                required: false
+              - name: footNote
+                label: 底部说明
+                widget: string
+                hint: '{count} 会替换成文章数'
+              - name: footLink
+                label: 底部链接文字
+                widget: string
+              - name: backLink
+                label: 单个系列页返回链接
+                widget: string
+              - name: singleLede
+                label: 单个系列页导语
+                widget: text
+                hint: '{count} 会替换成篇数'
+              - name: singleFootLink
+                label: 单个系列页底部链接
+                widget: string
           - name: contact
             label: 联系页
             widget: object
@@ -737,6 +784,16 @@ collections:
                 hint: 例如「字」，会显示成「471 字」
               - name: tocTitle
                 label: 目录标题
+                widget: string
+              - name: seriesLabel
+                label: 系列标签前缀
+                widget: string
+              - name: seriesProgress
+                label: 系列进度格式
+                widget: string
+                hint: '{current} 与 {total} 会替换为当前篇序号与总篇数'
+              - name: seriesListTitle
+                label: 文章内系列目录标题
                 widget: string
           - name: search
             label: 搜索面板

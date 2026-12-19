@@ -280,6 +280,7 @@ posts/[...slug].astro：<figure class="article-cover"><picture><source webp><img
 ```
 
 - **为什么不用 `astro:assets`**：后台上传落在 `public/`，Astro 不处理 `public` 里的图片；把 `media_folder` 挪进 `src/` 会让 Sveltia 后台的图片预览失效。这里改成构建前统一压缩，后台零感知。
+- **只给封面生成变体**：脚本会先扫 `src/content/posts/*.md` 的 frontmatter `cover` 字段，只处理这些图；正文配图直接引用原图，不生成变体（否则每张图白多 8 个文件，很快撞上 Pages 每站 20000 文件的上限）。`_opt/` 里不再需要的变体会被自动清掉。封面在清单里找不到时 `coverOf` 退回原图，页面不会报错。
 - 变体只压不放大（原图窄于 1600 就不出 1600 档）；`sharp` 已显式列入 devDependencies，避免依赖 Astro 的可选依赖。
 - 档位用途：240/480 给列表缩略图与窄屏，800/1600 给文章头图与 `og:image`；WebP 由 `<source type="image/webp">` 优先命中，不支持的浏览器回落 jpg。
 - 渲染约束：与正文同宽（`--content` 700px）、16:9 不裁切、显式 `width`/`height` 防 CLS、`loading="eager"` + `fetchpriority="high"`（头图是 LCP 元素）、装饰图 `alt=""`。

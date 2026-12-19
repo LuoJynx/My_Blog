@@ -320,6 +320,13 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 
 均为 256kbps MP3，合计约 12.8MB。**新增曲目时同步更新此表**，保留来源与授权凭证。
 
+**文章配图与封面来源**（同为 Pixabay Content License）：
+
+| 文件 | 用途 | 作者 | 来源页 |
+| --- | --- | --- | --- |
+| `study-reflection-cover.jpg` | 《十大周·学习感悟》封面 | AV_Photographer | https://pixabay.com/photos/darkness-studies-pen-notebook-3273480/ |
+| `exam-report-2026-12.webp` | 同文配图（用户提供的成绩报告，已涂去姓名与准考证号，无损 WebP） | 用户自制 | — |
+
 ### 5.9 分享卡片（Open Graph）
 
 - **`og:type` 按页面类型给**：`BaseLayout` 的 `type` 属性默认 `website`，只有文章详情页传 `article`。之前是「非首页一律 article」，关于页、标签页、列表页都被标成了文章。

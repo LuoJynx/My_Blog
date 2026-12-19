@@ -109,7 +109,7 @@ Blog/
     │   ├── tags/index.astro        # 标签索引
     │   ├── tags/[tag].astro        # 单标签列表
     │   ├── about.astro             # 关于
-    │   ├── contact.astro           # 联系（渠道由 settings 驱动 + 留言表单）
+    │   ├── contact.astro           # 联系（渠道由 settings 驱动 + 留言表单；渠道行为图标+平台名+副标题，社交链接从 URL 提取 @用户名；表单 noValidate，自管内联校验：HIG 红描边+红晕、提示平滑展开、微抖、聚焦首个错误、输入即清除）
     │   ├── admin/index.astro       # 后台入口（真路由，非 public 静态文件）
     │   ├── 404.astro
     │   ├── robots.txt.ts           # 构建期生成，sitemap 跟随 Astro.site

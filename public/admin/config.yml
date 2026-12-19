@@ -646,6 +646,19 @@ collections:
               - name: formMessagePlaceholder
                 label: 内容输入提示
                 widget: text
+              - name: formNameError
+                label: 称呼未填提示
+                widget: string
+              - name: formEmailError
+                label: 邮箱无效提示
+                widget: string
+              - name: formMessageError
+                label: 内容未填提示
+                widget: string
+              - name: socialFallback
+                label: 社交链接副标题
+                widget: string
+                hint: 链接里识别不出用户名时显示，例如「访问主页」
               - name: submit
                 label: 发送按钮
                 widget: string

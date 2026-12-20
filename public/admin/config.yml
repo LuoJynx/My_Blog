@@ -22,6 +22,18 @@ backend:
 media_folder: public/images
 public_folder: /images
 
+# 后台上传时在浏览器内自动处理（Sveltia 内置，不经过服务器）：
+# 宽度超过 2000px 的图片等比缩小，统一转 WebP（质量 85），文件后缀随之改为 .webp。
+# 动图（GIF / 动态 WebP / APNG）与 SVG 跳过；仓库里的原有图片不受影响。
+media_library:
+  name: default
+  config:
+    transformations:
+      raster_image:
+        format: webp
+        quality: 85
+        width: 2000
+
 # 绑定自定义域名后，把这三处一起改成正式域名。
 site_url: https://marginalia-jin.pages.dev
 display_url: https://marginalia-jin.pages.dev

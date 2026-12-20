@@ -225,6 +225,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 
 - 入口：`/admin`（`src/pages/admin/index.astro` 真路由，开发与生产行为一致）。
 - 引擎：Sveltia CMS 5.7.5，GitHub 后端，直接向仓库提交。
+- **上传自动压缩**：`public/admin/config.yml` 的 `media_library.config.transformations.raster_image` 让 Sveltia 在浏览器里把上传的图片缩到 ≤2000px 宽并转 WebP（`quality: 85`），文件名后缀同步改为 `.webp`（动图与 SVG 跳过）。不经过服务器，也不影响仓库原有图片；替换旧 `.jpg` 资源时若后缀变化，Sveltia 会提示不匹配，删掉旧图再传即可。
 - **脚本自托管**：`public/admin/vendor/@sveltia/cms@5.7.5/`（入口 `dist/sveltia-cms.js` + `dist/chunks/` + `locales/zh-CN.json` + `package.json`）。目录名必须保留 `@sveltia/cms@<版本>` 的形状——CMS 用自己的 URL 规则解析懒加载 chunk，路径对不上就回落到 `unpkg.com`（国内经常连不上）。实测阻断 unpkg + jsDelivr 后后台仍能打开。
 - 升级步骤：从 npm 取 `@sveltia/cms@<新版本>` 的 tgz → 解包 → 换掉上述目录（跳过 `*.map`）、只留 `locales/zh-CN.json` → 同步改 `src/pages/admin/index.astro` 的 `CMS_VERSION` → `npm run check && npm run build`。入口脚本带内容哈希，换文件即换 URL，浏览器不会卡在旧版本。
 - `tsconfig.json` 的 `exclude` 里有 `public/admin/vendor`：那个目录是第三方压缩代码，别让类型检查去读它。
@@ -268,7 +269,7 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 ### 5.7 封面图
 
 ```
-后台传图 → public/images/xxx.jpg
+后台传图（Sveltia 自动缩到 ≤2000px 宽并转 WebP）→ public/images/xxx.webp
    ↓  npm run build 的 prebuild / npm run dev 的 predev
 scripts/optimize-covers.mjs：sharp 压成 240/480/800/1600 四档，每档 jpg + webp，
                              清单写到 .cache/covers-manifest.json

@@ -5,6 +5,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # TypeScript 7 与 @astrojs/language-server 的 peer（typescript <7）不兼容；
+      # Astro 大版本升级手动评估后再做，避免自动 PR 噪音。
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      - dependency-name: astro
+        update-types: ['version-update:semver-major']
     groups:
       astro:
         patterns:

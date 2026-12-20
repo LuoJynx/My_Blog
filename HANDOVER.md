@@ -39,7 +39,7 @@
 
 - 无前端框架、无 CSS 框架、无运行时依赖；JS 仅少量原生模块脚本。
 - 代码高亮用 Astro 内置 Shiki，双主题（浅色 **`github-light-high-contrast`** / 深色 `github-dark-dimmed`）。浅色不用普通 `github-light`：它的注释 `#6a737d` 在 `--surface-2`（#f5f5f7）上只有 4.42:1，字符串 / 关键字 / 数字也都低于 4.5:1；高对比版全部 token ≥ 4.63:1。深色 `github-dark-dimmed` 的正文 token 在 #141416 上均 ≥ 4.75:1。
-- 内容后台为 Sveltia CMS **5.7.5，自托管**在 `public/admin/vendor/@sveltia/cms@5.7.5/`（入口 + chunk + 中文语言包，约 3.3MB），启动时从本站加载，不依赖 unpkg 是否可达；见 5.3。
+- 内容后台为 Sveltia CMS **5.13.0，自托管**在 `public/admin/vendor/@sveltia/cms@5.13.0/`（入口 + chunk + Service Worker + 中文语言包，约 3.6MB），启动时从本站加载，不依赖 unpkg 是否可达；见 5.3。
 - Node 18+（开发使用 Node 22）。
 
 ### 常用命令
@@ -109,7 +109,7 @@ Blog/
     │   ├── tags/index.astro        # 标签索引
     │   ├── tags/[tag].astro        # 单标签列表
     │   ├── about.astro             # 关于
-    │   ├── contact.astro           # 联系（渠道由 settings 驱动 + 留言表单；渠道行为图标+平台名+副标题，社交链接从 URL 提取 @用户名；表单 noValidate，自管内联校验：HIG 红描边+红晕、提示平滑展开、微抖、聚焦首个错误、输入即清除）
+    │   ├── contact.astro           # 联系（渠道由 settings 驱动 + 留言表单；渠道行为图标+平台名+副标题，社交链接从 URL 提取 @用户名；表单 novalidate，自管内联校验：HIG 红描边+红晕、提示平滑展开、微抖、聚焦首个错误、输入即清除）
     │   ├── admin/index.astro       # 后台入口（真路由，非 public 静态文件）
     │   ├── 404.astro
     │   ├── robots.txt.ts           # 构建期生成，sitemap 跟随 Astro.site
@@ -224,15 +224,16 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 ### 5.3 内容后台
 
 - 入口：`/admin`（`src/pages/admin/index.astro` 真路由，开发与生产行为一致）。
-- 引擎：Sveltia CMS 5.7.5，GitHub 后端，直接向仓库提交。
+- 引擎：Sveltia CMS 5.13.0，GitHub 后端，直接向仓库提交。
 - **上传自动压缩**：`public/admin/config.yml` 的 `media_library.config.transformations.raster_image` 让 Sveltia 在浏览器里把上传的图片缩到 ≤2000px 宽并转 WebP（`quality: 85`），文件名后缀同步改为 `.webp`（动图与 SVG 跳过）。不经过服务器，也不影响仓库原有图片；替换旧 `.jpg` 资源时若后缀变化，Sveltia 会提示不匹配，删掉旧图再传即可。
-- **脚本自托管**：`public/admin/vendor/@sveltia/cms@5.7.5/`（入口 `dist/sveltia-cms.js` + `dist/chunks/` + `locales/zh-CN.json` + `package.json`）。目录名必须保留 `@sveltia/cms@<版本>` 的形状——CMS 用自己的 URL 规则解析懒加载 chunk，路径对不上就回落到 `unpkg.com`（国内经常连不上）。实测阻断 unpkg + jsDelivr 后后台仍能打开。
-- 升级步骤：从 npm 取 `@sveltia/cms@<新版本>` 的 tgz → 解包 → 换掉上述目录（跳过 `*.map`）、只留 `locales/zh-CN.json` → 同步改 `src/pages/admin/index.astro` 的 `CMS_VERSION` → `npm run check && npm run build`。入口脚本带内容哈希，换文件即换 URL，浏览器不会卡在旧版本。
+- **脚本自托管**：`public/admin/vendor/@sveltia/cms@5.13.0/`（入口 `dist/sveltia-cms.js` + `dist/sveltia-cms-sw.js` + `dist/chunks/` + `locales/zh-CN.json` + `package.json`）。目录名必须保留 `@sveltia/cms@<版本>` 的形状——CMS 用自己的 URL 规则解析懒加载 chunk，路径对不上就回落到 `unpkg.com`（国内经常连不上）。实测阻断 unpkg + jsDelivr 后后台仍能打开。
+- 升级步骤：从 npm 取 `@sveltia/cms@<新版本>` 的 tgz → 解包 → 换掉上述目录（跳过 `*.map`，保留 `dist/sveltia-cms-sw.js`）、只留 `locales/zh-CN.json` → 同步改 `src/pages/admin/index.astro` 的 `CMS_VERSION` → `npm run check && npm run build`。入口脚本带内容哈希，换文件即换 URL，浏览器不会卡在旧版本。
 - `tsconfig.json` 的 `exclude` 里有 `public/admin/vendor`：那个目录是第三方压缩代码，别让类型检查去读它。
+- **留言箱**：`/admin/inbox/`（`src/pages/admin/inbox.astro`）查看/删除联系表单留言。复用 `/admin` 的 GitHub 登录态（`localStorage['sveltia-cms.user'].token`），也可手动粘贴令牌；服务端 `GET/DELETE /api/contact` 会先调 GitHub API 校验令牌对仓库有 `admin` 权限。页面 `noindex`、不进 sitemap。
 - 两个集合（`public/admin/config.yml`）：
   - `posts`：文章，字段与 frontmatter 一一对应；使用 Simple Workflow，Save 直接提交 `main`，用 `draft` 控制是否上线。
-  - `settings`：**9 个独立文件、9 个独立入口**——站点 / 导航 / 首页 / 作者 / 联系方式 / 关于页 / 页面文案 / 页脚 / 社交链接，分别对应 `src/data/*.json`。每个板块单独一页表单，不必在长表单里翻找。字段见第 6 节。
-- 鉴权：GitHub OAuth App「边际博客后台」，回调固定 `https://api.netlify.com/auth/done`，在 Netlify Site configuration → Access & security → OAuth 安装 GitHub provider。
+  - `settings`：**11 个独立文件、11 个独立入口**——站点 / 导航 / 首页 / 作者 / 联系方式 / 关于页 / 页面文案 / 页脚 / 社交链接 / 界面文案 / 音乐，分别对应 `src/data/*.json`。每个板块单独一页表单，不必在长表单里翻找。字段见第 6 节。
+- 鉴权：`auth_methods: [token]`，登录页点「使用访问令牌登录」粘贴 GitHub PAT。建议用**仅限 `My_Blog` 仓库 Contents 读写**的 fine-grained token；留言箱另需仓库 admin 权限。令牌只存在浏览器 localStorage，不入库。
 - 未填 `repo` 时页面显示配置引导，而不是无法登录的界面。
 
 ### 5.4 本机写作台
@@ -342,7 +343,7 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 - **长缓存靠内容哈希失效**：`src/utils/asset-hash.mjs` 的 `assetUrl()` 读文件算 sha1 前 8 位，输出 `/audio/x.mp3?v=1be503e4` 这种地址。内容不变就命中缓存，换文件即换 URL，不需要改文件名。
 - 用到的位置：`covers.ts`（src / srcset / webpSrcset）、`MusicPlayer.astro`（音频）、`rehype-content.mjs`（正文里的 `/images/...` 图片）、后台 CMS 入口脚本。
 - 直接引用 `public/` 下文件的新代码**都要过一遍 `assetUrl()`**，否则换了文件浏览器可能还拿旧的。
-- 安全头（同文件 `/*` 段）：`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: SAMEORIGIN`、`Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`；`/admin/*` 另有 `X-Robots-Tag: noindex, nofollow`。
+- 安全头（同文件 `/*` 段）：`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: SAMEORIGIN`、`Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`、`Strict-Transport-Security: max-age=31536000; includeSubDomains`；`/admin/*` 另有 `X-Robots-Tag: noindex, nofollow`。
 - **CSP 由构建生成，不写在源文件里**：`npm run build` 的 `postbuild` 调 `scripts/build-csp.mjs`，扫描 `dist/**/*.html` 里所有可执行内联脚本（Astro 会把小组件脚本内联成 `<script type="module">`）算 SHA-256 哈希，拼成站级 `Content-Security-Policy` 插进 `dist/_headers` 的 `/*` 段。策略为 `default-src 'self'`、`script-src 'self' https://giscus.app <全部内联脚本哈希>`（无 `unsafe-inline`/`unsafe-eval`，`script-src-attr 'none'`）、`style-src 'self' 'unsafe-inline' https://giscus.app`（内联 style 属性只能放行 `'unsafe-inline'`，Giscus 会往父页注入样式表）、`font-src 'self' https://cdn.jsdelivr.net`（Sveltia 界面字体）、`connect-src 'self' data: blob: https://giscus.app https://api.github.com https://raw.githubusercontent.com https://unpkg.com https://www.githubstatus.com`、`frame-src https://giscus.app`、`media-src 'self'`、`img-src` 同源 + data/blob + GitHub 图片域、`object-src 'none'`、`base-uri 'self'`、`form-action 'self' mailto:`、`frame-ancestors 'self'`。**改任何前端内联脚本后必须重新 `npm run build`，CSP 哈希才会更新**；`astro dev` 和 `astro preview` 不读 `_headers`，验证 CSP 要用 `npm run build` 后用带 `_headers` 的静态服务器或直接线上。后台 logo 已改为相对路径 `/favicon.svg`，CSP 哈希构建脚本在 CI 上自动生成，提交时不要手改 `dist/`。
 
 ### 5.11 文章地址迁移（slug / 标题改名）
@@ -354,6 +355,7 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 - **评论**：Giscus 由 `data-mapping: og:title` 改成 `specific` + `data-term=<postKey>`，改标题或地址都不会丢掉讨论串。
 - 正确操作顺序（后台即可，不用开终端）：改 URL 片段前，先把当前片段抄进「文章 ID」；改完把旧片段填进「旧地址」；保存。
 - **一次性代价**：从 `og:title` 切到 `specific` 之后，之前按标题建的讨论串不再显示。切换时仓库里只有一篇文章、没有评论，所以没有内容损失；以后再切换映射要按同样思路评估。
+- **删除文章**：除了删 Markdown，还要①删 `post_stats` 里对应 slug 的统计行；②在 `public/_redirects` 补一条旧地址 → `/posts/` 的 301（Cloudflare Pages 静态资产缓存最长一周，删文件后旧 URL 可能仍被边缘缓存吐出来，redirect 可立刻接管；pages.dev 无 zone 不能按 URL purge）。
 
 ### 5.12 `/api` 限流
 
@@ -364,9 +366,12 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 | `GET /api/stats` | `stats:get` | 120 次 / 分钟 |
 | `POST /api/stats` | `stats:post` | 30 次 / 分钟（点赞 ±1、阅读量 +1，防止脚本刷量） |
 | `POST /api/contact` | `contact:post` | 10 次 / 10 分钟（防表单灌水；蜜罐与长度校验仍在） |
+| `GET /api/contact` | `contact:read` | 30 次 / 分钟（需仓库 admin 令牌） |
+| `DELETE /api/contact` | `contact:read` | 30 次 / 分钟（需仓库 admin 令牌） |
 | `GET /api/daylight` | `daylight:get` | 60 次 / 分钟（`env.DB` 未绑定时跳过限流，主题回退不受影响） |
 
 - 存储：D1 表 `api_rate_limits(bucket TEXT, window_start INTEGER, hits INTEGER, PRIMARY KEY(bucket, window_start))`，首次调用自动 `CREATE TABLE IF NOT EXISTS`；UPSERT `RETURNING hits` 单语句原子计数，固定窗口。bucket = SHA-256(`scope:客户端IP`) 前 32 位十六进制，**不存原始 IP**。客户端 IP 取 Cloudflare 注入的 `cf-connecting-ip`，本地/其它环境退回 `x-forwarded-for` 第一段。
+- **建表脚本**：`scripts/db/schema.sql` 汇总 `post_stats`、`contact_messages`、`api_rate_limits` 三张表；初始化/重建时执行 `wrangler d1 execute marginalia-stats --remote --file=scripts/db/schema.sql`。生产与预览已分别绑定 `marginalia-stats` / `marginalia-stats-preview`，避免预览部署写生产库。
 - 超限响应：`429` JSON `{ error: '…', retryAfter: 秒 }`，带 `Retry-After`、`X-RateLimit-Limit`、`X-RateLimit-Remaining: 0`、`X-RateLimit-Reset`（Unix 秒），`cache-control: no-store`。`Engagement.astro` 收到非 2xx 会退回本地计数；`contact.astro` 直接展示 JSON 里的 `error` 文案（已写成中文提示）。
 - 限流器自身异常（表损坏/DDL 失败/D1 不可用）时**放行并 `console.error('[rate-limit]', …)`**；约 2% 的请求顺手清理超过 1 天的旧窗口行，不需要定时任务。
 - 迁移：表是标准 SQL；搬到腾讯云时把 `enforceRateLimit()` 换成对应后端（Redis/SQLite）的实现，端点调用处不改。
@@ -409,14 +414,14 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 - `url`：兜底域名，**实际以 `astro.config.mjs` 的 `site` 为准**（`Astro.site ?? SITE.url`）。
 - `FALLBACK_NAV`：导航兜底，只在后台把 `nav` 清空时生效。
 - `giscus`：**已配置**，四个值都填好了，讨论串按**文章稳定 id** 建（`data-mapping: specific` + `data-term=<id>`，见 5.11）。仓库已转 public、Discussions 已启用、App 已授权。
-- `statsEndpoint`：点赞与阅读量端点，当前为空。
-- `formEndpoint`：联系表单端点，当前为空。
+- `statsEndpoint`：点赞与阅读量端点，当前为 `/api/stats`（Cloudflare Pages Function + D1）。
+- `formEndpoint`：联系表单端点，当前为 `/api/contact`（Cloudflare Pages Function + D1）；留言在 `/admin/inbox/` 查看/删除。
 
 ### 6.3 其他
 
 | 文件 | 关键内容 |
 | --- | --- |
-| `astro.config.mjs` | `site: process.env.SITE_URL ?? 旧 Netlify 域名`；`trailingSlash: 'ignore'`；`build.format: 'directory'`；sitemap 过滤 `/admin` |
+| `astro.config.mjs` | Astro 7；`site: process.env.SITE_URL ?? 兜底域名`；`trailingSlash: 'ignore'`；`build.format: 'directory'`；sitemap 过滤 `/admin`；Markdown 用 `@astrojs/markdown-remark` 的 `unified()` 处理器挂 rehype 插件（表格横滚、正文图片懒加载/内容哈希） |
 | `netlify.toml` | **保留作最后回滚位**（Netlify 免费额度耗尽，约 2027-01 恢复）。Cloudflare 与 Nginx 都忽略它，不构成搬迁障碍；已补 `/*` 的静态安全头（nosniff / Referrer-Policy / X-Frame-Options / Permissions-Policy），CSP 依赖 postbuild 写进 `dist/_headers` 的站级策略（Netlify 读发布目录的 `_headers`，与 Pages 同语法） |
 | `public/_headers` | Cloudflare Pages 缓存/安全头；`/_astro/*` 长缓存，`/admin/*` noindex |
 | `public/admin/config.yml` | 两个集合；**YAML 只能用 `#` 注释**；`auth_methods: [token]`，不再依赖 Netlify OAuth |
@@ -499,8 +504,8 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 ### P1（内容与互动）
 
 4. **Giscus 评论**：在 giscus.app 取四个值填入 `src/consts.ts` 的 `giscus`。
-5. **点赞/阅读量**：填 `statsEndpoint`（Supabase 等免费层）；不填则仅本地计数。
-6. **联系表单**：填 `formEndpoint`（Formspree 等）；不填则走 mailto 草稿。
+5. ~~**点赞/阅读量**~~ **已完成**：`statsEndpoint` 指向 `/api/stats`（Pages Function + D1），失败时回退本地计数。
+6. ~~**联系表单**~~ **已完成**：`formEndpoint` 指向 `/api/contact`（Pages Function + D1），留言在 `/admin/inbox/` 查看/删除；留空时退化为 mailto 草稿。
 
 ### P2（体验增强）
 
@@ -722,7 +727,7 @@ git push -f origin main
 | --- | --- | --- |
 | `functions/api/*.js`（Pages Functions） | 仓库 `functions/` | 逐个改写成 Node/Deno 的普通 HTTP 处理函数；代码里用的是标准 `Request`/`Response`，业务逻辑基本不用动 |
 | `request.cf`（位置、时区、国家） | `functions/api/daylight.js` | Cloudflare 专有。腾讯云换成自建 IP 库（或腾讯位置服务），或干脆去掉这个功能、退回系统偏好；取客户端 IP 用 `server/client-ip.mjs`（只信任 `TRUSTED_PROXIES`，默认回环 127.0.0.1/::1，从右往左跳过可信代理取 XFF，忽略客户端伪造的左侧条目） |
-| `env.DB`（Cloudflare D1：`marginalia-stats`） | `functions/api/stats.js`、`functions/api/contact.js`；`daylight.js` 与全部端点的限流共用 `api_rate_limits` 表 | Cloudflare 专有绑定。`post_stats`、`contact_messages`、`api_rate_limits` 表为标准 SQL，腾讯云换成 SQLite / PostgreSQL，替换 `createStatsStore()` / `createContactStore()` 与 `_lib/rate-limit.js` 的实现 |
+| `env.DB`（Cloudflare D1：生产 `marginalia-stats` / 预览 `marginalia-stats-preview`） | `functions/api/stats.js`、`functions/api/contact.js`；`daylight.js` 与全部端点的限流共用 `api_rate_limits` 表 | Cloudflare 专有绑定。表结构见 `scripts/db/schema.sql`（`post_stats`、`contact_messages`、`api_rate_limits`），腾讯云换成 SQLite / PostgreSQL，替换 `createStatsStore()` / `createContactStore()` 与 `_lib/rate-limit.js` 的实现 |
 | `_headers` / `_redirects` | `public/` | 换成 Nginx 的 `add_header` / `location`，或 Caddyfile |
 | Pages 部署与回滚 | CI workflow | 改成 `rsync` 到服务器 + `systemctl reload nginx` |
 | `wrangler pages deploy` | `package.json`、CI | 换成你自己的部署脚本 |
@@ -766,7 +771,7 @@ curl -s https://marginalia-jin.pages.dev/api/<名字>
 
 ### 13.3 两个半成品的补法（都是"以后要补"）
 
-现状：点赞与阅读量只写 `localStorage`，换设备就归零；联系表单点发送会打开邮件客户端。
+现状：点赞与阅读量已接 D1（`/api/stats`），联系表单已接 D1（`/api/contact`）并在 `/admin/inbox/` 提供查看/删除。下表保留当初的方案对比，供搬迁时参考。
 
 | 功能 | 方案 A（留在 Cloudflare） | 方案 B（可迁移） | 搬迁成本 |
 | --- | --- | --- | --- |
@@ -777,7 +782,7 @@ curl -s https://marginalia-jin.pages.dev/api/<名字>
 
 **无论选哪个，都要做一层薄封装**：页面只调 `/api/stats`，不关心后端是 KV 还是 D1。这样搬迁只改函数内部，前端零改动。
 
-表单另说：如果只有零星来信，**保持现在的 mailto 反而是最优解**——零后端、零费用、零维护，读者点一下就能写。要不要真收信，取决于你想不想要"不打开邮件客户端也能提交"。
+表单现已落地为「D1 存储 + 后台留言箱」：零第三方费用、读者无需打开邮件客户端；若以后想要邮件提醒，可在 `functions/api/contact.js` 的 `save()` 后追加 Resend/SMTP 转发，前端与表结构不用动。
 
 ### 13.4 搬到腾讯云那天要做什么
 

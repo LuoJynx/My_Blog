@@ -30,6 +30,9 @@ function walk(node) {
 
     if (child.tagName === 'img' && typeof child.properties?.src === 'string') {
       child.properties.src = assetUrl(child.properties.src);
+      // 正文图片默认懒加载；封面由文章页单独以 eager + fetchpriority 渲染，不走这里
+      child.properties.loading ??= 'lazy';
+      child.properties.decoding ??= 'async';
     }
 
     return child;

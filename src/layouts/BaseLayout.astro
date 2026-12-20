@@ -14,6 +14,10 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** 分享卡片图，传绝对地址 */
   image?: string;
+  /** 分享卡片图的宽高与替代文本（文章页传封面实际尺寸与标题） */
+  imageWidth?: number;
+  imageHeight?: number;
+  imageAlt?: string;
   noindex?: boolean;
   /** Open Graph 类型：只有文章详情页是 article，其余静态页都是 website */
   type?: 'website' | 'article';
@@ -32,6 +36,9 @@ const {
   description = SITE.description,
   jsonLd,
   image,
+  imageWidth,
+  imageHeight,
+  imageAlt,
   noindex = false,
   type = 'website',
   publishedTime,
@@ -45,7 +52,7 @@ const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
 // 没有封面的页面（首页、列表页、关于页……）也要有分享图，不能空着卡片
 const ogImage = image ?? `${siteUrl}/og-default.png`;
-const ogImageAlt = `${SITE.name} · ${SITE.nameEn}`;
+const ogImageAlt = imageAlt ?? `${SITE.name} · ${SITE.nameEn}`;
 ---
 
 <!doctype html>
@@ -63,7 +70,7 @@ const ogImageAlt = `${SITE.name} · ${SITE.nameEn}`;
     }
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} · RSS`} href="/rss.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <meta property="og:type" content={type} />
@@ -74,6 +81,8 @@ const ogImageAlt = `${SITE.name} · ${SITE.nameEn}`;
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:alt" content={ogImageAlt} />
+    {imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
+    {imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
     {!image && <meta property="og:image:width" content="1200" />}
     {!image && <meta property="og:image:height" content="630" />}
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}

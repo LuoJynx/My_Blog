@@ -14,7 +14,7 @@ import { assetUrl } from '../../utils/asset-hash.mjs';
  * 目录名要保留 `@sveltia/cms@<版本>` 的形状：CMS 靠自己的 URL 规则解析懒加载 chunk，
  * 路径对不上就会回落到 unpkg.com（国内经常连不上）。
  */
-const CMS_VERSION = '5.7.5';
+const CMS_VERSION = '5.13.0';
 /** 带内容哈希：升级换文件即换 URL，长缓存不会让后台卡在旧版本 */
 const cmsSrc = assetUrl(`/admin/vendor/@sveltia/cms@${CMS_VERSION}/dist/sveltia-cms.js`);
 ---
@@ -26,6 +26,7 @@ const cmsSrc = assetUrl(`/admin/vendor/@sveltia/cms@${CMS_VERSION}/dist/sveltia-
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>内容后台 · 边际</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style is:global>
       :root {
         color-scheme: light dark;
@@ -232,6 +233,13 @@ const cmsSrc = assetUrl(`/admin/vendor/@sveltia/cms@${CMS_VERSION}/dist/sveltia-
         };
         script.onload = () => {
           loading.hidden = true;
+          // 在后台侧栏加一个「留言箱」入口（独立页面，复用后台登录态）
+          window.CMS?.registerCustomPage?.({
+            id: 'inbox',
+            label: '留言箱',
+            url: '/admin/inbox/',
+            newTab: true,
+          });
         };
         document.body.appendChild(script);
       };

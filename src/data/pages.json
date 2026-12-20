@@ -51,7 +51,7 @@
     "formMessageError": "请填写邮件内容",
     "socialFallback": "访问主页",
     "submit": "发送",
-    "endpointNote": "提交后将由表单服务转发到我的邮箱。",
+    "endpointNote": "留言会保存在站点数据库里，我会在后台留言箱查看并回复。",
     "phoneNote": "工作时间拨打",
     "wechatNote": "添加时请注明来意"
   },

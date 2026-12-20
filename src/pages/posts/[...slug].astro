@@ -69,7 +69,7 @@ const coverRender = coverOf(cover);
 
 const siteUrl = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 const coverUrl = coverRender ? `${siteUrl}${coverRender.src}` : undefined;
-const selfCanonical = `${siteUrl}/posts/${slug}`;
+const selfCanonical = `${siteUrl}/posts/${slug}/`;
 const defaultAlt =
   postLang === 'zh-CN'
     ? selfCanonical
@@ -126,6 +126,9 @@ const jsonLd = {
       description={description}
       jsonLd={jsonLd}
       image={coverUrl}
+      imageWidth={coverRender?.width}
+      imageHeight={coverRender?.height}
+      imageAlt={title}
       type="article"
       publishedTime={date.toISOString()}
       modifiedTime={(updated ?? date).toISOString()}

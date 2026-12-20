@@ -74,7 +74,7 @@ Blog/
 ├── src/
 │   ├── consts.ts             # 把 src/data/*.json 拼成 SITE
 │   ├── content.config.ts     # 文章 schema
-│   ├── data/*.json           # ★ 对外信息真源（9 个文件 = 后台 9 个入口）
+│   ├── data/*.json           # ★ 对外信息真源（11 个文件 = 后台 11 个入口）
 │   ├── content/posts/        # Markdown 文章
 │   ├── components/           # Header / Footer / SearchDialog / ThemeToggle / Comments …
 │   ├── layouts/BaseLayout.astro   # HTML 骨架、主题初始化、SEO
@@ -151,6 +151,8 @@ draft: true                      # 可选，生产构建会跳过
 
 用的是 Simple Workflow：按 **Save** 直接提交 `main`，1–2 分钟全站生效；不想立刻上线就把文章的「草稿」打开。
 
+联系表单的留言写入 D1，可在 **`/admin/inbox/`** 查看/删除（复用后台 GitHub 登录态，需仓库 admin 权限）。
+
 上传的图片在浏览器里自动压缩：宽度超过 2000px 会等比缩小，统一转成 WebP（质量 85），文件后缀随之改为 `.webp`；动图与 SVG 不受影响。
 
 > 带不带末尾斜杠都能访问——它是路由页面（`src/pages/admin/index.astro`），不是 `public/` 下的静态文件。
@@ -209,11 +211,11 @@ giscus: {
 
 默认用浏览器 `localStorage`：**跨设备不同步**，只为了让界面完整可运行。
 
-需要真实计数时，在 `src/consts.ts` 填 `statsEndpoint`，指向支持 `GET ?slug=` 与 `POST {slug, kind, delta}` 的地址。组件会自动切到云端并保留失败回退。
+需要真实计数时，在 `src/consts.ts` 填 `statsEndpoint`，指向支持 `GET ?slug=` 与 `POST {slug, kind, delta}` 的地址。组件会自动切到云端并保留失败回退。当前已指向 `/api/stats`（Cloudflare Pages Function + D1）。
 
 ### 联系表单
 
-`src/consts.ts` 的 `formEndpoint` 留空时，提交会打开邮件客户端并预填内容；填入 Formspree / Getform 等 action 地址即可直接收集。表单下方说明文字在「站点信息 → 联系方式 → 表单说明」。
+`src/consts.ts` 的 `formEndpoint` 当前指向 `/api/contact`（Cloudflare Pages Function + D1）：留言写入数据库，可在 `/admin/inbox/` 查看/删除（复用后台 GitHub 登录态，需仓库 admin 权限）。留空时退化为打开邮件客户端并预填内容。表单下方说明文字在「站点信息 → 联系方式 / 页面文案」。
 
 > 如果只有零星来信，保持邮件客户端反而是最优解：零后端、零费用、零维护。
 
@@ -312,7 +314,7 @@ npm run deploy:cf    # 手动兜底上传
 
 ## 十二、站点信息字段表
 
-全站骨架文案拆成 **9 个文件**放在 `src/data/`，后台「站点信息」下每个板块一个独立入口，不必在长表单里翻找。
+全站骨架文案拆成 **11 个文件**放在 `src/data/`，后台「站点信息」下每个板块一个独立入口，不必在长表单里翻找。
 
 | 文件 | 后台入口 | 管什么 |
 | --- | --- | --- |
@@ -357,7 +359,7 @@ npm run deploy:cf    # 手动兜底上传
 ## 十四、已知边界
 
 1. **中文标签 URL**：`/tags/设计` 会被百分号编码。功能正常，只是分享链接较长；要纯 ASCII 需给标签加 slug 映射。
-2. **在线后台依赖联网**（从 unpkg 加载 CMS 脚本）与 GitHub 授权；后台不可用时，站点本身完全离线可用。
+2. **在线后台依赖联网**（CMS 脚本已自托管，但登录与提交仍需访问 GitHub）与 GitHub 授权；后台不可用时，站点本身完全离线可用。
 3. **点赞/阅读量默认存在本机**，换设备归零，属设计选择。
 4. **评论需要 Giscus App 对该仓库授权**，否则显示"未安装"。
 5. **主题与 HIG 的偏离是有意的**：`dark-mode.md` 建议不要提供 app-specific 外观设置。这里保留手动切换，并叠加了按日出日落的自动判断——手动选择永远优先。清除站点数据即可回到自动判断。

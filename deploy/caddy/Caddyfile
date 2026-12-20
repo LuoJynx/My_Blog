@@ -27,6 +27,7 @@ marginalia.example.com, www.marginalia.example.com {
 		Referrer-Policy "strict-origin-when-cross-origin"
 		X-Frame-Options "SAMEORIGIN"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		-Server
 	}
 	# CSP 含当次构建的内联脚本哈希，由 scripts/build-csp.mjs 生成在 dist/_headers；

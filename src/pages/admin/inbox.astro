@@ -1,0 +1,360 @@
+---
+/**
+ * 留言箱：查看/删除联系表单写入 D1 的留言。
+ * 复用 /admin 的 GitHub 登录态（localStorage 里的 sveltia-cms.user），
+ * 也可手动粘贴有仓库 admin 权限的令牌。页面本身不索引、不进 sitemap。
+ */
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>留言箱 · 边际</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style is:global>
+      :root {
+        color-scheme: light dark;
+        --bg: #fbfbfd;
+        --surface: #ffffff;
+        --text: #1c1c1e;
+        --secondary: #48484a;
+        --tertiary: #636366;
+        --separator: rgba(0, 0, 0, 0.1);
+        --accent: #007aff;
+        --danger: #d70015;
+        --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei',
+          sans-serif;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #000;
+          --surface: #1c1c1e;
+          --text: #f5f5f7;
+          --secondary: #a1a1a6;
+          --tertiary: #8e8e93;
+          --separator: rgba(255, 255, 255, 0.14);
+          --accent: #0a84ff;
+          --danger: #ff6961;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      body {
+        min-height: 100dvh;
+        padding: 32px 20px 64px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.6;
+      }
+
+      .wrap {
+        width: min(720px, 100%);
+        margin: 0 auto;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        font-size: 1.375rem;
+        font-weight: 600;
+        letter-spacing: -0.012em;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .card {
+        padding: 20px;
+        border: 1px solid var(--separator);
+        border-radius: 16px;
+        background: var(--surface);
+      }
+
+      .auth {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .auth input {
+        flex: 1 1 240px;
+        min-height: 44px;
+        padding: 0 12px;
+        border: 1px solid var(--separator);
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--text);
+        font: inherit;
+      }
+
+      button {
+        min-height: 44px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button.secondary {
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid var(--separator);
+      }
+
+      button.danger {
+        background: transparent;
+        color: var(--danger);
+        border: 1px solid var(--separator);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      .status {
+        margin-top: 16px;
+        color: var(--secondary);
+        font-size: 0.9375rem;
+      }
+
+      .status[data-kind='error'] {
+        color: var(--danger);
+      }
+
+      .list {
+        display: grid;
+        gap: 16px;
+        margin-top: 24px;
+      }
+
+      .message {
+        padding: 20px;
+        border: 1px solid var(--separator);
+        border-radius: 16px;
+        background: var(--surface);
+      }
+
+      .message__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .message__name {
+        font-weight: 600;
+      }
+
+      .message__meta {
+        color: var(--tertiary);
+        font-size: 0.8125rem;
+      }
+
+      .message__body {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin: 8px 0 12px;
+      }
+
+      .message__actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .empty {
+        margin-top: 24px;
+        color: var(--secondary);
+        text-align: center;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>留言箱</h1>
+        <a href="/admin/">返回内容后台</a>
+      </header>
+
+      <section class="card">
+        <form class="auth" id="auth-form">
+          <input id="token" type="password" placeholder="GitHub 令牌（需仓库 admin 权限）" autocomplete="off" />
+          <button id="load" type="submit">载入留言</button>
+          <button id="refresh" type="button" class="secondary" hidden>刷新</button>
+        </form>
+        <p class="status" id="status" role="status" aria-live="polite">
+          若已在内容后台登录，会自动复用登录态；令牌只保存在当前浏览器。
+        </p>
+      </section>
+
+      <section class="list" id="list" aria-label="留言列表"></section>
+      <p class="empty" id="empty" hidden>还没有留言。</p>
+    </div>
+
+    <script is:inline>
+      const tokenInput = document.getElementById('token');
+      const loadBtn = document.getElementById('load');
+      const refreshBtn = document.getElementById('refresh');
+      const statusEl = document.getElementById('status');
+      const listEl = document.getElementById('list');
+      const emptyEl = document.getElementById('empty');
+
+      let token = '';
+
+      const setStatus = (text, kind = 'info') => {
+        statusEl.textContent = text;
+        statusEl.dataset.kind = kind;
+      };
+
+      const storedToken = () => {
+        try {
+          const raw = localStorage.getItem('sveltia-cms.user');
+          const parsed = raw ? JSON.parse(raw) : null;
+          return typeof parsed?.token === 'string' ? parsed.token : '';
+        } catch {
+          return '';
+        }
+      };
+
+      const formatDate = (value) => {
+        if (!value) return '';
+        const iso = String(value).replace(' ', 'T') + 'Z';
+        const date = new Date(iso);
+        return Number.isNaN(date.getTime())
+          ? String(value)
+          : date.toLocaleString('zh-CN', { hour12: false });
+      };
+
+      const render = (messages) => {
+        listEl.textContent = '';
+        emptyEl.hidden = messages.length > 0;
+        for (const item of messages) {
+          const card = document.createElement('article');
+          card.className = 'message';
+
+          const head = document.createElement('div');
+          head.className = 'message__head';
+          const name = document.createElement('span');
+          name.className = 'message__name';
+          name.textContent = item.name || '（未署名）';
+          const meta = document.createElement('span');
+          meta.className = 'message__meta';
+          meta.textContent = `${item.email || ''} · ${formatDate(item.created_at)}`;
+          head.append(name, meta);
+
+          const body = document.createElement('p');
+          body.className = 'message__body';
+          body.textContent = item.message || '';
+
+          const actions = document.createElement('div');
+          actions.className = 'message__actions';
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'danger';
+          del.textContent = '删除';
+          del.addEventListener('click', async () => {
+            if (!confirm('删除这条留言？此操作不可恢复。')) return;
+            del.disabled = true;
+            try {
+              const res = await fetch(`/api/contact?id=${encodeURIComponent(item.id)}`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${token}` },
+              });
+              if (res.ok) {
+                card.remove();
+                if (!listEl.children.length) emptyEl.hidden = false;
+                setStatus('已删除。');
+              } else {
+                const data = await res.json().catch(() => ({}));
+                setStatus(data.error || `删除失败（HTTP ${res.status}）`, 'error');
+                del.disabled = false;
+              }
+            } catch {
+              setStatus('网络异常，删除失败。', 'error');
+              del.disabled = false;
+            }
+          });
+          actions.append(del);
+
+          card.append(head, body, actions);
+          listEl.append(card);
+        }
+      };
+
+      const load = async () => {
+        token = tokenInput.value.trim() || storedToken();
+        if (!token) {
+          setStatus('请先在内容后台登录，或粘贴有仓库 admin 权限的 GitHub 令牌。', 'error');
+          return;
+        }
+        loadBtn.disabled = true;
+        setStatus('正在载入…');
+        try {
+          const res = await fetch('/api/contact', {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && Array.isArray(data.messages)) {
+            render(data.messages);
+            refreshBtn.hidden = false;
+            tokenInput.value = '';
+            setStatus(`共 ${data.messages.length} 条留言。`);
+          } else if (res.status === 401) {
+            setStatus('令牌无效或没有管理员权限。请在 /admin 登录后重试，或更换有 admin 权限的令牌。', 'error');
+          } else {
+            setStatus(data.error || `载入失败（HTTP ${res.status}）`, 'error');
+          }
+        } catch {
+          setStatus('网络异常，载入失败。', 'error');
+        } finally {
+          loadBtn.disabled = false;
+        }
+      };
+
+      loadBtn.addEventListener('click', load);
+      refreshBtn.addEventListener('click', load);
+      document.getElementById('auth-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        load();
+      });
+      tokenInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') load();
+      });
+
+      if (storedToken()) load();
+    </script>
+  </body>
+</html>

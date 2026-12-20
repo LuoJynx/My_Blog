@@ -418,7 +418,6 @@ document.addEventListener('keydown', (event) => {
 window.addEventListener('beforeunload', (event) => {
   if (state.dirty) {
     event.preventDefault();
-    event.returnValue = '';
   }
 });
 

@@ -7,7 +7,7 @@ import type { APIRoute } from 'astro';
 export const GET: APIRoute = ({ site }) => {
   const base = (site ?? new URL('https://my-blog-z1e9.netlify.app')).href.replace(/\/$/, '');
 
-  const body = ['User-agent: *', 'Allow: /', 'Disallow: /admin', '', `Sitemap: ${base}/sitemap-index.xml`, ''].join(
+  const body = ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', '', `Sitemap: ${base}/sitemap-index.xml`, ''].join(
     '\n'
   );
 

@@ -1,0 +1,4 @@
+# 已删除文章的旧地址：重定向到文章列表，避免 Cloudflare Pages 边缘缓存继续吐旧内容。
+# 删除文章时请在这里补一条对应规则（或等最长一周缓存自然过期）。
+/posts/hello-marginalia/ /posts/ 301
+/posts/hello-marginalia /posts/ 301

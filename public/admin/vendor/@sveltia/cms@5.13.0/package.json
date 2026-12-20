@@ -1,0 +1,72 @@
+{
+  "name": "@sveltia/cms",
+  "version": "5.13.0",
+  "description": "A modern, lightweight, Git-based headless CMS. The successor to Netlify CMS and Decap CMS.",
+  "keywords": [
+    "cms",
+    "content-management-system",
+    "sveltia-cms",
+    "netlify-cms",
+    "decap-cms",
+    "svelte"
+  ],
+  "homepage": "https://sveltiacms.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sveltia/sveltia-cms.git"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/kyoshino"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Kohei Yoshino",
+    "url": "https://github.com/kyoshino"
+  },
+  "type": "module",
+  "peerDependencies": {
+    "@types/react": "^19.3.4"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@shikijs/langs": "4.6.1",
+    "@shikijs/themes": "4.6.1",
+    "@sindresorhus/transliterate": "^3.1.0",
+    "exifr": "^7.1.3",
+    "immutable": "^5.2.1",
+    "leaflet": "^1.9.4",
+    "pdfjs-dist": "^6.5.438",
+    "svgo": "^4.1.0",
+    "terra-draw": "^1.41.0",
+    "turndown": "^7.2.5"
+  },
+  "files": [
+    "dist",
+    "npm",
+    "locales",
+    "schema",
+    "services",
+    "types",
+    "main.d.ts"
+  ],
+  "main": "./npm/index.js",
+  "module": "./npm/index.js",
+  "exports": {
+    ".": {
+      "types": "./main.d.ts",
+      "default": "./npm/index.js"
+    }
+  },
+  "typesVersions": {
+    ">4.0": {
+      "index": [
+        "./main.d.ts"
+      ]
+    }
+  }
+}

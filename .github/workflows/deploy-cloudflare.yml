@@ -16,7 +16,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # 隐私扫描需要完整历史，否则只能看到最后一个提交
           fetch-depth: 0
@@ -25,7 +25,7 @@ jobs:
         # 零依赖脚本，放在最前面：扫描不过就不构建、不部署，线上保持旧版
         run: node scripts/check-privacy.mjs
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -45,7 +45,7 @@ jobs:
             echo "修法：仓库 Settings → Secrets and variables → Actions 里补上这两个 Secret，再重跑本工作流。"
             exit 1
           fi
-          npx --yes wrangler@latest pages deploy dist \
+          npx --yes wrangler@4.176.0 pages deploy dist \
             --project-name=marginalia-jin \
             --branch=main \
             --commit-dirty=true

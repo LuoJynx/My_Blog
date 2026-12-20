@@ -180,7 +180,7 @@ const canSend = hasEndpoint || hasEmail;
               action={hasEndpoint ? SITE.formEndpoint : `mailto:${SITE.email}`}
               data-endpoint={SITE.formEndpoint}
               data-email={SITE.email}
-              noValidate
+              novalidate
             >
               <div class="field" data-field="name">
                 <label for="name">{copy.formName}</label>
@@ -561,7 +561,7 @@ const canSend = hasEndpoint || hasEmail;
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
 
-      // 自行校验（表单已 noValidate，浏览器不会弹原生气泡）
+      // 自行校验（表单已加 novalidate，浏览器不会弹原生气泡）
       let firstInvalid: Rule | null = null;
       for (const rule of rules) {
         const ok = rule.valid(rule.el.value);

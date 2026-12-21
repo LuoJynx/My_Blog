@@ -84,8 +84,8 @@ function buildPolicy(hashes) {
     // giscus/app.js 还会往父页面注入默认样式表；受控第三方样式放行
     "style-src 'self' 'unsafe-inline' https://giscus.app",
     "img-src 'self' data: blob: https://avatars.githubusercontent.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com",
-    // Sveltia 后台界面字体从 jsDelivr 的 fontsource 包按需拉取
-    "font-src 'self' https://cdn.jsdelivr.net",
+    // Sveltia 后台界面字体已同源自托管（vendor/fontsource），不需要外部字体域
+    "font-src 'self'",
     "media-src 'self'",
     "connect-src 'self' data: blob: https://giscus.app https://api.github.com https://raw.githubusercontent.com https://www.githubstatus.com",
     'frame-src https://giscus.app',

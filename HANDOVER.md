@@ -39,7 +39,7 @@
 
 - 无前端框架、无 CSS 框架、无运行时依赖；JS 仅少量原生模块脚本。
 - 代码高亮用 Astro 内置 Shiki，双主题（浅色 **`github-light-high-contrast`** / 深色 `github-dark-dimmed`）。浅色不用普通 `github-light`：它的注释 `#6a737d` 在 `--surface-2`（#f5f5f7）上只有 4.42:1，字符串 / 关键字 / 数字也都低于 4.5:1；高对比版全部 token ≥ 4.63:1。深色 `github-dark-dimmed` 的正文 token 在 #141416 上均 ≥ 4.75:1。
-- 内容后台为 Sveltia CMS **5.13.0，自托管**在 `public/admin/vendor/@sveltia/cms@5.13.0/`（入口 + chunk + Service Worker + 中文语言包，约 3.6MB），启动时从本站加载，不依赖 unpkg 是否可达；见 5.3。
+- 内容后台为 Sveltia CMS **5.13.0，自托管**在 `public/admin/vendor/`（入口 + chunk + Service Worker + 中文语言包 + emoji/Shiki 按需包，约 14.2MB；启动只加载入口），核心与写作增强均从本站加载，不依赖 unpkg 是否可达；见 5.3。
 - Node 18+（开发使用 Node 22）。
 
 ### 常用命令
@@ -226,8 +226,8 @@ Schema 在 `src/content.config.ts`，类型错误会让构建失败而不是渲�
 - 入口：`/admin`（`src/pages/admin/index.astro` 真路由，开发与生产行为一致）。
 - 引擎：Sveltia CMS 5.13.0，GitHub 后端，直接向仓库提交。
 - **上传自动压缩**：`public/admin/config.yml` 的 `media_library.config.transformations.raster_image` 让 Sveltia 在浏览器里把上传的图片缩到 ≤2000px 宽并转 WebP（`quality: 85`），文件名后缀同步改为 `.webp`（动图与 SVG 跳过）。不经过服务器，也不影响仓库原有图片；替换旧 `.jpg` 资源时若后缀变化，Sveltia 会提示不匹配，删掉旧图再传即可。
-- **脚本自托管**：`public/admin/vendor/@sveltia/cms@5.13.0/`（入口 `dist/sveltia-cms.js` + `dist/sveltia-cms-sw.js` + `dist/chunks/` + `locales/zh-CN.json` + `package.json`）。目录名必须保留 `@sveltia/cms@<版本>` 的形状——CMS 用自己的 URL 规则解析懒加载 chunk，路径对不上就回落到 `unpkg.com`（国内经常连不上）。实测阻断 unpkg + jsDelivr 后后台仍能打开。
-- 升级步骤：从 npm 取 `@sveltia/cms@<新版本>` 的 tgz → 解包 → 换掉上述目录（跳过 `*.map`，保留 `dist/sveltia-cms-sw.js`）、只留 `locales/zh-CN.json` → 同步改 `src/pages/admin/index.astro` 的 `CMS_VERSION` → `npm run check && npm run build`。入口脚本带内容哈希，换文件即换 URL，浏览器不会卡在旧版本。
+- **脚本与写作增强自托管**：`public/admin/vendor/` 下包含 `@sveltia/cms@5.13.0/`（入口 + SW + chunks + zh-CN 语言包）、`@sveltia/ui@0.106.0/`（仅 emoji 数据 `generated.js` 与 `shiki-engine.js`）、`@shikijs/langs@4.6.1/dist/`（361 个语言包）、`@shikijs/themes@4.6.1/dist/`（66 个主题），合计约 14.2MB；语言与主题只在编辑器按需 import，首页不加载。CMS 目录名必须保留 `@sveltia/cms@<版本>` 的形状，否则它的 chunk 解析会回落到 `unpkg.com`。入口 `sveltia-cms.js` 内四处上游基址已改写为同源路径：`https://unpkg.com/@sveltia/ui@0.106.0/` → `/admin/vendor/@sveltia/ui@0.106.0/`，`https://unpkg.com/@shikijs` → `/admin/vendor/@shikijs`，中文语言包基址 `https://unpkg.com/@sveltia/cms@5.13.0/locales` → `/admin/vendor/@sveltia/cms@5.13.0/locales`，版本更新检查的 `package.json` 也改读 `/admin/vendor/@sveltia/cms@5.13.0/package.json`。不改写的话，生产 CSP 的 `script-src` 只允许同源，emoji 与代码高亮会被浏览器静默拦截；语言包与版本检查则会继续出站 unpkg。
+- 升级步骤：从 npm 取 `@sveltia/cms@<新版本>` 的 tgz → 解包 → 换掉上述 CMS 目录（跳过 `*.map`，保留 `dist/sveltia-cms-sw.js`）、只留 `locales/zh-CN.json` → 同步改 `src/pages/admin/index.astro` 的 `CMS_VERSION`。若入口内 `@sveltia/ui` 或 `@shikijs/*` 的版本号变了，从对应 npm 包替换 `@sveltia/ui@<版本>/dist/components/emoji/generated.js`、`dist/shiki-engine.js` 以及 `@shikijs/{langs,themes}@<版本>/dist/*.mjs`，再把入口里四处 unpkg 基址改写为 `/admin/vendor/...`（其中语言包与更新检查路径里的 `@5.13.0` 要随新版本替换），确认入口中不再含 `unpkg.com/@sveltia/ui`、`unpkg.com/@shikijs`、`unpkg.com/@sveltia/cms@` 或更新检查的 `fetch` 模板，再跑 `npm run check && npm run build`。入口脚本带内容哈希，换文件即换 URL；`/admin/vendor/*` 一年 immutable。入口里仍能搜到少量 unpkg 字符串（Schema 提示、未启用的可选地图/PDF 资源），不在启动与写作链路内，CSP 也不再放行其连接。
 - `tsconfig.json` 的 `exclude` 里有 `public/admin/vendor`：那个目录是第三方压缩代码，别让类型检查去读它。
 - **留言箱**：`/admin/inbox/`（`src/pages/admin/inbox.astro`）查看/删除联系表单留言。复用 `/admin` 的 GitHub 登录态（`localStorage['sveltia-cms.user'].token`），也可手动粘贴令牌；服务端 `GET/DELETE /api/contact` 会先调 GitHub API 校验令牌对仓库有 `admin` 权限。页面 `noindex`、不进 sitemap。
 - 两个集合（`public/admin/config.yml`）：
@@ -344,7 +344,8 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
 - 用到的位置：`covers.ts`（src / srcset / webpSrcset）、`MusicPlayer.astro`（音频）、`rehype-content.mjs`（正文里的 `/images/...` 图片）、后台 CMS 入口脚本。
 - 直接引用 `public/` 下文件的新代码**都要过一遍 `assetUrl()`**，否则换了文件浏览器可能还拿旧的。
 - 安全头（同文件 `/*` 段）：`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: SAMEORIGIN`、`Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`、`Strict-Transport-Security: max-age=31536000; includeSubDomains`；`/admin/*` 另有 `X-Robots-Tag: noindex, nofollow`。
-- **CSP 由构建生成，不写在源文件里**：`npm run build` 的 `postbuild` 调 `scripts/build-csp.mjs`，扫描 `dist/**/*.html` 里所有可执行内联脚本（Astro 会把小组件脚本内联成 `<script type="module">`）算 SHA-256 哈希，拼成站级 `Content-Security-Policy` 插进 `dist/_headers` 的 `/*` 段。策略为 `default-src 'self'`、`script-src 'self' https://giscus.app <全部内联脚本哈希>`（无 `unsafe-inline`/`unsafe-eval`，`script-src-attr 'none'`）、`style-src 'self' 'unsafe-inline' https://giscus.app`（内联 style 属性只能放行 `'unsafe-inline'`，Giscus 会往父页注入样式表）、`font-src 'self' https://cdn.jsdelivr.net`（Sveltia 界面字体）、`connect-src 'self' data: blob: https://giscus.app https://api.github.com https://raw.githubusercontent.com https://unpkg.com https://www.githubstatus.com`、`frame-src https://giscus.app`、`media-src 'self'`、`img-src` 同源 + data/blob + GitHub 图片域、`object-src 'none'`、`base-uri 'self'`、`form-action 'self' mailto:`、`frame-ancestors 'self'`。**改任何前端内联脚本后必须重新 `npm run build`，CSP 哈希才会更新**；`astro dev` 和 `astro preview` 不读 `_headers`，验证 CSP 要用 `npm run build` 后用带 `_headers` 的静态服务器或直接线上。后台 logo 已改为相对路径 `/favicon.svg`，CSP 哈希构建脚本在 CI 上自动生成，提交时不要手改 `dist/`。
+- **后台写作增强不走 CDN**：emoji、Shiki 引擎、361 个语言包、66 个主题、中文语言包与版本检查都在 `/admin/vendor/`；`script-src 'self'` 放行按需脚本，`connect-src` 已去掉 unpkg，后台启动与写作增强零 unpkg 请求（字体仍按需取 jsDelivr，失败时走系统字体回退）。
+- **CSP 由构建生成，不写在源文件里**：`npm run build` 的 `postbuild` 调 `scripts/build-csp.mjs`，扫描 `dist/**/*.html` 里所有可执行内联脚本（Astro 会把小组件脚本内联成 `<script type="module">`）算 SHA-256 哈希，拼成站级 `Content-Security-Policy` 插进 `dist/_headers` 的 `/*` 段。策略为 `default-src 'self'`、`script-src 'self' https://giscus.app <全部内联脚本哈希>`（无 `unsafe-inline`/`unsafe-eval`，`script-src-attr 'none'`）、`style-src 'self' 'unsafe-inline' https://giscus.app`（内联 style 属性只能放行 `'unsafe-inline'`，Giscus 会往父页注入样式表）、`font-src 'self' https://cdn.jsdelivr.net`（Sveltia 界面字体）、`connect-src 'self' data: blob: https://giscus.app https://api.github.com https://raw.githubusercontent.com https://www.githubstatus.com`、`frame-src https://giscus.app`、`media-src 'self'`、`img-src` 同源 + data/blob + GitHub 图片域、`object-src 'none'`、`base-uri 'self'`、`form-action 'self' mailto:`、`frame-ancestors 'self'`。**改任何前端内联脚本后必须重新 `npm run build`，CSP 哈希才会更新**；`astro dev` 和 `astro preview` 不读 `_headers`，验证 CSP 要用 `npm run build` 后用带 `_headers` 的静态服务器或直接线上。后台 logo 已改为相对路径 `/favicon.svg`，CSP 哈希构建脚本在 CI 上自动生成，提交时不要手改 `dist/`。
 
 ### 5.11 文章地址迁移（slug / 标题改名）
 
@@ -490,6 +491,7 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
   封面四档且 WebP 命中（同时零 jpg 请求）、图片/音频 URL 带 `?v=`、
   后台全程本地加载（16 个 chunk）+ **阻断 unpkg/jsDelivr 后仍能打开**、
   评论注入 `data-mapping=specific` / `data-term=hello-marginalia`。
+- 后台写作增强自托管（2026-12-21）：`astro check` 52 文件 0 error、构建 12 页（CSP 1556 字节）、`privacy` 0 命中；带 `_headers` 的本地静态服务器 + headless Edge 14/14 通过——429 个按需脚本均 200/JS MIME/immutable、后台挂载正常、0 CSP 违规、0 console 错误、emoji 数据集与 Shiki（JS/Vue/Astro，双主题）实际生成多色 token、中文语言包同源加载、启动与动态导入全程 0 个 unpkg 请求（字体仍从 jsDelivr 按需加载）。
 
 ---
 

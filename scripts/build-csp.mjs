@@ -13,7 +13,7 @@
 //     CSP 的哈希管不到 style 属性，只能放行内联样式；样式注入的危害远小于脚本。
 //   - 其余：default-src 'self'、object-src 'none'、base-uri 'self'、frame-ancestors 'self'
 //     （配合 X-Frame-Options: SAMEORIGIN）、form-action 'self' mailto:（联系表单的 mailto 兜底）。
-//   - connect/img：给同源 API、Giscus、Sveltia 后台（GitHub API / unpkg 的语言包与可选引擎）留口。
+//   - connect/img：给同源 API、Giscus、Sveltia 后台（GitHub API / 状态检查）留口。
 //
 // Cloudflare Pages 的 `_headers` 规则里，`/*` 段对全站生效；CSP 只有一个站级策略，不改路由。
 import { createHash } from 'node:crypto';
@@ -87,7 +87,7 @@ function buildPolicy(hashes) {
     // Sveltia 后台界面字体从 jsDelivr 的 fontsource 包按需拉取
     "font-src 'self' https://cdn.jsdelivr.net",
     "media-src 'self'",
-    "connect-src 'self' data: blob: https://giscus.app https://api.github.com https://raw.githubusercontent.com https://unpkg.com https://www.githubstatus.com",
+    "connect-src 'self' data: blob: https://giscus.app https://api.github.com https://raw.githubusercontent.com https://www.githubstatus.com",
     'frame-src https://giscus.app',
     "object-src 'none'",
     "base-uri 'self'",

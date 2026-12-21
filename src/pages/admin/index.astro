@@ -13,6 +13,8 @@ import { assetUrl } from '../../utils/asset-hash.mjs';
  * 自托管的后台脚本版本，必须与 public/admin/vendor/@sveltia/cms@<版本>/ 目录一致。
  * 目录名要保留 `@sveltia/cms@<版本>` 的形状：CMS 靠自己的 URL 规则解析懒加载 chunk，
  * 路径对不上就会回落到 unpkg.com（国内经常连不上）。
+ * 写作增强（emoji、Shiki 引擎/语言/主题）也在 public/admin/vendor/ 下；
+ * 入口脚本内 emoji/Shiki/语言包/更新检查四处 unpkg 基址已改写为同源路径，升级时需同步重打（见 HANDOVER 5.3）。
  */
 const CMS_VERSION = '5.13.0';
 /** 带内容哈希：升级换文件即换 URL，长缓存不会让后台卡在旧版本 */

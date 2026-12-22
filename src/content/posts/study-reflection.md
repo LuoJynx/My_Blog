@@ -1,11 +1,22 @@
 ---
-title: 十大周·学习感悟
+translationKey: ''
+title: 十六周·学习感悟
 slug: study-reflection
+id: ''
+aliases: []
 description: 真的见过世面才知道自己有多渺小。
 date: 2026-12-18
-tags: [随笔, 学习]
+updated: ''
+tags:
+  - 随笔
+  - 学习
+lang: zh-CN
+series: ''
+seriesOrder: null
 cover: /images/study-reflection-cover.jpg
+featured: false
 quote: 真的见过世面才知道自己有多渺小。
+draft: false
 ---
 
 真的见过世面才知道自己有多渺小。

@@ -1,0 +1,45 @@
+---
+/**
+ * 后台首屏主题初始化：在正文绘制前写入 data-theme，避免浅/深闪烁。
+ * 规则与主站 BaseLayout 一致：手动选择 > 6 小时内的日出日落缓存 > 系统偏好。
+ * 数据键与主站共享：marginalia-theme（仅存 light/dark；删除即自动）、marginalia-daylight。
+ */
+---
+
+<script is:inline>
+  (function () {
+    var THEME_KEY = 'marginalia-theme';
+    var CACHE_KEY = 'marginalia-daylight';
+    var theme = null;
+
+    try {
+      var stored = localStorage.getItem(THEME_KEY);
+      if (stored === 'light' || stored === 'dark') theme = stored;
+    } catch (e) {
+      /* 隐私模式：按后面的兜底走 */
+    }
+
+    if (!theme) {
+      try {
+        var cache = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        var fresh = cache && Date.now() - cache.fetchedAt < 6 * 3600000;
+        if (fresh && typeof cache.sunrise === 'number' && typeof cache.sunset === 'number') {
+          var now = Date.now();
+          theme = now >= cache.sunrise && now < cache.sunset ? 'light' : 'dark';
+        }
+      } catch (e) {
+        /* 缓存损坏就退回系统偏好 */
+      }
+    }
+
+    if (!theme) {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    document.documentElement.dataset.theme = theme;
+    // 告诉 Sveltia 不要按系统偏好自行改写主题；后台三段控件是唯一真源
+    document.documentElement.dataset.autoTheming = 'false';
+    var meta = document.getElementById('admin-theme-color');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#fbfbfd');
+  })();
+</script>

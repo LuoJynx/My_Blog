@@ -1,0 +1,387 @@
+---
+/**
+ * 后台外观切换：自动 / 浅色 / 深色。
+ *
+ * - 与主站共享 localStorage：marginalia-theme 只存 light/dark，删除即自动；
+ *   marginalia-daylight 是 /api/daylight 的 6 小时日出日落缓存。
+ * - 自动模式优先级同主站：手动选择 > 当地日出/日落 > 系统偏好。
+ * - 始终把解析后的 light/dark 写到 <html data-theme>：后台页面 CSS 与 Sveltia CMS
+ *   都读取该属性，因此原生控件、登录页、编辑器和代码块主题会一起切换。
+ */
+---
+
+<div class="admin-theme" id="admin-theme-control" role="radiogroup" aria-label="外观">
+  <button
+    type="button"
+    class="admin-theme__option"
+    role="radio"
+    aria-checked="true"
+    tabindex="0"
+    data-admin-theme="auto"
+    title="自动（跟随日出日落与系统）"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="8.5"></circle>
+      <path class="admin-theme__half" d="M12 3.5a8.5 8.5 0 0 0 0 17Z"></path>
+    </svg>
+    <span class="admin-theme__sr">自动</span>
+  </button>
+  <button
+    type="button"
+    class="admin-theme__option"
+    role="radio"
+    aria-checked="false"
+    tabindex="-1"
+    data-admin-theme="light"
+    title="浅色外观"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="3.75"></circle>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path>
+    </svg>
+    <span class="admin-theme__sr">浅色</span>
+  </button>
+  <button
+    type="button"
+    class="admin-theme__option"
+    role="radio"
+    aria-checked="false"
+    tabindex="-1"
+    data-admin-theme="dark"
+    title="深色外观"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M20.2 14.1A8.7 8.7 0 0 1 9.9 3.8 8.8 8.8 0 1 0 20.2 14.1Z"></path>
+    </svg>
+    <span class="admin-theme__sr">深色</span>
+  </button>
+</div>
+
+<style>
+  .admin-theme {
+    --admin-theme-bg: rgba(255, 255, 255, 0.82);
+    --admin-theme-border: rgba(60, 60, 67, 0.16);
+    --admin-theme-icon: #48484a;
+    --admin-theme-hover: rgba(60, 60, 67, 0.08);
+    --admin-theme-active-bg: rgba(0, 102, 204, 0.13);
+    --admin-theme-active-icon: #005ecb;
+    --admin-theme-focus: #007aff;
+    --admin-theme-shadow: 0 8px 24px rgba(0, 0, 0, 0.13), 0 1px 2px rgba(0, 0, 0, 0.08);
+    position: fixed;
+    inset-inline-end: max(12px, env(safe-area-inset-right));
+    inset-block-end: max(12px, env(safe-area-inset-bottom));
+    z-index: 10000;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--admin-theme-border);
+    border-radius: 999px;
+    background: var(--admin-theme-bg);
+    box-shadow: var(--admin-theme-shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
+
+  :global(html[data-theme='dark']) .admin-theme {
+    --admin-theme-bg: rgba(28, 28, 30, 0.82);
+    --admin-theme-border: rgba(255, 255, 255, 0.18);
+    --admin-theme-icon: #a1a1a6;
+    --admin-theme-hover: rgba(255, 255, 255, 0.1);
+    --admin-theme-active-bg: rgba(10, 132, 255, 0.24);
+    --admin-theme-active-icon: #6cb2ff;
+    --admin-theme-focus: #64a8ff;
+    --admin-theme-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .admin-theme__option {
+    appearance: none;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--admin-theme-icon);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+  }
+
+  .admin-theme__option:hover {
+    background: var(--admin-theme-hover);
+    color: var(--admin-theme-active-icon);
+  }
+
+  .admin-theme__option[aria-checked='true'] {
+    background: var(--admin-theme-active-bg);
+    color: var(--admin-theme-active-icon);
+  }
+
+  .admin-theme__option:active {
+    transform: scale(0.94);
+  }
+
+  .admin-theme__option:focus-visible {
+    outline: 2px solid var(--admin-theme-focus);
+    outline-offset: 1px;
+  }
+
+  .admin-theme__option svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .admin-theme__option .admin-theme__half {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .admin-theme__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .admin-theme {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: #ffffff;
+    }
+
+    :global(html[data-theme='dark']) .admin-theme {
+      background: #1c1c1e;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .admin-theme {
+      border-width: 2px;
+    }
+
+    .admin-theme__option[aria-checked='true'] {
+      box-shadow: inset 0 0 0 2px currentColor;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-theme__option {
+      transition: none;
+    }
+
+    .admin-theme__option:active {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  import { sunTimes } from '../utils/sun-times';
+
+  type ThemeChoice = 'auto' | 'light' | 'dark';
+  type ResolvedTheme = 'light' | 'dark';
+
+  interface DaylightCache {
+    latitude: number;
+    longitude: number;
+    sunrise: number | null;
+    sunset: number | null;
+    fetchedAt: number;
+  }
+
+  const MANUAL_KEY = 'marginalia-theme';
+  const CACHE_KEY = 'marginalia-daylight';
+  const CACHE_MS = 6 * 60 * 60 * 1000;
+
+  const root = document.documentElement;
+  const control = document.getElementById('admin-theme-control');
+  const options = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-admin-theme]'));
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  let memoryManual: ResolvedTheme | null = null;
+  let daylightRequest: Promise<void> | null = null;
+
+  const readManual = (): ResolvedTheme | null => {
+    try {
+      const value = localStorage.getItem(MANUAL_KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch {
+      return memoryManual;
+    }
+  };
+
+  const readCache = (): DaylightCache | null => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') as DaylightCache | null;
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const freshCache = (): DaylightCache | null => {
+    const cache = readCache();
+    if (!cache || Date.now() - cache.fetchedAt >= CACHE_MS) return null;
+    if (typeof cache.sunrise !== 'number' || typeof cache.sunset !== 'number') return null;
+    return cache;
+  };
+
+  const currentChoice = (): ThemeChoice => readManual() ?? 'auto';
+
+  const autoTheme = (): ResolvedTheme => {
+    const cache = freshCache();
+    if (cache) {
+      const now = Date.now();
+      return now >= (cache.sunrise as number) && now < (cache.sunset as number) ? 'light' : 'dark';
+    }
+    return media.matches ? 'dark' : 'light';
+  };
+
+  const resolveTheme = (choice: ThemeChoice): ResolvedTheme =>
+    choice === 'auto' ? autoTheme() : choice;
+
+  const syncUi = (choice: ThemeChoice, resolved: ResolvedTheme) => {
+    control?.setAttribute('data-choice', choice);
+    control?.setAttribute('data-resolved', resolved);
+    for (const option of options) {
+      const selected = option.dataset.adminTheme === choice;
+      option.setAttribute('aria-checked', String(selected));
+      option.tabIndex = selected ? 0 : -1;
+    }
+    const meta = document.getElementById('admin-theme-color');
+    if (meta) meta.setAttribute('content', resolved === 'dark' ? '#000000' : '#fbfbfd');
+  };
+
+  const apply = (choice: ThemeChoice = currentChoice()) => {
+    const resolved = resolveTheme(choice);
+    (window as unknown as Record<string, unknown>).__adminThemeResolved = resolved;
+    if (root.dataset.theme !== resolved) root.dataset.theme = resolved;
+    root.dataset.autoTheming = 'false';
+    syncUi(choice, resolved);
+  };
+
+  const notifySveltia = () => {
+    window.dispatchEvent(new CustomEvent('marginalia-theme-change'));
+  };
+
+  const writeChoice = (choice: ThemeChoice) => {
+    memoryManual = choice === 'auto' ? null : choice;
+    try {
+      if (choice === 'auto') localStorage.removeItem(MANUAL_KEY);
+      else localStorage.setItem(MANUAL_KEY, choice);
+    } catch {
+      /* 隐私模式保留本次会话的内存选择 */
+    }
+  };
+
+  const refreshDaylight = (): Promise<void> => {
+    if (readManual()) return Promise.resolve();
+    if (daylightRequest) return daylightRequest;
+    daylightRequest = (async () => {
+      try {
+        const res = await fetch('/api/daylight', { headers: { accept: 'application/json' } });
+        if (!res.ok) return;
+        const geo = (await res.json()) as { latitude?: unknown; longitude?: unknown };
+        if (typeof geo.latitude !== 'number' || typeof geo.longitude !== 'number') return;
+        const times = sunTimes(new Date(), geo.latitude, geo.longitude);
+        const cache: DaylightCache = {
+          latitude: geo.latitude,
+          longitude: geo.longitude,
+          sunrise: times.sunrise,
+          sunset: times.sunset,
+          fetchedAt: Date.now(),
+        };
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+        } catch {
+          /* 隐私模式忽略缓存 */
+        }
+        if (!readManual()) apply('auto');
+      } catch {
+        /* 离线或 Functions 不可用：继续使用系统偏好 */
+      }
+    })().finally(() => {
+      daylightRequest = null;
+    });
+    return daylightRequest;
+  };
+
+  const ensureAuto = () => {
+    if (readManual()) return;
+    apply('auto');
+    if (!freshCache()) void refreshDaylight();
+  };
+
+  options.forEach((option) => {
+    option.addEventListener('click', () => {
+      const choice = option.dataset.adminTheme as ThemeChoice;
+      writeChoice(choice);
+      if (choice === 'auto') ensureAuto();
+      else apply(choice);
+      notifySveltia();
+    });
+  });
+
+  control?.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    if (!options.length) return;
+    event.preventDefault();
+    const activeIndex = options.indexOf(document.activeElement as HTMLButtonElement);
+    let nextIndex = activeIndex;
+    if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = options.length - 1;
+    else {
+      const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
+      nextIndex = (activeIndex + step + options.length) % options.length;
+    }
+    options[nextIndex].focus();
+    options[nextIndex].click();
+  });
+
+  // Sveltia 设置面板切主题时也会改共享键并发出这个事件
+  window.addEventListener('marginalia-theme-change', () => {
+    memoryManual = null;
+    const choice = currentChoice();
+    apply(choice);
+    if (choice === 'auto') ensureAuto();
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key !== MANUAL_KEY && event.key !== CACHE_KEY) return;
+    memoryManual = null;
+    const choice = currentChoice();
+    apply(choice);
+    if (choice === 'auto') ensureAuto();
+    notifySveltia();
+  });
+
+  media.addEventListener('change', () => {
+    if (currentChoice() === 'auto' && !freshCache()) apply('auto');
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') apply();
+  });
+
+  window.setInterval(() => {
+    if (currentChoice() === 'auto') apply('auto');
+  }, 60 * 1000);
+
+  apply();
+  ensureAuto();
+</script>

@@ -2,6 +2,10 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
+/** 后台清空可选字段时会写出 `''` 或 `null`；统一转成 `undefined`，避免日期/数字校验失败 */
+const blankToUndefined = (value: unknown) =>
+  value === '' || value === null || value === undefined ? undefined : value;
+
 /**
  * 文章集合：Markdown 是唯一内容真源。
  * 在线后台（/admin）与本地写作台写入的都是这里的文件，因此两条写入通道不会分叉。
@@ -22,7 +26,7 @@ const posts = defineCollection({
     aliases: z.array(z.string()).default([]),
     description: z.string(),
     date: z.coerce.date(),
-    updated: z.coerce.date().optional(),
+    updated: z.preprocess(blankToUndefined, z.coerce.date().optional()),
     tags: z.array(z.string()).default([]),
     /** 可选：文章语言（默认中文 zh-CN，可选 en） */
     lang: z.enum(['zh-CN', 'en']).default('zh-CN'),
@@ -31,7 +35,7 @@ const posts = defineCollection({
     /** 可选：所属系列文集名称，同系列文章会在文章页与 /series/ 聚合展示 */
     series: z.string().optional(),
     /** 可选：在系列内的章节序号（从 1 开始），未填时按发布时间升序 */
-    seriesOrder: z.number().int().positive().optional(),
+    seriesOrder: z.preprocess(blankToUndefined, z.number().int().positive().optional()),
     cover: z.string().optional(),
     draft: z.boolean().default(false),
     featured: z.boolean().default(false),

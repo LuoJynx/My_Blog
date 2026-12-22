@@ -494,7 +494,7 @@ BaseLayout.astro 全站渲染（enabled=false 或曲目为空时不渲染；/adm
   后台全程本地加载（16 个 chunk）+ **阻断 unpkg/jsDelivr 后仍能打开**、
   评论注入 `data-mapping=specific` / `data-term=hello-marginalia`。
 - 后台写作增强自托管（2026-12-21）：`astro check` 52 文件 0 error、构建 12 页（CSP 1556 字节）、`privacy` 0 命中；带 `_headers` 的本地静态服务器 + headless Edge 14/14 通过——429 个按需脚本均 200/JS MIME/immutable、后台挂载正常、0 CSP 违规、0 console 错误、emoji 数据集与 Shiki（JS/Vue/Astro，双主题）实际生成多色 token、中文语言包同源加载、启动与动态导入全程 0 个 unpkg 请求（字体仍从 jsDelivr 按需加载）。
-- 后台外观三态（2026-12-21）：`astro check` 55 文件 0 error、构建 12 页（CSP 1531 字节）、`privacy` 0 命中；headless Edge 21/21 通过——自动跟随系统并可实时切换、手动浅/深持久化、`/admin` 与 `/admin/inbox/` 共享、自动优先 6 小时日出日落缓存（白天/夜间均覆盖系统）、手动优先于缓存、Sveltia 按钮配色随 `data-theme` 改变、Sveltia 设置面板事件可反向驱动三段控件、方向键切换、390px 三个 44×44 热区且在视口内、主站主题脚本无回归并与后台共享偏好、全程 0 CSP 违规；另 `verify-sveltia-selfhost.mjs` 保持 19/19。
+- 后台外观三态（2026-12-22）：`astro check` 55 文件 0 error、构建 12 页（CSP 1531 字节）、`privacy` 0 命中；headless Edge 21/21 通过——自动跟随系统并可实时切换、手动浅/深持久化、`/admin` 与 `/admin/inbox/` 共享、自动优先 6 小时日出日落缓存（白天/夜间均覆盖系统）、手动优先于缓存、Sveltia 按钮配色随 `data-theme` 改变、Sveltia 设置面板事件可反向驱动三段控件、方向键切换、390px 三个 44×44 热区且在视口内、主站主题脚本无回归并与后台共享偏好、全程 0 CSP 违规；另 `verify-sveltia-selfhost.mjs` 保持 19/19。
 - 后台字体自托管（2026-12-21）：Source Sans 3 5.3.2 normal/italic、Noto Mono 5.3.1 400、Material Symbols Outlined 5.3.13 四个 latin WOFF2（约 878KB）+ 各自 OFL LICENSE 放入 `public/admin/vendor/fontsource/`；`astro check` 52 文件 0 error、构建 12 页（CSP 1531 字节，`font-src 'self'`）、`privacy` 0 命中；带 `_headers` 的本地静态服务器 + headless Edge 19/19 通过——4 个字体面均 status=loaded、4 个 WOFF2 均站内 200、0 个 jsDelivr 请求、0 CSP 违规、0 console 错误；后台启动仅剩 GitHub 状态检查这一条站外请求。
 
 ---
